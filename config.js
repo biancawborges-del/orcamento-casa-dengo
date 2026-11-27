@@ -3,5 +3,5 @@
 // Essas duas informações podem ficar públicas: quem protege os dados é o login + as regras do banco.
 window.ORC_CONFIG = {
   supabaseUrl: "https://zvkmikwfktjbwbboeszp.supabase.co",
-  supabaseAnonKey: "COLE_AQUI_A_ANON_KEY"
+  supabaseAnonKey: "sb_publishable_9P73choUgBFRYYJsfUdHiA_N8RPcEpq"
 };
