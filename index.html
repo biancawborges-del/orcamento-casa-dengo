@@ -288,6 +288,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 }
 .eyebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:700;font-size:12.5px;min-height:32px}
 .eyebtn svg{width:16px;height:16px}
+.pvopt{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:14px 16px;color:var(--ink);font:inherit;cursor:pointer}
+.pvopt:hover{border-color:var(--ink)}
+.pvopt b{font-family:var(--f-display);font-size:17px}
+.pvopt span{font-size:13px;color:var(--muted)}
 .eyebtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.wk{--h:86px}.wk.t{--h:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
@@ -352,7 +356,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271840";</script>
+<script>window.APP_VERSION="202611271842";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -363,8 +367,11 @@ const SHEET_URL="https://docs.google.com/spreadsheets/d/1DtC_MPS7hzA67Zg0vyBwhdx
 const MES=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
 const MES_LONGO=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
-let HIDE=false;try{HIDE=localStorage.getItem("orc-ocultar")==="1"}catch(e){}
-const R=v=>HIDE?"R$ ••••":brl.format(+v||0);
+/* Modo de privacidade: "real" | "oculto" (R$ ••••) | "ficticio" (valores multiplicados por um fator fixo, totais e % continuam coerentes) */
+let PRIV="real";try{PRIV=localStorage.getItem("orc-priv")||(localStorage.getItem("orc-ocultar")==="1"?"oculto":"real")}catch(e){}
+let FAKE=0.62;try{const f=parseFloat(localStorage.getItem("orc-fator"));if(f>0)FAKE=f}catch(e){}
+let HIDE=PRIV!=="real";
+const R=v=>PRIV==="oculto"?"R$ ••••":PRIV==="ficticio"?brl.format(Math.round((+v||0)*FAKE*100)/100):brl.format(+v||0);
 const P=v=>(Math.round((+v||0)*1000)/10).toLocaleString("pt-BR")+"%";
 const h=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clamp=x=>Math.max(0,Math.min(1,x||0));
@@ -420,7 +427,8 @@ function caixaModel(){
 
 /* ---------- render ---------- */
 function view(){return location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":location.hash==="#compras"?"compras":"orcamento"}
-function eyeUI(){const b=$("eyeBtn");if(!b)return;b.innerHTML=(HIDE?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+"<span>"+(HIDE?"Mostrar valores":"Ocultar valores")+"</span>";b.setAttribute("aria-pressed",String(HIDE));document.documentElement.classList.toggle("hidevals",HIDE)}
+function eyeUI(){HIDE=PRIV!=="real";const b=$("eyeBtn");if(!b)return;b.innerHTML=(PRIV==="oculto"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':PRIV==="ficticio"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+"<span>"+(PRIV==="oculto"?"Valores ocultos · mostrar":PRIV==="ficticio"?"Valores fictícios · mostrar reais":"Ocultar valores")+"</span>";b.setAttribute("aria-pressed",String(HIDE));document.documentElement.classList.toggle("hidevals",HIDE)}
+function setPriv(m){PRIV=m;if(m==="ficticio"){FAKE=Math.round((0.45+Math.random()*0.35)*100)/100;try{localStorage.setItem("orc-fator",String(FAKE))}catch(e){}}try{localStorage.setItem("orc-priv",m)}catch(e){}render();toast(m==="oculto"?"Valores ocultos":m==="ficticio"?"Mostrando valores fictícios":"Mostrando os valores reais")}
 function render(){
   eyeUI();
   const v=view();
@@ -930,7 +938,13 @@ document.addEventListener("click",async e=>{
   const mb=e.target.closest("[data-m]");if(mb){S.cur=mb.dataset.m;render();return}
   const cb=e.target.closest("[data-cat]");if(cb){S.catFilter=cb.dataset.cat;render();return}
   const eb=e.target.closest("[data-etapa]");if(eb){S.casaEtapa=eb.dataset.etapa;render();return}
-  if(e.target.closest("#eyeBtn")){HIDE=!HIDE;try{localStorage.setItem("orc-ocultar",HIDE?"1":"0")}catch(err){}render();toast(HIDE?"Valores ocultos":"Valores visíveis");return}
+  if(e.target.closest("#eyeBtn")){if(PRIV!=="real"){setPriv("real");return}
+    modalClose=document.activeElement;
+    $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pvt" style="width:min(440px,100%)"><h2 id="pvt">Como mostrar os valores?</h2><p class="muted" style="margin:0">Para mostrar o app a outras pessoas. Só muda neste aparelho, e nada é alterado nos dados de vocês.</p>
+     <button type="button" class="pvopt" data-priv="oculto"><b>Ocultar</b><span>Todos os valores viram “R$ ••••”. Porcentagens e barras continuam.</span></button>
+     <button type="button" class="pvopt" data-priv="ficticio"><b>Valores fictícios</b><span>Cria uma situação de mentira: os valores mudam, mas continuam coerentes entre si (totais, % e metas batem).</span></button>
+     <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close="1">Cancelar</button></div></div></div>`;return}
+  const pv=e.target.closest("[data-priv]");if(pv){closeModal();setPriv(pv.dataset.priv);return}
   const g=e.target.closest("[data-go]");if(g){const el=document.getElementById(g.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
   const a=e.target.closest("[data-act]");if(!a)return;
   const act=a.dataset.act,id=a.dataset.id;
