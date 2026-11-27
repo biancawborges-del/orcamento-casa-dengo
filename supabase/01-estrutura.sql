@@ -60,3 +60,7 @@ exception when duplicate_object then null; end $$;
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on table public.docs to authenticated;
 grant execute on function public.is_member() to authenticated;
+
+-- 6) Leitura para o backup mensal (chave secreta do Supabase)
+grant usage on schema public to service_role;
+grant select on table public.docs to service_role;
