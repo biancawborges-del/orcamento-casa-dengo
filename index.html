@@ -265,6 +265,24 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .qchip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:38px}
 .qchip:hover{border-color:var(--ink)}
 .newver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
+@media (max-width:640px){
+ .figs{grid-template-columns:1fr 1fr;gap:14px 12px}
+ .fig{min-width:0}
+ .fig .v{font-size:clamp(17px,5.3vw,22px);overflow-wrap:anywhere}
+ .fig .p{font-size:12px}
+ .goal .big{font-size:30px}
+ .big2{font-size:24px}
+ .top{align-items:flex-start}
+ .top>div:last-child{justify-items:start!important;width:100%}
+ .months,.sync,.who-line{justify-content:flex-start}
+ .tabs{flex-wrap:wrap;overflow:visible;gap:4px}
+ .tabs a{padding:7px 12px;font-size:13.5px}
+ .track .lbl.proj{display:none}
+ .ph{gap:8px}
+ .ph h2{font-size:19px}
+ .facts span{font-size:12px}
+ .sbill .sv{font-size:14px}
+}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.walkers img{height:86px}.walkers img+img{height:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
@@ -329,7 +347,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271758";</script>
+<script>window.APP_VERSION="202611271800";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
