@@ -127,7 +127,9 @@
     const { data, error } = await sb.rpc("is_member");
     if (error || data !== true) {
       started = false; await sb.auth.signOut();
-      showLogin("Este e-mail não tem acesso ao orçamento. Peça para incluírem você na lista de membros.");
+      showLogin(error
+        ? "Não consegui verificar o acesso no banco (" + (error.code || "") + " " + (error.message || "") + "). Confira se o SQL de estrutura foi rodado inteiro."
+        : "O e-mail " + session.user.email + " não está na lista de membros do banco. Confira a tabela members no Supabase.");
       return;
     }
     ready.resolve({ db, downloads });

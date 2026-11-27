@@ -55,3 +55,8 @@ alter table public.docs replica identity full;
 do $$ begin
   alter publication supabase_realtime add table public.docs;
 exception when duplicate_object then null; end $$;
+
+-- 5) Permissões de acesso pela API (projetos novos do Supabase não liberam sozinhos)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.docs to authenticated;
+grant execute on function public.is_member() to authenticated;
