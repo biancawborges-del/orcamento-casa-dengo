@@ -246,6 +246,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .catsel{display:flex;align-items:center;gap:8px;justify-self:start}
 .catsel select{width:auto;padding:5px 8px;font-size:13px}
 @media (max-width:640px){.sbill .sn{flex-direction:column;gap:0}.chk.sm{width:30px;height:30px}}
+.cpform{display:grid;gap:10px}
+.cpform textarea{resize:vertical;min-height:52px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qchip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:38px}
+.qchip:hover{border-color:var(--ink)}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.walkers img{height:86px}.walkers img+img{height:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
@@ -257,6 +263,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .gate-card .btn{justify-self:stretch;padding:10px}
 .gate-card .icon{justify-self:center}
 .who-line{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:12.5px;color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -275,13 +282,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
       <div class="who-line"><span id="whoami"></span><button type="button" class="icon" id="logout">Sair</button></div>
     </div>
   </header>
-  <nav class="tabs" aria-label="Seções"><a href="#orcamento" data-v="orcamento">Orçamento do mês</a><a href="#casa-dengo" data-v="casa-dengo">Casa Dengo</a><a href="#ajustes" data-v="ajustes">Ajustes</a></nav>
+  <nav class="tabs" aria-label="Seções"><a href="#orcamento" data-v="orcamento">Orçamento do mês</a><a href="#casa-dengo" data-v="casa-dengo">Casa Dengo</a><a href="#compras" data-v="compras">Compras</a><a href="#ajustes" data-v="ajustes">Ajustes</a></nav>
   <main id="main" style="display:grid;gap:28px"><div class="panel"><p class="empty">Carregando os dados do orçamento…</p></div></main>
   <footer>Um passo de cada vez, juntas.</footer>
 </div>
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
-
 
 <div id="login" class="gate" hidden>
   <form id="loginForm" class="gate-card" novalidate>
@@ -329,7 +335,7 @@ function av(t,cls){const w=who(t);return w?`<img class="av ${cls||""}" src="${AV
 const CAIXA_TIPOS=["Aporte","Retirada","Rendimento","Saldo inicial","Transferência"];
 
 /* ---------- state ---------- */
-const S={months:{},bills:{},dist:{},caixa:{},casa:{},config:null,ready:{},cur:null,catFilter:"Todas",casaEtapa:"Todas"};
+const S={months:{},bills:{},dist:{},caixa:{},casa:{},compras:{},config:null,ready:{},cur:null,catFilter:"Todas",casaEtapa:"Todas"};
 let DB=null,canWrite=true,MCP=null,DL=null;
 
 /* ---------- helpers ---------- */
@@ -370,7 +376,7 @@ function caixaModel(){
 }
 
 /* ---------- render ---------- */
-function view(){return location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":"orcamento"}
+function view(){return location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":location.hash==="#compras"?"compras":"orcamento"}
 function render(){
   const v=view();
   document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===v?"page":"false"));
@@ -384,6 +390,7 @@ function render(){
   const m=monthModel(S.cur);
   $("mTitle").textContent=midLong(S.cur);
   $("mSub").textContent="Vencimentos em "+vencLabel(S.cur);
+  if(v==="compras"){renderCompras();return}
   if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");return}
   $("main").innerHTML=[secAgora(m),secAlerts(m),secMes(m),secOnde(m),`<div class="grid2">${secBills(m)}${secTipos(m)}</div>`,secDist(m),secMetas(m),secFechar(m)].join("");
 }
@@ -420,6 +427,41 @@ function secAgora(m){
      <div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(c.total/meta)*100}%"></i></div>
      <button type="button" class="icon linkbtn go" data-go="sec-metas">Ver meta →</button></div>
    </div></section>`;
+}
+const ONDE=["Mercado","Feira","Farmácia","Casa","Outro"];
+const prevMid=mid=>{let [y,m]=mid.split("-").map(Number);m--;if(m<1){m=12;y--}return y+"-"+String(m).padStart(2,"0")};
+function renderCompras(){
+  const mid=S.cur;$("mTitle").textContent="Lista de compras";$("mSub").textContent=midLong(mid);
+  const all=Object.values(S.compras).filter(c=>c.month===mid);
+  const todo=all.filter(c=>!c.done),done=all.filter(c=>c.done);
+  const prevTodo=Object.values(S.compras).filter(c=>c.month===prevMid(mid)&&!c.done);
+  const row=c=>`<div class="sbill${c.done?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Desmarcar":"Marcar como comprado"}: ${h(c.item)}">${CHECK}</button>`:""}
+    <div class="sn"><b>${h(c.item)}</b><span>${c.origem==="email"?"por e-mail":""}</span></div>${canWrite?`<button type="button" class="icon" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:""}</div>`;
+  const groups=ONDE.map(o=>[o,todo.filter(c=>(c.onde||"Mercado")===o)]).filter(g=>g[1].length);
+  const key=t=>String(t||"").trim().toLowerCase();const inList=new Set(todo.map(c=>key(c.item)));
+  const cnt={};Object.values(S.compras).forEach(c=>{const k=key(c.item);if(!k)return;cnt[k]=cnt[k]||{n:0,item:c.item,onde:{}};cnt[k].n++;cnt[k].onde[c.onde||"Mercado"]=(cnt[k].onde[c.onde||"Mercado"]||0)+1});
+  let freq=Object.entries(cnt).filter(([k])=>!inList.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,14).map(([k,v])=>[k,v.item,Object.entries(v.onde).sort((a,b)=>b[1]-a[1])[0][0]]);
+  if(freq.length<6)["Leite","Café","Pão","Ovos","Frutas","Papel higiênico","Detergente","Arroz"].forEach(x=>{if(freq.length<10&&!inList.has(key(x))&&!freq.some(f=>f[0]===key(x)))freq.push([key(x),x,"Mercado"])});
+  const hadFocus=document.activeElement&&document.activeElement.id==="cpItem";
+  $("main").innerHTML=`
+  <section class="panel" aria-label="Adicionar itens">
+   <div class="ph"><div><div class="eyebrow">Adicionar</div><h2>${todo.length} ${todo.length===1?"item":"itens"} para comprar</h2></div>${done.length?`<span class="muted small">${done.length} já comprado(s)</span>`:""}</div>
+   ${canWrite?`<form id="cpForm" class="cpform" novalidate>
+     <label class="sr" for="cpItem">Itens</label><textarea id="cpItem" rows="2" enterkeyhint="done" placeholder="Ex.: leite, café, papel toalha (separe por vírgula ou um por linha)"></textarea>
+     <div class="acts"><label class="catsel"><span class="muted small">Onde</span><select id="cpOnde">${ONDE.map(o=>`<option ${o===(S.cpOnde||"Mercado")?"selected":""}>${o}</option>`).join("")}</select></label><button class="btn solid" type="submit">Adicionar</button></div>
+   </form>`:""}
+   ${canWrite?`<div class="quick"><span class="muted small">${freq.length?"Toque para adicionar:":""}</span>${freq.map(([k,it,onde])=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(it)}" data-onde="${h(onde)}">+ ${h(it)}</button>`).join("")}</div>`:""}
+  </section>
+  <section class="panel" aria-label="Lista">
+   ${groups.length?groups.map(([o,list])=>`<div><div class="eyebrow" style="margin-bottom:4px">${h(o)} · ${list.length}</div><div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div></div>`).join(""):'<p class="empty">Lista vazia. Adicione itens acima ou mande por e-mail.</p>'}
+   ${prevTodo.length&&canWrite?`<div class="empties"><span class="muted">${prevTodo.length} item(ns) não comprado(s) em ${h(midLabel(prevMid(mid)))}.</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer para este mês</button></div>`:""}
+   ${done.length?`<div><button type="button" class="btn ghost paidtoggle" data-act="cp-showdone">${S.showDone?"Esconder":"Ver"} ${done.length} comprado(s)</button>${S.showDone?`<div class="bills">${done.map(row).join("")}</div>${canWrite?`<button type="button" class="icon linkbtn" data-act="cp-clear">Apagar os comprados</button>`:""}`:""}</div>`:""}
+  </section>`;
+  const ta=$("cpItem");if(ta){ta.value=S.cpDraft||"";ta.addEventListener("input",()=>{S.cpDraft=ta.value});$("cpOnde").addEventListener("change",e=>{S.cpOnde=e.target.value});if(hadFocus)ta.focus({preventScroll:true});else if(!S.cpFocused){S.cpFocused=true;setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},50)}
+    ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cpForm").requestSubmit()}})}
+  const f=$("cpForm");if(f)f.addEventListener("submit",async e=>{e.preventDefault();const raw=$("cpItem").value;S.cpDraft="";const items=raw.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);if(!items.length)return;const onde=$("cpOnde").value;
+    try{for(const it of items){const id=uid("p");await put("compras",id,{id,month:mid,item:it.slice(0,120),onde,done:false,origem:"site",criado:new Date().toISOString()})}toast(items.length+" item(ns) adicionado(s)")}catch(err){toast(errMsg(err))}
+    S.cpDraft="";const t2=$("cpItem");if(t2){t2.value="";t2.focus()}});
 }
 function catGroups(m){const g={};m.bills.forEach(b=>g[b.cat||"A classificar"]=(g[b.cat||"A classificar"]||0)+b.v);return Object.entries(g).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])}
 function secOnde(m){
@@ -851,6 +893,12 @@ document.addEventListener("click",async e=>{
         onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta)})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
     if(act==="fechar")return openFechar();
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
+    if(act==="cp-toggle"){const c=S.compras[id];if(c)await DB.doc("compras/"+id).update({done:!c.done});return}
+    if(act==="cp-quick"){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:id,onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
+    if(act==="cp-del"){await del("compras",id);toast("Item removido");return}
+    if(act==="cp-showdone"){S.showDone=!S.showDone;render();return}
+    if(act==="cp-clear"){const d=Object.values(S.compras).filter(c=>c.month===S.cur&&c.done);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");return}
+    if(act==="cp-carry"){const pv=Object.values(S.compras).filter(c=>c.month===prevMid(S.cur)&&!c.done);for(const c of pv){await DB.doc("compras/"+c.id).update({month:S.cur})}toast(pv.length+" item(ns) trazido(s)");return}
     if(act==="unskip"){await DB.doc("bills/"+id).update({skip:false});toast("Despesa restaurada");return}
     if(act==="etapa"){await saveConfig({projetoEtapa:+id});toast("Etapa atualizada: "+ETAPAS[+id][1]);return}
   }catch(err){toast(errMsg(err))}
@@ -869,10 +917,10 @@ render();
   use("user").then(async u=>{if(!u)return;try{const c=await u.can("data.write");if(c===false){canWrite=false;render();setSync("live","Somente leitura · peça acesso de edição para lançar")}}catch(e){}}).catch(()=>{});
   try{DB=await use("db")}catch(e){DB=null}
   if(!DB){setSync("snap","Entre na sua conta do Claude para ver os dados.");$("main").innerHTML='<div class="panel"><p class="empty">Não consegui abrir os dados do orçamento nesta visualização. Entre na sua conta do Claude e abra o link de novo.</p></div>';return}
-  let pending=6;const timer=setTimeout(()=>{if(pending>0)setSync("loading","Os dados estão demorando para carregar. Verifique sua conexão.")},10000);
+  let pending=7;const timer=setTimeout(()=>{if(pending>0)setSync("loading","Os dados estão demorando para carregar. Verifique sua conexão.")},10000);
   const done=k=>{if(!S.ready[k]){S.ready[k]=true;pending--;if(pending<=0){clearTimeout(timer);if(canWrite)setSync("live","Salvo e sincronizado")}}};
   const onErr=k=>e=>{done(k);setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Parte dos dados não carregou. Recarregue a página.")};
-  ["months","bills","dist","caixa","casa"].forEach(col=>{
+  ["months","bills","dist","caixa","casa","compras"].forEach(col=>{
     DB.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[col]=o;if(!snap.metadata.fromCache)done(col);render()},onErr(col));
   });
   DB.doc("config/main").onSnapshot(snap=>{S.config=snap.exists?snap.data():null;if(!snap.metadata.fromCache)done("config");render()},onErr("config"));
