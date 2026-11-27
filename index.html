@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202611272006";</script>
+<script>window.APP_VERSION="202611272030";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="img/icon-192.png">
@@ -333,6 +333,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .spl-road{width:100%;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,#D6C6AE 0 8px,transparent 8px 16px)}
 .splash p{font-family:var(--f-display);font-weight:700;font-size:22px;margin:8px 0 0;color:var(--ink)}
 @keyframes spl{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+.expand{justify-self:start}
+.colbody{display:grid;gap:16px}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.wk{--h:86px}.wk.t{--h:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
@@ -481,7 +483,7 @@ function render(){
   if(v==="casa-dengo"){if(S.ready.casa)hideSplash();renderCasa();return}
   if(!S.ready.months){return}
   hideSplash();
-  if(!mids.length){$("mTitle").textContent="Orçamento";$("mSub").textContent="";$("main").innerHTML=`<div class="panel"><h2>Nenhum mês cadastrado ainda</h2><p class="muted">Crie o primeiro mês para começar a lançar renda, despesas e a distribuição da sobra.</p>${canWrite?`<div><button class="btn solid" type="button" data-act="primeiro-mes">Criar ${h(midLabel(isoToday().slice(0,7)))}</button></div>`:""}</div>`;return}
+  if(!mids.length){$("mTitle").textContent="Orçamento";$("mSub").textContent="";$("main").innerHTML=`<div class="panel"><h2>Nenhum mês cadastrado ainda</h2><p class="muted">Crie o primeiro mês para começar a lançar renda, despesas e a destinos do saldo.</p>${canWrite?`<div><button class="btn solid" type="button" data-act="primeiro-mes">Criar ${h(midLabel(isoToday().slice(0,7)))}</button></div>`:""}</div>`;return}
   const m=monthModel(S.cur);
   $("mTitle").textContent=midLong(S.cur);
   $("mSub").textContent="Vencimentos em "+vencLabel(S.cur);
@@ -506,13 +508,13 @@ function secMes(m){
 function secAlerts(m){
   const a=[];const cats=cfg().categorias||[];
   [...new Set(m.bills.map(b=>b.cat).filter(c=>c&&!cats.includes(c)))].forEach(c=>{a.push(`<div class="alert">A categoria <b>${h(c)}</b> não está na lista de categorias. ${canWrite?`<button type="button" class="icon linkbtn" data-act="add-cat" data-id="${h(c)}">Adicionar à lista</button>`:""}</div>`)});
-  if(m.kpi.livre>0.5)a.push(`<div class="alert">${R(m.kpi.livre)} da sobra ainda estão sem destino. ${E("add-dist",null,"Adicionar destino","icon linkbtn")}</div>`);
-  if(m.kpi.livre<-0.5)a.push(`<div class="alert">O planejado passou da sobra em ${R(-m.kpi.livre)}.</div>`);
+  if(m.kpi.livre>0.5)a.push(`<div class="alert">${R(m.kpi.livre)} do saldo ainda estão sem destino. ${E("add-dist",null,"Adicionar destino","icon linkbtn")}</div>`);
+  if(m.kpi.livre<-0.5)a.push(`<div class="alert">O planejado passou do saldo em ${R(-m.kpi.livre)}.</div>`);
   return a.length?`<div class="alerts">${a.join("")}</div>`:"";
 }
 function secAgora(m){
   if(!canWrite)return"";
-  return `<div class="meetbar"><div><b>Reunião do mês</b><span class="muted small">Passo a passo: renda, contas, sobra, Caixinha e próximo mês.</span></div><a class="btn solid" href="#reuniao" data-act="mt-start">Começar reunião</a></div>`;
+  return `<div class="meetbar"><div><b>Reunião do mês</b><span class="muted small">Passo a passo: renda, contas, destinos, Caixinha e próximo mês.</span></div><a class="btn solid" href="#reuniao" data-act="mt-start">Começar reunião</a></div>`;
 }
 const ONDE=["Mercado","Feira","Limpeza","Higiene","Farmácia","Pet","Casa","Outro"];
 /* subcategorias automáticas dentro de Mercado */
@@ -659,7 +661,7 @@ function confetti(){
   const t0=performance.now();(function f(t){const el=t-t0;g.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.max(0,1-el/3200);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()});if(el<3200)requestAnimationFrame(f);else cv.remove()})(t0);
 }
 /* (1) modo reunião */
-const MT=["Renda","Contas","Sobra","Caixinha","Próximo mês"];
+const MT=["Renda","Contas","Destinos","Caixinha","Próximo mês"];
 function renderReuniao(m){
   const st=Math.max(0,Math.min(MT.length-1,S.mt||0));
   $("mTitle").textContent="Reunião · "+midLabel(m.mid);$("mSub").textContent="Passo "+(st+1)+" de "+MT.length+": "+MT[st];
@@ -668,11 +670,11 @@ function renderReuniao(m){
   const body=[
     ()=>`<p class="note mtip">Confiram a renda do mês. Se algo mudou, toquem em “Editar renda”.</p>`+secMes(m),
     ()=>`<p class="note mtip">Marquem o que já foi pago e atualizem os valores que mudaram (toque no nome da conta). Ao lado aparece quanto foi no mês anterior.</p>`+secBills(m),
-    ()=>`<p class="note mtip">Confiram a distribuição da sobra e marquem o que já foi transferido.</p>`+secDist(m),
+    ()=>`<p class="note mtip">Confiram a destinos do saldo e marquem o que já foi transferido.</p>`+secDist(m),
     ()=>`<p class="note mtip">Vejam como está a Caixinha e lancem transferências entre potes, se precisar.</p>`+secMetas(m),
     ()=>`<section class="panel"><div class="eyebrow">Fechamento de ${h(midLabel(m.mid))}</div>
-      ${ok?`<div class="alert ok" style="font-size:15px">🎉 <b>Objetivos do mês cumpridos!</b> Todas as contas pagas e a sobra toda distribuída. ${canWrite?`<button type="button" class="icon linkbtn" data-act="party">Comemorar de novo</button>`:""}</div>`:`<div class="alert">Para fechar com chave de ouro, falta: ${[nP<m.bills.length?(m.bills.length-nP)+" conta(s) sem marcar como paga":"",falta>0.005?R(falta)+" da sobra para transferir":""].filter(Boolean).join(" e ")}.</div>`}
-      <div class="list"><div><span>Contas pagas</span><b>${nP} de ${m.bills.length}</b></div><div><span>Falta transferir da sobra</span><b>${falta>0.005?R(falta):"Nada"}</b></div><div><span>Caixinha</span><b>${R(caixaModel().total)}</b></div></div>
+      ${ok?`<div class="alert ok" style="font-size:15px">🎉 <b>Objetivos do mês cumpridos!</b> Todas as contas pagas e o saldo todo destinado. ${canWrite?`<button type="button" class="icon linkbtn" data-act="party">Comemorar de novo</button>`:""}</div>`:`<div class="alert">Para fechar com chave de ouro, falta: ${[nP<m.bills.length?(m.bills.length-nP)+" conta(s) sem marcar como paga":"",falta>0.005?R(falta)+" do saldo para transferir":""].filter(Boolean).join(" e ")}.</div>`}
+      <div class="list"><div><span>Contas pagas</span><b>${nP} de ${m.bills.length}</b></div><div><span>Falta transferir do saldo</span><b>${falta>0.005?R(falta):"Nada"}</b></div><div><span>Caixinha</span><b>${R(caixaModel().total)}</b></div></div>
       <div class="acts">${exists?`<button type="button" class="btn solid" data-act="mt-goto" data-id="${nx}">Ir para ${h(midLabel(nx))}</button>`:`<button type="button" class="btn solid" data-act="mt-next">Criar ${h(midLabel(nx))}</button>`}<button type="button" class="btn ghost" data-act="fechar">Baixar planilha do mês</button></div>
       <p class="note">${exists?h(midLabel(nx))+" já existe.":"Cria "+h(midLabel(nx))+" com as contas recorrentes e as próximas parcelas, com “Pago” e “Realizado” zerados."}</p></section>`];
   const ok=m.bills.length>0&&nP===m.bills.length&&falta<0.005;
@@ -681,15 +683,21 @@ function renderReuniao(m){
    ${body[st]()}
    <div class="mtnav"><button type="button" class="btn ghost" data-mt="${st-1}" ${st===0?"disabled":""}>← Anterior</button>${st<MT.length-1?`<button type="button" class="btn solid" data-mt="${st+1}">Próximo: ${MT[st+1]} →</button>`:`<a class="btn ghost" href="#orcamento">Encerrar reunião</a>`}</div>`;
 }
+let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("orc-open")||"{}")||{}}catch(e){}
+const isOpen=k=>view()==="reuniao"||!!OPEN[k];
+const expBtn=(k,label)=>view()==="reuniao"?"":`<button type="button" class="btn ghost expand" data-act="exp" data-id="${k}" aria-expanded="${isOpen(k)}">${isOpen(k)?"Recolher ▴":label+" ▾"}</button>`;
 function catGroups(m){const g={};m.bills.forEach(b=>g[b.cat||"A classificar"]=(g[b.cat||"A classificar"]||0)+b.v);return Object.entries(g).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])}
 function secOnde(m){
   const renda=m.kpi.renda||1,desp=m.kpi.desp||1,arr=catGroups(m),max=arr.length?arr[0][1]:1,top=arr.slice(0,3).reduce((s,e)=>s+e[1],0);
   return `<section class="panel" aria-label="Para onde foi o dinheiro">
    <div class="ph"><div><div class="eyebrow">Para onde foi o dinheiro</div><h2>${R(m.kpi.desp)} em despesas · ${P(m.kpi.desp/renda)} da renda</h2></div>
    ${arr.length>=3?`<span class="muted small">As 3 maiores categorias somam ${R(top)} (${P(top/renda)} da renda)</span>`:""}</div>
+   ${arr.length?expBtn("onde","Ver as "+arr.length+" categorias"):""}
+   <div class="colbody"${isOpen("onde")?"":" hidden"}>
    ${arr.length?`<div class="only-mob">${arr.map(([c,v])=>`<div class="mcard"><b>${h(c)}</b><b>${R(v)}</b><div class="meter full" style="--c:var(--desp)"><i style="width:${clamp(v/max)*100}%"></i></div><span class="sub">${P(v/renda)} da renda</span><span class="sub">${P(v/desp)} das despesas</span></div>`).join("")}<div class="mcard"><b>Total</b><b>${R(m.kpi.desp)}</b></div></div><div class="tbl only-desk"><table class="rank"><thead><tr><th></th><th>Categoria</th><th class="num">Valor</th><th class="num">% da renda</th><th class="bar">Peso</th><th class="num">% das despesas</th></tr></thead><tbody>
    ${arr.map(([c,v],i)=>`<tr><td class="pos">${i+1}</td><td><b>${h(c)}</b><br><span class="muted small">${m.bills.filter(b=>(b.cat||"A classificar")===c).map(b=>h(b.item)).join(", ")}</span></td><td class="num"><b>${R(v)}</b></td><td class="num">${P(v/renda)}</td><td class="bar"><div class="meter" style="--c:var(--desp)"><i style="width:${clamp(v/max)*100}%"></i></div></td><td class="num muted">${P(v/desp)}</td></tr>`).join("")}
    </tbody><tfoot><tr><td></td><td>Total de despesas</td><td class="num">${R(m.kpi.desp)}</td><td class="num">${P(m.kpi.desp/renda)}</td><td></td><td class="num">100%</td></tr></tfoot></table></div>`:'<p class="empty">Nenhuma despesa lançada neste mês.</p>'}
+   </div>
   </section>`;
 }
 const CHECK='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -706,10 +714,13 @@ function secBills(m){
   return `<section class="panel" id="sec-contas" aria-label="Contas do mês">
    <div class="ph"><div><div class="eyebrow">Contas do mês</div><h2>${nP} de ${m.bills.length} pagas</h2></div><div class="acts"><span class="muted small">${R(pagoV)} de ${R(tot)}</span>${E("new-bill",null,"+ Nova despesa","btn solid")}</div></div>
    <div class="meter" style="--c:var(--ok)"><i style="width:${clamp(pagoV/(tot||1))*100}%"></i></div>
+   ${expBtn("contas","Ver as "+m.bills.filter(b=>!b.pago).length+" contas a pagar")}
+   <div class="colbody"${isOpen("contas")?"":" hidden"}>
    <label class="catsel"><span class="muted small">Categoria</span><select id="catSel">${catsIn.map(c=>`<option ${c===S.catFilter?"selected":""}>${h(c)}</option>`).join("")}</select></label>
    <div class="bills">${list.filter(b=>!b.pago).map(row).join("")||(list.length?'<p class="empty">Tudo pago por aqui. 🎉</p>':'<p class="empty">Nenhuma despesa aqui. Use “+ Nova despesa” para lançar.</p>')}</div>
    ${m.skipped.length?`<div class="empties"><span class="muted">Removidas só deste mês:</span>${m.skipped.map(b=>`<span class="chip">${h(itemLabel(b))}</span>${E("unskip",b.id,"Restaurar","icon linkbtn")}`).join("")}</div>`:""}
    ${list.some(b=>b.pago)?`<button type="button" class="btn ghost paidtoggle" data-act="toggle-paid">${S.showPaid?"Esconder":"Ver"} ${list.filter(b=>b.pago).length} paga(s)</button>${S.showPaid?`<div class="bills">${list.filter(b=>b.pago).map(row).join("")}</div>`:""}`:""}
+   </div>
   </section>`;
 }
 function secTipos(m){
@@ -727,13 +738,16 @@ function secDist(m){
   const plan=m.dist.reduce((s,d)=>s+n(d.plan),0),real=m.dist.reduce((s,d)=>s+n(d.real),0);
   const rows=g=>m.dist.filter(d=>d.grupo===g).map(d=>{const p=n(d.plan),r=n(d.real),pr=p?r/p:0;const st=r>=p&&p?'<span class="pill ok">Feito</span>':r>0?'<span class="pill warn">Parcial</span>':'<span class="pill">Pendente</span>';
     return `<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${av(d.destino)}${h(d.destino)}</span></td><td class="num">${R(p)}</td><td class="num">${r?R(r):"–"}</td><td><div class="meter" style="--c:var(${g==="Futuro"?"--futuro":"--hoje"})"><i style="width:${clamp(pr)*100}%"></i></div></td><td class="num">${p-r>0.005?R(p-r):"–"}</td><td>${st}</td><td style="white-space:nowrap">${canWrite&&r<p?`<button type="button" class="icon linkbtn" data-act="transferir" data-id="${h(d.id)}">Transferido</button>`:""}${E("edit-dist",d.id,"Editar")}</td></tr>`}).join("")||`<tr><td colspan="7" class="muted small">Nenhum destino.</td></tr>`;
-  return `<section class="panel" id="sec-dist" aria-label="Distribuição da sobra">
-   <div class="ph"><div><div class="eyebrow">Distribuição da sobra</div><h2>${R(real)} transferidos de ${R(plan)}</h2></div><div class="acts"><span class="muted small">Sobra do mês: ${R(m.sobra)}</span>${E("add-dist",null,"+ Destino","btn ghost")}</div></div>
+  return `<section class="panel" id="sec-dist" aria-label="Destinos do saldo">
+   <div class="ph"><div><div class="eyebrow">Destinos do saldo</div><h2>${R(real)} transferidos de ${R(plan)}</h2></div><div class="acts"><span class="muted small">Saldo do mês: ${R(m.sobra)}</span>${E("add-dist",null,"+ Destino","btn ghost")}</div></div>
    <div class="meter big" style="--c:var(--accent)"><i style="width:${clamp(real/(plan||1))*100}%"></i></div>
+   ${expBtn("dist","Ver os "+m.dist.length+" destinos")}
+   <div class="colbody"${isOpen("dist")?"":" hidden"}>
    <div class="only-mob">${["Futuro","Hoje"].map(g=>`<div class="grp" style="color:var(${g==="Futuro"?"--futuro":"--hoje"})">${g==="Futuro"?"Futuro · vai para a Caixinha":"O hoje · mesadas e saldo"}</div>`+m.dist.filter(d=>d.grupo===g).map(d=>{const p=n(d.plan),r=n(d.real);return `<div class="mcard"><b style="display:inline-flex;align-items:center;gap:8px">${av(d.destino)}${h(d.destino)}</b><b>${R(p)}</b><div class="meter full" style="--c:var(${g==="Futuro"?"--futuro":"--hoje"})"><i style="width:${clamp(p?r/p:0)*100}%"></i></div><span class="sub">${r?R(r)+" transferidos":"Nada transferido"}${p-r>0.005?" · falta "+R(p-r):""}</span><span class="acts" style="gap:0">${canWrite&&r<p?`<button type="button" class="icon linkbtn" data-act="transferir" data-id="${h(d.id)}">Transferido</button>`:""}${E("edit-dist",d.id,"Editar")}</span></div>`}).join("")).join("")}</div>
    <div class="tbl only-desk"><table><thead><tr><th>Destino</th><th class="num">Planejado</th><th class="num">Realizado</th><th style="width:18%">Andamento</th><th class="num">Falta</th><th>Status</th><th></th></tr></thead>
    <tbody><tr><td colspan="7" class="grp" style="color:var(--futuro)">FUTURO · vai para a Caixinha</td></tr>${rows("Futuro")}<tr><td colspan="7" class="grp" style="color:var(--hoje)">O HOJE · mesadas e saldo compartilhado</td></tr>${rows("Hoje")}</tbody></table></div>
    <p class="note">“Transferido” marca o valor planejado como realizado. Nos destinos do Futuro, também lança o aporte no pote da Caixinha.</p>
+   </div>
   </section>`;
 }
 function secMetas(m){
@@ -963,7 +977,7 @@ function billForm(b){
 }
 function distForm(d){
   const isNew=!d;d=d||{month:S.cur,grupo:"Futuro",destino:"",plan:0,real:0,ord:Date.now()};
-  openForm({title:isNew?"Novo destino da sobra":"Editar destino",value:d,
+  openForm({title:isNew?"Novo destino do saldo":"Editar destino",value:d,
     fields:[{k:"destino",label:"Destino",req:true,list:[...(cfg().potes||[]).map(p=>p.pote),"Mesada Bianca","Mesada Thais","Saldo compartilhado"]},{k:"grupo",label:"Grupo",type:"select",options:["Futuro","Hoje"]},{k:"plan",label:"Planejado (R$)",type:"money"},{k:"real",label:"Realizado (R$)",type:"money"}],
     onSave:async v=>{const id=d.id||uid("d");await put("dist",id,{...d,...v,id,month:d.month||S.cur});toast("Distribuição salva")},
     onDelete:isNew?null:async()=>{await del("dist",d.id);toast("Destino excluído")}});
@@ -1029,7 +1043,7 @@ function buildWorkbook(mid){
   add(["","3 · PARA ONDE FOI O DINHEIRO"]);add(["","Categoria","","Valor","% da renda"]);
   const c0=rows.length+1;catGroups(m).forEach(([c,v])=>{const r=add(["",c,"",v,v/(m.kpi.renda||1)]);F[cell("D",r)]=`SUMIF(B$${b0}:B$${b1},B${r},D$${b0}:D$${b1})`;F[cell("E",r)]=`IFERROR(D${r}/D$${rendaRow},0)`;money.push(cell("D",r))});
   const catTot=add(["","Total","",m.kpi.desp]);F[cell("D",catTot)]=`SUM(D${c0}:D${catTot-1})`;money.push(cell("D",catTot));add([]);
-  add(["","4 · DISTRIBUIÇÃO DA SOBRA"]);const sobraRow=add(["","Sobra do mês","renda − despesas",m.sobra]);F[cell("D",sobraRow)]=`D${rendaRow}-D${despRow}`;money.push(cell("D",sobraRow));
+  add(["","4 · DESTINOS DO SALDO"]);const sobraRow=add(["","Saldo do mês","renda − despesas",m.sobra]);F[cell("D",sobraRow)]=`D${rendaRow}-D${despRow}`;money.push(cell("D",sobraRow));
   add(["","Grupo","Destino","Planejado","Realizado","Status","Falta transferir"]);
   const d0=rows.length+1;
   ["Futuro","Hoje"].forEach(g=>m.dist.filter(d=>d.grupo===g).forEach(d=>{const p=n(d.plan),rr=n(d.real);const r=add(["",g==="Futuro"?"📈 Futuro":"💜 Hoje",d.destino,p,rr||0,rr>=p&&p?"Feito":rr>0?"Parcial":"Pendente",p-rr]);
@@ -1076,7 +1090,7 @@ function openFechar(){
   $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ftitle">
    <h2 id="ftitle">Fechar ${h(lbl)}</h2>
    <div class="list"><div><span>Renda</span><b>${R(m.kpi.renda)}</b></div><div><span>Despesas</span><b>${R(m.kpi.desp)} · ${P(m.kpi.desp/(m.kpi.renda||1))}</b></div><div><span>Futuro / O hoje</span><b>${R(m.kpi.futuro)} / ${R(m.kpi.hoje)}</b></div><div><span>Caixinha</span><b>${R(caixaModel().total)}</b></div></div>
-   ${unpaid||pend?`<div class="alert">${unpaid?unpaid+" conta(s) ainda sem “Pago”. ":""}${pend?pend+" destino(s) da sobra sem transferência completa.":""} Vocês podem gerar assim mesmo.</div>`:`<div class="alert ok">Todas as contas pagas e a sobra distribuída.</div>`}
+   ${unpaid||pend?`<div class="alert">${unpaid?unpaid+" conta(s) ainda sem “Pago”. ":""}${pend?pend+" destino(s) do saldo sem transferência completa.":""} Vocês podem gerar assim mesmo.</div>`:`<div class="alert ok">Todas as contas pagas e o saldo destinado.</div>`}
    <div class="acts"><button type="button" class="btn solid" id="gDl">Baixar planilha (.xlsx)</button></div>
    <p class="note">Depois de baixar, abra o arquivo no Google Drive (Novo → Upload de arquivo) para ele virar uma planilha.</p>
    <div id="gOut"></div>
@@ -1130,7 +1144,7 @@ document.addEventListener("click",async e=>{
     if(act==="add-cat"){await saveConfig({categorias:[...(cfg().categorias||[]),id]});toast("Categoria adicionada");return}
     if(act==="novo-mes"){const mids=Object.keys(S.months).sort();const last=mids[mids.length-1];const nx=nextMid(last);
       modalClose=document.activeElement;
-      $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ntitle"><h2 id="ntitle">Criar ${h(midLabel(nx))}</h2><p class="muted" style="margin:0">Copia renda, despesas, distribuição da sobra e itens a conferir de ${h(midLabel(last))}. “Pago?” e “Realizado” começam zerados. Depois vocês ajustam os valores que mudaram.</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close="1">Cancelar</button><button type="button" class="btn solid" id="nGo">Criar ${h(midLabel(nx))}</button></div></div></div>`;
+      $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ntitle"><h2 id="ntitle">Criar ${h(midLabel(nx))}</h2><p class="muted" style="margin:0">Copia renda, despesas, destinos do saldo e itens a conferir de ${h(midLabel(last))}. “Pago?” e “Realizado” começam zerados. Depois vocês ajustam os valores que mudaram.</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close="1">Cancelar</button><button type="button" class="btn solid" id="nGo">Criar ${h(midLabel(nx))}</button></div></div></div>`;
       $("nGo").addEventListener("click",async ev=>{ev.currentTarget.disabled=true;try{await createMonth(nx,last);closeModal()}catch(err){toast(errMsg(err))}});return}
     if(act==="primeiro-mes"){await createMonth(isoToday().slice(0,7),null);return}
     if(act==="edit-renda"){const mid=S.cur;return openList({title:"Renda · "+midLabel(mid),cols:[{k:"quem",label:"Quem"},{k:"obs",label:"Observação"},{k:"valor",label:"Valor",type:"money"}],rows:S.months[mid].income||[],onSave:async rows=>{await saveMonth(mid,{income:rows});toast("Renda salva")}})}
@@ -1142,6 +1156,7 @@ document.addEventListener("click",async e=>{
         rows:[...(c.potes||[]).map(p=>({pote:p.pote,meta:p.meta||"",data:""})),{pote:"Meta total",meta:c.metaTotal||"",data:c.metaData||""}],
         onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta)})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
     if(act==="fechar")return openFechar();
+    if(act==="exp"){OPEN[id]=!OPEN[id];try{localStorage.setItem("orc-open",JSON.stringify(OPEN))}catch(err){}render();return}
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
     if(act==="cp-toggle"){const c=S.compras[id];if(!c)return;await DB.doc("compras/"+id).update({done:!c.done});
       if(!c.done){const per=cfg().periodicas||[];const k=deacc(c.item);const i=per.findIndex(x=>deacc(x.item)===k);if(i>=0){const ult=(c.month===isoToday().slice(0,7)?isoToday():c.month+"-15");if((per[i].ultimo||"")<ult){const np=per.map((x,j)=>j===i?{...x,ultimo:ult}:x);await saveConfig({periodicas:np});toast(cap(c.item)+": próxima compra em "+(per[i].freq||"").toLowerCase())}}}return}

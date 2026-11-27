@@ -107,7 +107,7 @@ def main(dest):
         for k, v in sorted(cats.items(), key=lambda kv: -kv[1]):
             ws.append([k, v, v / renda if renda else 0]); pct_rows.append(ws.max_row)
         ws.append([])
-        ws.append(["DISTRIBUIÇÃO DA SOBRA"]); ws.append(["Grupo", "Destino", "Planejado", "Realizado", "Falta"])
+        ws.append(["DESTINOS DO SALDO"]); ws.append(["Grupo", "Destino", "Planejado", "Realizado", "Falta"])
         for d in md:
             ws.append([d.get("grupo"), d.get("destino"), n(d.get("plan")), n(d.get("real")), n(d.get("plan")) - n(d.get("real"))])
         ws.append([])
