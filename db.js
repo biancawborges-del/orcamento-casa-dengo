@@ -30,7 +30,7 @@
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
 
   const errOf = e => {
-    const msg = (e && (e.message || e.details)) || "";
+    const msg = ((e && e.code ? e.code + " " : "") + ((e && (e.message || e.details)) || "")).trim();
     if (e && (e.code === "42501" || /row-level security|permission/i.test(msg))) return { code: "invalid_argument", message: msg };
     if (/fetch|network|Failed/i.test(msg)) return { code: "unavailable", message: msg };
     return { code: "unavailable", message: msg };

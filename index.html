@@ -919,7 +919,7 @@ render();
   if(!DB){setSync("snap","Entre na sua conta do Claude para ver os dados.");$("main").innerHTML='<div class="panel"><p class="empty">Não consegui abrir os dados do orçamento nesta visualização. Entre na sua conta do Claude e abra o link de novo.</p></div>';return}
   let pending=7;const timer=setTimeout(()=>{if(pending>0)setSync("loading","Os dados estão demorando para carregar. Verifique sua conexão.")},10000);
   const done=k=>{if(!S.ready[k]){S.ready[k]=true;pending--;if(pending<=0){clearTimeout(timer);if(canWrite)setSync("live","Salvo e sincronizado")}}};
-  const onErr=k=>e=>{done(k);setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Parte dos dados não carregou. Recarregue a página.")};
+  const onErr=k=>e=>{done(k);console.error("Falha ao carregar",k,e);setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Não carregou: "+k+" ("+((e&&(e.message||e.code))||"erro desconhecido")+")")};
   ["months","bills","dist","caixa","casa","compras"].forEach(col=>{
     DB.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[col]=o;if(!snap.metadata.fromCache)done(col);render()},onErr(col));
   });
