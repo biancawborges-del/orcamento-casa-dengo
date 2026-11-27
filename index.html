@@ -374,7 +374,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271946";</script>
+<script>window.APP_VERSION="202611271953";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -524,6 +524,9 @@ function parseLista(raw,ondePadrao,midPadrao){
   }
   return out;
 }
+const FREQ=[["Todo mês",1],["A cada 2 meses",2],["A cada 3 meses",3],["A cada 4 meses",4],["A cada 6 meses",6],["Uma vez por ano",12]];
+const freqN=l=>(FREQ.find(f=>f[0]===l)||[0,3])[1];
+const monthsBetween=(a,b)=>{const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return (y2-y1)*12+(m2-m1)};
 const prevMid=mid=>{let [y,m]=mid.split("-").map(Number);m--;if(m<1){m=12;y--}return y+"-"+String(m).padStart(2,"0")};
 function renderCompras(){
   const mid=S.cur;$("mTitle").textContent="Lista de compras";$("mSub").textContent=midLong(mid);
@@ -537,7 +540,9 @@ function renderCompras(){
   const inMonth=new Set(all.map(c=>key(c.item)));
   const past=[prevMid(mid),prevMid(prevMid(mid)),prevMid(prevMid(prevMid(mid)))];const seen={};
   Object.values(S.compras).filter(c=>past.includes(c.month)).forEach(c=>{const k=key(c.item);if(!k)return;seen[k]=seen[k]||{ms:new Set(),item:c.item,onde:c.onde||"Mercado"};seen[k].ms.add(c.month)});
-  const recs=Object.entries(seen).filter(([k,v])=>v.ms.size>=2&&!inMonth.has(k)).map(([k,v])=>({item:cap(v.item),onde:v.onde})).sort((a,b)=>a.item.localeCompare(b.item));
+  const per=(cfg().periodicas||[]).filter(x=>x.item);const perKeys=new Set(per.map(x=>key(x.item)));
+  const due=per.filter(x=>!inMonth.has(key(x.item))).map(x=>{const last=(x.ultimo||"").slice(0,7);const gap=last?monthsBetween(last,mid):999;const N=freqN(x.freq);return {...x,gap,N,isDue:gap>=N}}).filter(x=>x.isDue);
+  const recs=Object.entries(seen).filter(([k,v])=>v.ms.size>=2&&!inMonth.has(k)&&!perKeys.has(k)).map(([k,v])=>({item:cap(v.item),onde:v.onde})).sort((a,b)=>a.item.localeCompare(b.item));
   const groups=ondes.map(o=>[o,todo.filter(c=>(c.onde||"Mercado")===o)]).filter(g=>g[1].length);
   const inList=new Set(todo.map(c=>key(c.item)));
   const cnt={};Object.values(S.compras).forEach(c=>{const k=key(c.item);if(!k)return;cnt[k]=cnt[k]||{n:0,item:c.item,onde:{}};cnt[k].n++;cnt[k].onde[c.onde||"Mercado"]=(cnt[k].onde[c.onde||"Mercado"]||0)+1});
@@ -555,6 +560,9 @@ function renderCompras(){
   </section>
   ${recs.length&&canWrite?`<section class="panel" aria-label="Itens recorrentes"><div class="ph"><div><div class="eyebrow">Vocês sempre compram</div><h3>${recs.length} ${recs.length===1?"item aparece":"itens aparecem"} todo mês e ainda não ${recs.length===1?"está":"estão"} na lista</h3></div><button type="button" class="btn solid" data-act="cp-addrec" data-items="${h(JSON.stringify(recs))}">Adicionar todos</button></div>
    <div class="quick">${recs.map(r=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(r.item)}" data-onde="${h(r.onde)}">+ ${h(r.item)}</button>`).join("")}</div><p class="note">Itens que entraram na lista em pelo menos 2 dos últimos 3 meses.</p></section>`:""}
+  ${canWrite?`<section class="panel" aria-label="Compras periódicas"><div class="ph"><div><div class="eyebrow">Compras periódicas</div><h3>${due.length?`Está na hora de comprar ${due.length} ${due.length===1?"item":"itens"}`:per.length?"Nada vencendo este mês":"Ração, filtro, remédio do pet…"}</h3></div><div class="acts">${due.length?`<button type="button" class="btn solid" data-act="cp-addrec" data-items="${h(JSON.stringify(due.map(d=>({item:d.item,onde:d.onde}))))}">Adicionar ${due.length===1?"":"todos"}</button>`:""}<button type="button" class="btn ghost" data-act="cp-per">${per.length?"Editar":"Cadastrar"}</button></div></div>
+   ${due.length?`<div class="quick">${due.map(d=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(cap(d.item))}" data-onde="${h(d.onde||"Mercado")}">+ ${h(cap(d.item))} <span class="muted small" style="font-weight:600">· ${d.gap>=999?"sem registro":d.gap+" meses"}</span></button>`).join("")}</div>`:""}
+   <p class="note">${per.length?per.map(x=>h(cap(x.item))+" ("+h(String(x.freq||"").toLowerCase())+(x.ultimo?", última em "+h(midLabel(x.ultimo.slice(0,7))):"")+")").join(" · "):"Cadastrem o que vocês compram de tempos em tempos (trimestral, semestral…). O item aparece aqui quando chegar a hora, e ao marcar como comprado a data é atualizada sozinha."}</p></section>`:""}
   <section class="panel" aria-label="Lista">
    ${groups.length?groups.map(([o,list])=>`<div><div class="eyebrow" style="margin-bottom:4px">${h(o)} · ${list.length}</div><div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div></div>`).join(""):'<p class="empty">Lista vazia. Adicione itens acima ou mande por e-mail.</p>'}
    ${prevTodo.length&&canWrite?`<div class="empties"><span class="muted">${prevTodo.length} item(ns) não comprado(s) em ${h(midLabel(prevMid(mid)))}.</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer para este mês</button></div>`:""}
@@ -628,9 +636,12 @@ function renderReuniao(m){
     ()=>`<p class="note mtip">Confiram a distribuição da sobra e marquem o que já foi transferido.</p>`+secDist(m),
     ()=>`<p class="note mtip">Vejam como está a Caixinha e lancem transferências entre potes, se precisar.</p>`+secMetas(m),
     ()=>`<section class="panel"><div class="eyebrow">Fechamento de ${h(midLabel(m.mid))}</div>
+      ${ok?`<div class="alert ok" style="font-size:15px">🎉 <b>Objetivos do mês cumpridos!</b> Todas as contas pagas e a sobra toda distribuída. ${canWrite?`<button type="button" class="icon linkbtn" data-act="party">Comemorar de novo</button>`:""}</div>`:`<div class="alert">Para fechar com chave de ouro, falta: ${[nP<m.bills.length?(m.bills.length-nP)+" conta(s) sem marcar como paga":"",falta>0.005?R(falta)+" da sobra para transferir":""].filter(Boolean).join(" e ")}.</div>`}
       <div class="list"><div><span>Contas pagas</span><b>${nP} de ${m.bills.length}</b></div><div><span>Falta transferir da sobra</span><b>${falta>0.005?R(falta):"Nada"}</b></div><div><span>Caixinha</span><b>${R(caixaModel().total)}</b></div></div>
       <div class="acts">${exists?`<button type="button" class="btn solid" data-act="mt-goto" data-id="${nx}">Ir para ${h(midLabel(nx))}</button>`:`<button type="button" class="btn solid" data-act="mt-next">Criar ${h(midLabel(nx))}</button>`}<button type="button" class="btn ghost" data-act="fechar">Baixar planilha do mês</button></div>
       <p class="note">${exists?h(midLabel(nx))+" já existe.":"Cria "+h(midLabel(nx))+" com as contas recorrentes e as próximas parcelas, com “Pago” e “Realizado” zerados."}</p></section>`];
+  const ok=m.bills.length>0&&nP===m.bills.length&&falta<0.005;
+  if(st===MT.length-1&&ok&&PRIV==="real"){const k="orc-reuniao-"+m.mid;let done=false;try{done=!!localStorage.getItem(k);if(!done)localStorage.setItem(k,"1")}catch(e){}if(!done)setTimeout(()=>{confetti();toast("Objetivos do mês cumpridos! 🎉")},250)}
   $("main").innerHTML=`<nav class="stepper" aria-label="Passos da reunião">${MT.map((t,i)=>`<button type="button" data-mt="${i}" class="${i===st?"on":i<st?"done":""}" aria-current="${i===st?"step":"false"}"><span>${i+1}</span>${t}</button>`).join("")}</nav>
    ${body[st]()}
    <div class="mtnav"><button type="button" class="btn ghost" data-mt="${st-1}" ${st===0?"disabled":""}>← Anterior</button>${st<MT.length-1?`<button type="button" class="btn solid" data-mt="${st+1}">Próximo: ${MT[st+1]} →</button>`:`<a class="btn ghost" href="#orcamento">Encerrar reunião</a>`}</div>`;
@@ -1096,7 +1107,9 @@ document.addEventListener("click",async e=>{
         onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta)})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
     if(act==="fechar")return openFechar();
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
-    if(act==="cp-toggle"){const c=S.compras[id];if(c)await DB.doc("compras/"+id).update({done:!c.done});return}
+    if(act==="cp-toggle"){const c=S.compras[id];if(!c)return;await DB.doc("compras/"+id).update({done:!c.done});
+      if(!c.done){const per=cfg().periodicas||[];const k=deacc(c.item);const i=per.findIndex(x=>deacc(x.item)===k);if(i>=0){const ult=(c.month===isoToday().slice(0,7)?isoToday():c.month+"-15");if((per[i].ultimo||"")<ult){const np=per.map((x,j)=>j===i?{...x,ultimo:ult}:x);await saveConfig({periodicas:np});toast(cap(c.item)+": próxima compra em "+(per[i].freq||"").toLowerCase())}}}return}
+    if(act==="cp-per"){return openList({title:"Compras periódicas",note:"Itens que vocês compram de tempos em tempos. “Última compra” é atualizada sozinha quando marcam o item como comprado na lista.",cols:[{k:"item",label:"Item"},{k:"onde",label:"Onde",type:"select",options:ONDE},{k:"freq",label:"Frequência",type:"select",options:FREQ.map(f=>f[0])},{k:"ultimo",label:"Última compra",type:"date"}],rows:(cfg().periodicas||[]).length?cfg().periodicas:[{item:"Ração do cachorro",onde:"Pet",freq:"A cada 3 meses",ultimo:""}],onSave:async r=>{await saveConfig({periodicas:r.map(x=>({...x,item:cap(x.item)}))});toast("Compras periódicas salvas")}})}
     if(act==="cp-quick"){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(id),onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
     if(act==="cp-wipe"){if(!S.wipeArm){S.wipeArm=true;render();return}S.wipeArm=false;const d=Object.values(S.compras).filter(c=>c.month===S.cur);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");render();return}
     if(act==="cp-wipe-cancel"){S.wipeArm=false;render();return}
