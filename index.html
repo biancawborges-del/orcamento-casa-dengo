@@ -384,7 +384,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271959";</script>
+<script>window.APP_VERSION="202611272003";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -514,6 +514,13 @@ const SUBMERC=[
  ["Congelados",/\b(congelad|pizza|lasanha|nuggets|polpa|sorvete)/],
  ["Mercearia",/\b(arroz|feijao|feijão|macarrao|macarrão|massa|farinha|acucar|açúcar|aveia|oleo|óleo|milho|ervilha|lentilha|grao|grão|fuba|fubá|tapioca|cuscuz|extrato|enlatad|polvilho|fermento|gelatina|leite de coco|creme de leite)/]
 ];
+/* itens lançados em Mercado que na verdade são de limpeza, higiene ou pet */
+const SECAUTO=[
+ ["Pet",/\b(racao|ração|petisco|areia|tapete higienico|tapete higiênico|tapete de xixi|cama pet|coleira|guia|brinquedo|antipulga|vermifugo|vermífugo|caminha|comedouro|bebedouro|sache|sachê|osso|bifinho|cachorro|gato|pet\b|pisquila)/],
+ ["Limpeza",/\b(detergente|sabao|sabão|amaciante|desinfetante|agua sanitaria|água sanitária|candida|cândida|kiboa|qboa|veja\b|mr musculo|mr\.? musculo|lysoform|semorim|sapolio|sapólio|bucha|esponja|saco de lixo|vassoura|rodo|pano de chao|pano de chão|flanela|limpa vidro|multiuso|alcool|álcool|lustra|cera|tira manchas|vanish|alvejante|limpador|luva|papel toalha|guardanapo|inseticida|baygon|pastilha sanitaria|pato)/],
+ ["Higiene",/\b(sabonete|shampoo|xampu|condicionador|creme de cabelo|pasta de dente|creme dental|escova de dente|fio dental|enxaguante|desodorante|desodoras|absorvente|papel higienico|papel higiênico|cotonete|algodao|algodão|lenco umedecido|lenço umedecido|hidratante|protetor solar|barbeador|gilete|lamina|lâmina|perfume|demaquilante|sabonete liquido|sabonete líquido)/]
+];
+function secOf(c){const o=c.onde||"Mercado";if(o!=="Mercado")return o;const t=deacc(c.item);for(const [nm,re] of SECAUTO){if(re.test(t))return nm}return "Mercado"}
 function subMercado(item){const t=deacc(item);for(const [nm,re] of SUBMERC){if(re.test(t))return nm}return "Outros"}
 const SUBORD=["Hortifrúti","Carnes e ovos","Laticínios e frios","Padaria","Mercearia","Molhos e temperos","Doces e lanches","Bebidas","Congelados","Outros"];
 const SECOR={Mercado:"#5E7298",Feira:"#6F9673",Limpeza:"#4C8C9E",Higiene:"#C8746B",Farmácia:"#A8443F",Pet:"#D29A3E",Casa:"#8A6A50",Outro:"#8B786A"};
@@ -548,7 +555,7 @@ function renderCompras(){
   const prevTodo=Object.values(S.compras).filter(c=>c.month===prevMid(mid)&&!c.done);
   const row=c=>`<div class="sbill${c.done?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Desmarcar":"Marcar como comprado"}: ${h(cap(c.item))}">${CHECK}</button>`:""}
     <div class="sn"><b>${h(cap(c.item))}</b><span>${c.origem==="email"?"por e-mail":""}</span></div>${canWrite?`<button type="button" class="icon" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:""}</div>`;
-  const ondes=[...ONDE,...new Set(todo.map(c=>c.onde||"Mercado").filter(o=>!ONDE.includes(o)))];
+  const ondes=[...ONDE,...new Set(todo.map(secOf).filter(o=>!ONDE.includes(o)))];
   const key=t=>deacc(t);
   const inMonth=new Set(all.map(c=>key(c.item)));
   const past=[prevMid(mid),prevMid(prevMid(mid)),prevMid(prevMid(prevMid(mid)))];const seen={};
@@ -556,7 +563,7 @@ function renderCompras(){
   const per=(cfg().periodicas||[]).filter(x=>x.item);const perKeys=new Set(per.map(x=>key(x.item)));
   const due=per.filter(x=>!inMonth.has(key(x.item))).map(x=>{const last=(x.ultimo||"").slice(0,7);const gap=last?monthsBetween(last,mid):999;const N=freqN(x.freq);return {...x,gap,N,isDue:gap>=N}}).filter(x=>x.isDue);
   const recs=Object.entries(seen).filter(([k,v])=>v.ms.size>=2&&!inMonth.has(k)&&!perKeys.has(k)).map(([k,v])=>({item:cap(v.item),onde:v.onde})).sort((a,b)=>a.item.localeCompare(b.item));
-  const groups=ondes.map(o=>[o,todo.filter(c=>(c.onde||"Mercado")===o)]).filter(g=>g[1].length);
+  const groups=ondes.map(o=>[o,todo.filter(c=>secOf(c)===o)]).filter(g=>g[1].length);
   const inList=new Set(todo.map(c=>key(c.item)));
   const cnt={};Object.values(S.compras).forEach(c=>{const k=key(c.item);if(!k)return;cnt[k]=cnt[k]||{n:0,item:c.item,onde:{}};cnt[k].n++;cnt[k].onde[c.onde||"Mercado"]=(cnt[k].onde[c.onde||"Mercado"]||0)+1});
   let freq=Object.entries(cnt).filter(([k])=>!inList.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,14).map(([k,v])=>[k,v.item,Object.entries(v.onde).sort((a,b)=>b[1]-a[1])[0][0]]);
