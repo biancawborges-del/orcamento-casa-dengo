@@ -103,8 +103,9 @@ def main(dest):
         cats = defaultdict(float)
         for b in mb:
             cats[b.get("cat") or "A classificar"] += bill_val(b)
+        pct_rows = []
         for k, v in sorted(cats.items(), key=lambda kv: -kv[1]):
-            ws.append([k, v, v / renda if renda else 0])
+            ws.append([k, v, v / renda if renda else 0]); pct_rows.append(ws.max_row)
         ws.append([])
         ws.append(["DISTRIBUIÇÃO DA SOBRA"]); ws.append(["Grupo", "Destino", "Planejado", "Realizado", "Falta"])
         for d in md:
@@ -119,6 +120,8 @@ def main(dest):
                     c.number_format = BRL
                 if isinstance(c.value, str) and c.value.isupper() and c.column == 1:
                     c.font = BOLD
+        for r in pct_rows:
+            ws.cell(row=r, column=3).number_format = "0.0%"
         ws.column_dimensions["A"].width = 24; ws.column_dimensions["B"].width = 30
 
     for row in res.iter_rows(min_row=2):
