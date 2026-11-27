@@ -316,6 +316,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .cpsec h3{display:flex;align-items:center;gap:8px;font-size:18px}
 .sdot{width:10px;height:10px;border-radius:50%;background:var(--sc)}
 .cpsec .linkbtn{justify-self:start}
+.subsec{display:grid;gap:0}
+.subh{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sc);padding:10px 0 2px;border-bottom:1px solid var(--line)}
+.subh span{color:var(--muted);font-weight:700;margin-left:4px}
+.subsec:first-of-type .subh{padding-top:0}
 .meetbar{margin-bottom:-6px}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.wk{--h:86px}.wk.t{--h:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
@@ -380,7 +384,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271956";</script>
+<script>window.APP_VERSION="202611271959";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -471,7 +475,7 @@ function render(){
   if(v==="compras"){renderCompras();return}
   if(v==="reuniao"){renderReuniao(m);return}
   if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");return}
-  $("main").innerHTML=[secAgora(m),secAlerts(m),secMes(m),secOnde(m),secEvolucao(),`<div class="grid2">${secBills(m)}${secTipos(m)}</div>`,secDist(m),secMetas(m),secFechar(m)].join("");
+  $("main").innerHTML=[secAgora(m),secAlerts(m),secMes(m),secOnde(m),`<div class="grid2">${secBills(m)}${secTipos(m)}</div>`,secDist(m),secMetas(m),secFechar(m)].join("");
   checkCelebrate();
 }
 const E=(act,id,label,cls)=>canWrite?`<button type="button" class="${cls||"icon"}" data-act="${act}"${id!=null?` data-id="${h(id)}"`:""}>${label}</button>`:"";
@@ -498,6 +502,20 @@ function secAgora(m){
   return `<div class="meetbar"><div><b>Reunião do mês</b><span class="muted small">Passo a passo: renda, contas, sobra, Caixinha e próximo mês.</span></div><a class="btn solid" href="#reuniao" data-act="mt-start">Começar reunião</a></div>`;
 }
 const ONDE=["Mercado","Feira","Limpeza","Higiene","Farmácia","Pet","Casa","Outro"];
+/* subcategorias automáticas dentro de Mercado */
+const SUBMERC=[
+ ["Hortifrúti",/\b(fruta|banana|maca|maçã|laranja|limao|limão|tomate|alface|cebola|alho|batata|cenoura|abacate|mamao|mamão|uva|morango|verdura|legume|salada|couve|brocolis|brócolis|pepino|abobrinha|pimentao|pimentão|manga|melancia|melao|melão|abacaxi|kiwi|rucula|rúcula|espinafre|cheiro verde|salsinha|coentro|gengibre|batata doce|mandioca)/],
+ ["Carnes e ovos",/\b(carne|frango|peixe|file|filé|bife|patinho|alcatra|picanha|costela|linguica|linguiça|salsicha|bacon|presunto|peito|coxa|sobrecoxa|camarao|camarão|atum|sardinha|ovo|ovos|hamburguer|hambúrguer|carne moida|moída)/],
+ ["Doces e lanches",/\b(doce|chocolate|toddy|nescau|mel\b|biscoito|bolacha|geleia|geléia|sorvete|granola|barrinha|pipoca|amendoim|castanha|achocolatado|nutella|goiabada|bala)/],
+ ["Laticínios e frios",/\b(leite|queijo|iogurte|requeijao|requeijão|manteiga|margarina|creme de leite|cream ch|nata|mussarela|muçarela|parmesao|parmesão|ricota|coalhada|kefir|leite condensado)/],
+ ["Padaria",/\b(pao|pão|paes|pães|bisnaguinha|torrada|bolo|wrap|tortilha|croissant)/],
+ ["Molhos e temperos",/\b(molho|ketchup|catchup|mostarda|maionese|sal\b|pimenta|tempero|oregano|orégano|azeite|vinagre|shoyu|caldo|páprica|paprica|curry|cominho|canela)/],
+ ["Bebidas",/\b(cafe|café|cha\b|chá|suco|refrigerante|agua|água|cerveja|vinho|energetico|energético|kombucha|agua de coco|água de coco)/],
+ ["Congelados",/\b(congelad|pizza|lasanha|nuggets|polpa|sorvete)/],
+ ["Mercearia",/\b(arroz|feijao|feijão|macarrao|macarrão|massa|farinha|acucar|açúcar|aveia|oleo|óleo|milho|ervilha|lentilha|grao|grão|fuba|fubá|tapioca|cuscuz|extrato|enlatad|polvilho|fermento|gelatina|leite de coco|creme de leite)/]
+];
+function subMercado(item){const t=deacc(item);for(const [nm,re] of SUBMERC){if(re.test(t))return nm}return "Outros"}
+const SUBORD=["Hortifrúti","Carnes e ovos","Laticínios e frios","Padaria","Mercearia","Molhos e temperos","Doces e lanches","Bebidas","Congelados","Outros"];
 const SECOR={Mercado:"#5E7298",Feira:"#6F9673",Limpeza:"#4C8C9E",Higiene:"#C8746B",Farmácia:"#A8443F",Pet:"#D29A3E",Casa:"#8A6A50",Outro:"#8B786A"};
 const cap=t=>{t=String(t||"").trim();return t.charAt(0).toLocaleUpperCase("pt-BR")+t.slice(1)};
 const deacc=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
@@ -558,7 +576,7 @@ function renderCompras(){
   ${canWrite?`<section class="panel" aria-label="Compras periódicas"><div class="ph"><div><div class="eyebrow">Compras periódicas</div><h3>${due.length?`Está na hora de comprar ${due.length} ${due.length===1?"item":"itens"}`:per.length?"Nada vencendo este mês":"Ração, filtro, remédio do pet…"}</h3></div><div class="acts">${due.length?`<button type="button" class="btn solid" data-act="cp-addrec" data-items="${h(JSON.stringify(due.map(d=>({item:d.item,onde:d.onde}))))}">Adicionar ${due.length===1?"":"todos"}</button>`:""}<button type="button" class="btn ghost" data-act="cp-per">${per.length?"Editar":"Cadastrar"}</button></div></div>
    ${due.length?`<div class="quick">${due.map(d=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(cap(d.item))}" data-onde="${h(d.onde||"Mercado")}">+ ${h(cap(d.item))} <span class="muted small" style="font-weight:600">· ${d.gap>=999?"sem registro":d.gap+" meses"}</span></button>`).join("")}</div>`:""}
    <p class="note">${per.length?per.map(x=>h(cap(x.item))+" ("+h(String(x.freq||"").toLowerCase())+(x.ultimo?", última em "+h(midLabel(x.ultimo.slice(0,7))):"")+")").join(" · "):"Cadastrem o que vocês compram de tempos em tempos (trimestral, semestral…). O item aparece aqui quando chegar a hora, e ao marcar como comprado a data é atualizada sozinha."}</p></section>`:""}
-  ${groups.length?`<div class="secgrid">${groups.map(([o,list])=>`<section class="panel cpsec" style="--sc:${SECOR[o]||"#8B786A"}" aria-label="Seção ${h(o)}"><div class="ph"><h3><span class="sdot"></span>${h(o)}</h3><span class="muted small">${list.length} ${list.length===1?"item":"itens"}</span></div><div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div>${canWrite?`<button type="button" class="icon linkbtn" data-act="cp-addsec" data-id="${h(o)}">+ Adicionar em ${h(o)}</button>`:""}</section>`).join("")}</div>`:""}
+  ${groups.length?`<div class="secgrid">${groups.map(([o,list])=>`<section class="panel cpsec" style="--sc:${SECOR[o]||"#8B786A"}" aria-label="Seção ${h(o)}"><div class="ph"><h3><span class="sdot"></span>${h(o)}</h3><span class="muted small">${list.length} ${list.length===1?"item":"itens"}</span></div>${o==="Mercado"?SUBORD.map(sn=>[sn,list.filter(c=>(c.sub||subMercado(c.item))===sn)]).filter(x=>x[1].length).map(([sn,l])=>`<div class="subsec"><div class="subh">${h(sn)} <span>${l.length}</span></div><div class="bills">${l.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div></div>`).join(""):`<div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div>`}${canWrite?`<button type="button" class="icon linkbtn" data-act="cp-addsec" data-id="${h(o)}">+ Adicionar em ${h(o)}</button>`:""}</section>`).join("")}</div>`:""}
   <section class="panel" aria-label="Lista">
    ${groups.length?"":'<p class="empty">Lista vazia. Adicione itens acima ou cole a lista do WhatsApp.</p>'}
    ${prevTodo.length&&canWrite?`<div class="empties"><span class="muted">${prevTodo.length} item(ns) não comprado(s) em ${h(midLabel(prevMid(mid)))}.</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer para este mês</button></div>`:""}
