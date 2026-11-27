@@ -329,7 +329,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271756";</script>
+<script>window.APP_VERSION="202611271758";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -448,6 +448,7 @@ function secAgora(m){
    </div></section>`;
 }
 const ONDE=["Mercado","Limpeza","Higiene","Pet","Feira","Farmácia","Casa","Outro"];
+const cap=t=>{t=String(t||"").trim();return t.charAt(0).toLocaleUpperCase("pt-BR")+t.slice(1)};
 const deacc=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 /* Entende listas coladas do WhatsApp: títulos _Grupo_ ou *Grupo*, itens com "-" ou "•", e "LISTA DO MÊS - DEZEMBRO" */
 function parseLista(raw,ondePadrao,midPadrao){
@@ -463,7 +464,7 @@ function parseLista(raw,ondePadrao,midPadrao){
     l=l.replace(/^[-–—•·*+]+\s*/,"").replace(/^\d+[.)]\s+/,"").trim();
     if(!l||/^[-–—_*]+$/.test(l))continue;
     const parts=multi?[l]:l.split(/[,;]+/);
-    parts.map(x=>x.trim()).filter(Boolean).forEach(x=>out.push({item:x.slice(0,120),onde,month:mid}));
+    parts.map(x=>x.trim()).filter(Boolean).forEach(x=>out.push({item:cap(x).slice(0,120),onde,month:mid}));
   }
   return out;
 }
@@ -473,8 +474,8 @@ function renderCompras(){
   const all=Object.values(S.compras).filter(c=>c.month===mid);
   const todo=all.filter(c=>!c.done),done=all.filter(c=>c.done);
   const prevTodo=Object.values(S.compras).filter(c=>c.month===prevMid(mid)&&!c.done);
-  const row=c=>`<div class="sbill${c.done?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Desmarcar":"Marcar como comprado"}: ${h(c.item)}">${CHECK}</button>`:""}
-    <div class="sn"><b>${h(c.item)}</b><span>${c.origem==="email"?"por e-mail":""}</span></div>${canWrite?`<button type="button" class="icon" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:""}</div>`;
+  const row=c=>`<div class="sbill${c.done?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Desmarcar":"Marcar como comprado"}: ${h(cap(c.item))}">${CHECK}</button>`:""}
+    <div class="sn"><b>${h(cap(c.item))}</b><span>${c.origem==="email"?"por e-mail":""}</span></div>${canWrite?`<button type="button" class="icon" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:""}</div>`;
   const ondes=[...ONDE,...new Set(todo.map(c=>c.onde||"Mercado").filter(o=>!ONDE.includes(o)))];
   const groups=ondes.map(o=>[o,todo.filter(c=>(c.onde||"Mercado")===o)]).filter(g=>g[1].length);
   const key=t=>String(t||"").trim().toLowerCase();const inList=new Set(todo.map(c=>key(c.item)));
@@ -489,7 +490,7 @@ function renderCompras(){
      <label class="sr" for="cpItem">Itens</label><textarea id="cpItem" rows="2" enterkeyhint="done" placeholder="Ex.: leite, café, papel toalha. Também dá para colar a lista do WhatsApp inteira, com os títulos _Limpeza_, _Higiene_…"></textarea>
      <div class="acts"><label class="catsel"><span class="muted small">Onde</span><select id="cpOnde">${ONDE.map(o=>`<option ${o===(S.cpOnde||"Mercado")?"selected":""}>${o}</option>`).join("")}</select></label><button class="btn solid" type="submit">Adicionar</button></div>
    </form>`:""}
-   ${canWrite?`<div class="quick"><span class="muted small">${freq.length?"Toque para adicionar:":""}</span>${freq.map(([k,it,onde])=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(it)}" data-onde="${h(onde)}">+ ${h(it)}</button>`).join("")}</div>`:""}
+   ${canWrite?`<div class="quick"><span class="muted small">${freq.length?"Toque para adicionar:":""}</span>${freq.map(([k,it,onde])=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(it)}" data-onde="${h(onde)}">+ ${h(cap(it))}</button>`).join("")}</div>`:""}
   </section>
   <section class="panel" aria-label="Lista">
    ${groups.length?groups.map(([o,list])=>`<div><div class="eyebrow" style="margin-bottom:4px">${h(o)} · ${list.length}</div><div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div></div>`).join(""):'<p class="empty">Lista vazia. Adicione itens acima ou mande por e-mail.</p>'}
@@ -936,7 +937,7 @@ document.addEventListener("click",async e=>{
     if(act==="fechar")return openFechar();
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
     if(act==="cp-toggle"){const c=S.compras[id];if(c)await DB.doc("compras/"+id).update({done:!c.done});return}
-    if(act==="cp-quick"){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:id,onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
+    if(act==="cp-quick"){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(id),onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
     if(act==="cp-wipe"){if(!S.wipeArm){S.wipeArm=true;render();return}S.wipeArm=false;const d=Object.values(S.compras).filter(c=>c.month===S.cur);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");render();return}
     if(act==="cp-wipe-cancel"){S.wipeArm=false;render();return}
     if(act==="cp-del"){await del("compras",id);toast("Item removido");return}
