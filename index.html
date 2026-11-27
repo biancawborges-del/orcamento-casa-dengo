@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<script>window.APP_VERSION="202611272006";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="img/icon-192.png">
@@ -14,6 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Orçamento Bianca + Thais</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://zvkmikwfktjbwbboeszp.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap">
 <style>
 /* Layout: clean warm-white page, white cards; the couple walks along the Caixinha trail and arrives at the Casa Dengo illustration. Single light theme. */
@@ -321,6 +324,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .subh span{color:var(--muted);font-weight:700;margin-left:4px}
 .subsec:first-of-type .subh{padding-top:0}
 .meetbar{margin-bottom:-6px}
+.splash{position:fixed;inset:0;z-index:85;background:var(--paper);display:grid;place-items:center;transition:opacity .35s ease}
+.splash.out{opacity:0;pointer-events:none}
+.spl-in{display:grid;justify-items:center;gap:6px;width:min(320px,80vw)}
+.spl-walk{display:flex;gap:10px;align-items:flex-end;animation:spl 2.6s ease-in-out infinite alternate}
+.spl-walk img{height:130px;width:auto}
+.spl-walk img+img{height:126px}
+.spl-road{width:100%;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,#D6C6AE 0 8px,transparent 8px 16px)}
+.splash p{font-family:var(--f-display);font-weight:700;font-size:22px;margin:8px 0 0;color:var(--ink)}
+@keyframes spl{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.wk{--h:86px}.wk.t{--h:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
@@ -336,6 +348,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 </head>
 <body>
 
+<div id="splash" class="splash" role="status" aria-live="polite"><div class="spl-in"><div class="spl-walk"><img src="img/bianca-anim.webp?v=2" alt=""><img src="img/thais-anim.webp?v=2" alt=""></div><div class="spl-road"></div><p>Calma! Já tô abrindo!</p></div></div>
+<script>try{if(!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k)))document.getElementById("splash").hidden=true}catch(e){}</script>
 <div class="wrap" id="app">
   <header class="top">
     <div class="who"><div class="duo"><img src="img/bianca.webp" alt="Bianca"><img src="img/thais.webp" alt="Thais"></div>
@@ -382,9 +396,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
     <button class="btn solid" type="submit">Salvar senha</button>
   </form>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611272003";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -466,8 +478,9 @@ function render(){
   if(!S.cur||(!S.months[S.cur]&&S.keepCur!==S.cur)){const t=new Date();const want=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0");S.cur=S.months[want]?want:mids[mids.length-1]||null}
   $("months").hidden=v==="casa-dengo";
   $("months").innerHTML=mids.map(m=>`<button type="button" data-m="${h(m)}" aria-pressed="${m===S.cur}">${h(midLabel(m))}</button>`).join("")+(canWrite&&mids.length?`<button type="button" data-act="novo-mes" title="Criar o próximo mês">+ ${h(midLabel(nextMid(mids[mids.length-1])))}</button>`:"");
-  if(v==="casa-dengo"){renderCasa();return}
+  if(v==="casa-dengo"){if(S.ready.casa)hideSplash();renderCasa();return}
   if(!S.ready.months){return}
+  hideSplash();
   if(!mids.length){$("mTitle").textContent="Orçamento";$("mSub").textContent="";$("main").innerHTML=`<div class="panel"><h2>Nenhum mês cadastrado ainda</h2><p class="muted">Crie o primeiro mês para começar a lançar renda, despesas e a distribuição da sobra.</p>${canWrite?`<div><button class="btn solid" type="button" data-act="primeiro-mes">Criar ${h(midLabel(isoToday().slice(0,7)))}</button></div>`:""}</div>`;return}
   const m=monthModel(S.cur);
   $("mTitle").textContent=midLong(S.cur);
@@ -998,6 +1011,7 @@ async function createMonth(mid,from){
 }
 
 /* ---------- export (Fechar mês) ---------- */
+let xlsxP=null;function loadXLSX(){if(window.XLSX)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>res();sc.onerror=()=>{xlsxP=null;rej(new Error("xlsx"))};document.head.appendChild(sc)});return xlsxP}
 function buildWorkbook(mid){
   const m=monthModel(mid);const rows=[];const F={};const money=[];
   const add=r=>{rows.push(r);return rows.length};// 1-based row number
@@ -1079,7 +1093,7 @@ function openFechar(){
       const url=findUrl(res&&(res.payload||res));out.innerHTML=`<div class="alert ok">Planilha criada no seu Drive${url?`: <a class="linkbtn" href="${h(url)}" target="_blank" rel="noopener">abrir</a>`:" (procure por “Orçamento "+h(lbl)+"”)"}.</div>`}
     catch(e){const c=e&&e.code;const msg={needs_reauth:"Reconecte o Google Drive em claude.ai → Configurações → Conectores.",server_not_connected:"Adicione o Google Drive em claude.ai → Configurações → Conectores.",not_in_manifest:"O acesso ao Google Drive não foi permitido para esta página.",approval_required:"É preciso permitir o acesso ao Google Drive. Clique de novo e aprove.",blocked_by_policy:"Sua organização bloqueia o Google Drive aqui."}[c];
       out.innerHTML=`<div class="alert">${h(msg||"Não deu para confirmar a criação. Confira no seu Drive antes de tentar de novo.")}</div>`;btn.disabled=false}});
-  if(DL)$("gDl").addEventListener("click",async()=>{try{const data=XLSX.write(buildWorkbook(mid),{bookType:"xlsx",type:"array"});await DL.save({filename:"Orcamento "+lbl.replace(".","-")+".xlsx",data:new Blob([data],{type:XLSX_MIME})})}catch(e){if(e&&e.code!=="cancelled"&&e.code!=="declined")out.innerHTML='<div class="alert">Não foi possível baixar o arquivo.</div>'}});
+  if(DL)$("gDl").addEventListener("click",async()=>{try{await loadXLSX();const data=XLSX.write(buildWorkbook(mid),{bookType:"xlsx",type:"array"});await DL.save({filename:"Orcamento "+lbl.replace(".","-")+".xlsx",data:new Blob([data],{type:XLSX_MIME})})}catch(e){if(e&&e.code!=="cancelled"&&e.code!=="declined")out.innerHTML='<div class="alert">Não foi possível baixar o arquivo.</div>'}});
 }
 
 /* ---------- events ---------- */
@@ -1157,6 +1171,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("modalRoot").firs
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 
 /* ---------- boot ---------- */
+function hideSplash(){const sp=$("splash");if(!sp||sp.hidden||sp.classList.contains("out"))return;sp.classList.add("out");setTimeout(()=>{sp.hidden=true},380)}
 function setSync(state,text){$("sync").dataset.s=state;$("syncTxt").textContent=text}
 render();
 (async()=>{
@@ -1168,12 +1183,12 @@ render();
   use("files").then(x=>{FILES=x}).catch(()=>{});
   if(!DB){setSync("snap","Entre na sua conta do Claude para ver os dados.");$("main").innerHTML='<div class="panel"><p class="empty">Não consegui abrir os dados do orçamento nesta visualização. Entre na sua conta do Claude e abra o link de novo.</p></div>';return}
   let pending=7;const timer=setTimeout(()=>{if(pending>0)setSync("loading","Os dados estão demorando para carregar. Verifique sua conexão.")},10000);
-  const done=k=>{if(!S.ready[k]){S.ready[k]=true;pending--;if(pending<=0){clearTimeout(timer);if(canWrite)setSync("live","Salvo e sincronizado")}}};
+  const LOADED={};const done=k=>{if(!LOADED[k]){LOADED[k]=true;pending--;if(pending<=0){clearTimeout(timer);if(canWrite)setSync("live","Salvo e sincronizado")}}};
   const onErr=k=>e=>{done(k);console.error("Falha ao carregar",k,e);setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Não carregou: "+k+" ("+((e&&(e.message||e.code))||"erro desconhecido")+")")};
   ["months","bills","dist","caixa","casa","compras"].forEach(col=>{
-    DB.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[col]=o;if(!snap.metadata.fromCache)done(col);render()},onErr(col));
+    DB.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[col]=o;S.ready[col]=true;if(!snap.metadata.fromCache)done(col);render()},onErr(col));
   });
-  DB.doc("config/main").onSnapshot(snap=>{S.config=snap.exists?snap.data():null;if(!snap.metadata.fromCache)done("config");render()},onErr("config"));
+  DB.doc("config/main").onSnapshot(snap=>{S.config=snap.exists?snap.data():null;S.ready.config=true;if(!snap.metadata.fromCache)done("config");render()},onErr("config"));
 })();
 })();
 </script>

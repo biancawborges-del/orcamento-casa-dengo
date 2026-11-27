@@ -40,18 +40,42 @@
   // ouvintes por coleção e por documento
   const colListeners = {}; // col -> Set(fn)
   const docListeners = {}; // path -> Set(fn)
+  // cache local (só neste aparelho) para abrir na hora; o banco confirma logo depois
+  const CK = "orc-cache-v1";
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(CK) || "{}") || {}; } catch (e) { cache = {}; }
+  let saveT = null;
+  function saveCache() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(CK, JSON.stringify(cache)); } catch (e) {} }, 400); }
+  function clearCache() { try { localStorage.removeItem(CK); } catch (e) {} cache = {}; }
+  window.__orcClearCache = clearCache;
+  // primeira carga: uma única consulta para tudo
+  let allP = null;
+  function fetchAll() {
+    if (!allP) allP = (async () => {
+      const { data, error } = await sb.from("docs").select("path,col,data").limit(20000);
+      if (error) { allP = null; throw errOf(error); }
+      const by = {}; (data || []).forEach(r => { (by[r.col] = by[r.col] || []).push({ path: r.path, data: r.data }); });
+      return by;
+    })();
+    return allP;
+  }
+  const firstDone = new Set();
   async function fetchCol(col) {
+    if (!firstDone.has(col)) { firstDone.add(col); const by = await fetchAll(); return by[col] || []; }
     const { data, error } = await sb.from("docs").select("path,data").eq("col", col).limit(5000);
     if (error) throw errOf(error);
     return data || [];
+  }
+  function emitRows(set, rows, fromCache) {
+    const docs = rows.map(r => snapDoc(r.path, r.data));
+    const snap = { docs, size: docs.length, empty: !docs.length, metadata: { fromCache, hasPendingWrites: false }, docChanges: () => [] };
+    set.forEach(fn => fn.next(snap));
   }
   async function emitCol(col) {
     const set = colListeners[col]; if (!set || !set.size) return;
     try {
       const rows = await fetchCol(col);
-      const docs = rows.map(r => snapDoc(r.path, r.data));
-      const snap = { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: false }, docChanges: () => [] };
-      set.forEach(fn => fn.next(snap));
+      cache[col] = rows; saveCache();
+      emitRows(set, rows, false);
     } catch (e) { set.forEach(fn => fn.error && fn.error(e)); }
   }
   async function emitDoc(path) {
@@ -60,6 +84,7 @@
       const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle();
       if (error) throw errOf(error);
       const s = snapDoc(path, data && data.data);
+      cache["doc:" + path] = data ? data.data : null; saveCache();
       set.forEach(fn => fn.next(s));
     } catch (e) { set.forEach(fn => fn.error && fn.error(e)); }
   }
@@ -85,7 +110,9 @@
       return {
         onSnapshot(next, error) {
           (colListeners[col] = colListeners[col] || new Set());
-          const l = { next, error }; colListeners[col].add(l); startRealtime(); emitCol(col);
+          const l = { next, error }; colListeners[col].add(l); startRealtime();
+          if (cache[col]) { try { emitRows(new Set([l]), cache[col], true); } catch (e) {} }
+          emitCol(col);
           return () => colListeners[col].delete(l);
         }
       };
@@ -104,7 +131,9 @@
         async delete() { const { error } = await sb.from("docs").delete().eq("path", path); if (error) throw errOf(error); changed(path); },
         onSnapshot(next, error) {
           (docListeners[path] = docListeners[path] || new Set());
-          const l = { next, error }; docListeners[path].add(l); startRealtime(); emitDoc(path);
+          const l = { next, error }; docListeners[path].add(l); startRealtime();
+          if (("doc:" + path) in cache) { try { const v = cache["doc:" + path]; next({ id: path.split("/").pop(), exists: !!v, data: () => v || undefined, metadata: { fromCache: true, hasPendingWrites: false } }); } catch (e) {} }
+          emitDoc(path);
           return () => docListeners[path].delete(l);
         }
       };
@@ -130,6 +159,7 @@
 
   // ---------- login ----------
   function showLogin(msg) {
+    const sp = document.getElementById("splash"); if (sp) sp.hidden = true;
     const box = document.getElementById("login"); if (!box) return;
     box.hidden = false;
     const m = document.getElementById("loginMsg"); if (m) { m.textContent = msg || ""; m.hidden = !msg; }
@@ -140,16 +170,17 @@
     if (started) return; started = true;
     hideLogin();
     const who = document.getElementById("whoami"); if (who) who.textContent = session.user.email;
-    // confere se é membro (RLS devolve vazio para quem não é)
+    ready.resolve({ db, downloads, files });
+    // confere se é membro em paralelo (as regras do banco já bloqueiam quem não é)
     const { data, error } = await sb.rpc("is_member");
     if (error || data !== true) {
-      started = false; await sb.auth.signOut();
+      started = false; clearCache(); await sb.auth.signOut();
+      const app = document.getElementById("main"); if (app) app.innerHTML = "";
       showLogin(error
         ? "Não consegui verificar o acesso no banco (" + (error.code || "") + " " + (error.message || "") + "). Confira se o SQL de estrutura foi rodado inteiro."
         : "O e-mail " + session.user.email + " não está na lista de membros do banco. Confira a tabela members no Supabase.");
       return;
     }
-    ready.resolve({ db, downloads, files });
   }
   document.addEventListener("DOMContentLoaded", async () => {
     const form = document.getElementById("loginForm");
@@ -170,7 +201,7 @@
       showLogin(error ? "Não foi possível enviar o e-mail agora." : "Enviamos um link para redefinir a senha no seu e-mail.");
     });
     const out = document.getElementById("logout");
-    if (out) out.addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+    if (out) out.addEventListener("click", async () => { clearCache(); await sb.auth.signOut(); location.reload(); });
     // link de redefinição de senha
     sb.auth.onAuthStateChange(async (ev, session) => {
       if (ev === "PASSWORD_RECOVERY") {
