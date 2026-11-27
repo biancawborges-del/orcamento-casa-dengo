@@ -264,6 +264,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .qchip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:38px}
 .qchip:hover{border-color:var(--ink)}
+.newver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.walkers img{height:86px}.walkers img+img{height:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
@@ -299,6 +300,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
   <footer>Um passo de cada vez, juntas.</footer>
 </div>
 <div id="modalRoot"></div>
+<div id="newver" class="newver" hidden><span>Tem uma versão nova do site.</span><button type="button" class="btn solid" onclick="location.reload()">Atualizar</button></div>
+<script>
+(function(){async function chk(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==window.APP_VERSION)document.getElementById("newver").hidden=false}catch(e){}}
+chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setInterval(chk,10*60*1000)})();
+</script>
 <div id="toastRoot"></div>
 
 <div id="login" class="gate" hidden>
@@ -323,6 +329,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script>window.APP_VERSION="202611271756";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -487,6 +494,7 @@ function renderCompras(){
   <section class="panel" aria-label="Lista">
    ${groups.length?groups.map(([o,list])=>`<div><div class="eyebrow" style="margin-bottom:4px">${h(o)} · ${list.length}</div><div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div></div>`).join(""):'<p class="empty">Lista vazia. Adicione itens acima ou mande por e-mail.</p>'}
    ${prevTodo.length&&canWrite?`<div class="empties"><span class="muted">${prevTodo.length} item(ns) não comprado(s) em ${h(midLabel(prevMid(mid)))}.</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer para este mês</button></div>`:""}
+   ${all.length&&canWrite?`<div class="empties"><button type="button" class="icon linkbtn" data-act="cp-wipe">${S.wipeArm?"Confirmar: apagar os "+all.length+" itens de "+h(midLabel(mid)):"Apagar a lista inteira de "+h(midLabel(mid))}</button>${S.wipeArm?`<button type="button" class="icon" data-act="cp-wipe-cancel">Cancelar</button>`:""}</div>`:""}
    ${done.length?`<div><button type="button" class="btn ghost paidtoggle" data-act="cp-showdone">${S.showDone?"Esconder":"Ver"} ${done.length} comprado(s)</button>${S.showDone?`<div class="bills">${done.map(row).join("")}</div>${canWrite?`<button type="button" class="icon linkbtn" data-act="cp-clear">Apagar os comprados</button>`:""}`:""}</div>`:""}
   </section>`;
   const ta=$("cpItem");if(ta){ta.value=S.cpDraft||"";ta.addEventListener("input",()=>{S.cpDraft=ta.value});$("cpOnde").addEventListener("change",e=>{S.cpOnde=e.target.value});if(hadFocus)ta.focus({preventScroll:true});else if(!S.cpFocused){S.cpFocused=true;setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},50)}
@@ -929,6 +937,8 @@ document.addEventListener("click",async e=>{
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
     if(act==="cp-toggle"){const c=S.compras[id];if(c)await DB.doc("compras/"+id).update({done:!c.done});return}
     if(act==="cp-quick"){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:id,onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
+    if(act==="cp-wipe"){if(!S.wipeArm){S.wipeArm=true;render();return}S.wipeArm=false;const d=Object.values(S.compras).filter(c=>c.month===S.cur);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");render();return}
+    if(act==="cp-wipe-cancel"){S.wipeArm=false;render();return}
     if(act==="cp-del"){await del("compras",id);toast("Item removido");return}
     if(act==="cp-showdone"){S.showDone=!S.showDone;render();return}
     if(act==="cp-clear"){const d=Object.values(S.compras).filter(c=>c.month===S.cur&&c.done);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");return}
