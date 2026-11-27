@@ -1,0 +1,171 @@
+/* Camada de dados: Supabase (banco + login) com a mesma interface que o site usava
+   (collection().onSnapshot, doc().get/set/update/delete), mais a tela de login. */
+(function () {
+  "use strict";
+  const cfg = window.ORC_CONFIG || {};
+  const ready = {};
+  ready.promise = new Promise(r => (ready.resolve = r));
+
+  // window.claude.use(name) → o app pede "db" e "downloads"
+  window.claude = {
+    use: name => ready.promise.then(api => (name === "db" ? api.db : name === "downloads" ? api.downloads : null))
+  };
+
+  const downloads = {
+    save: async ({ filename, data }) => {
+      const blob = data instanceof Blob ? data : new Blob([data]);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return { status: "saved" };
+    }
+  };
+
+  const configured = cfg.supabaseUrl && /^https:\/\//.test(cfg.supabaseUrl) && cfg.supabaseAnonKey && !/COLE/.test(cfg.supabaseAnonKey);
+  if (!configured || !window.supabase) {
+    document.addEventListener("DOMContentLoaded", () => showLogin("O site ainda não está ligado ao Supabase. Preencha o arquivo config.js (veja o README)."));
+    return;
+  }
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+
+  const errOf = e => {
+    const msg = (e && (e.message || e.details)) || "";
+    if (e && (e.code === "42501" || /row-level security|permission/i.test(msg))) return { code: "invalid_argument", message: msg };
+    if (/fetch|network|Failed/i.test(msg)) return { code: "unavailable", message: msg };
+    return { code: "unavailable", message: msg };
+  };
+  const snapDoc = (path, data) => ({ id: path.split("/").pop(), exists: !!data, data: () => data || undefined, metadata: { fromCache: false, hasPendingWrites: false } });
+
+  // ouvintes por coleção e por documento
+  const colListeners = {}; // col -> Set(fn)
+  const docListeners = {}; // path -> Set(fn)
+  async function fetchCol(col) {
+    const { data, error } = await sb.from("docs").select("path,data").eq("col", col).limit(5000);
+    if (error) throw errOf(error);
+    return data || [];
+  }
+  async function emitCol(col) {
+    const set = colListeners[col]; if (!set || !set.size) return;
+    try {
+      const rows = await fetchCol(col);
+      const docs = rows.map(r => snapDoc(r.path, r.data));
+      const snap = { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false, hasPendingWrites: false }, docChanges: () => [] };
+      set.forEach(fn => fn.next(snap));
+    } catch (e) { set.forEach(fn => fn.error && fn.error(e)); }
+  }
+  async function emitDoc(path) {
+    const set = docListeners[path]; if (!set || !set.size) return;
+    try {
+      const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle();
+      if (error) throw errOf(error);
+      const s = snapDoc(path, data && data.data);
+      set.forEach(fn => fn.next(s));
+    } catch (e) { set.forEach(fn => fn.error && fn.error(e)); }
+  }
+  const pending = new Set(); let timer = null;
+  function schedule(key) { pending.add(key); clearTimeout(timer); timer = setTimeout(() => { const ks = [...pending]; pending.clear(); ks.forEach(k => (k.includes("/") ? emitDoc(k) : emitCol(k))); }, 120); }
+  function changed(path) { const col = path.split("/")[0]; schedule(col); if (docListeners[path]) schedule(path); }
+
+  let channel = null;
+  function startRealtime() {
+    if (channel) return;
+    channel = sb.channel("docs-changes")
+      .on("postgres_changes", { event: "*", schema: "public", table: "docs" }, payload => {
+        const p = (payload.new && payload.new.path) || (payload.old && payload.old.path);
+        if (p) changed(p); else Object.keys(colListeners).forEach(schedule);
+      })
+      .subscribe();
+    // rede de segurança: atualiza ao voltar para a aba
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { Object.keys(colListeners).forEach(schedule); Object.keys(docListeners).forEach(schedule); } });
+  }
+
+  const db = {
+    collection(col) {
+      return {
+        onSnapshot(next, error) {
+          (colListeners[col] = colListeners[col] || new Set());
+          const l = { next, error }; colListeners[col].add(l); startRealtime(); emitCol(col);
+          return () => colListeners[col].delete(l);
+        }
+      };
+    },
+    doc(path) {
+      const col = path.split("/")[0];
+      return {
+        async get() { const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle(); if (error) throw errOf(error); return snapDoc(path, data && data.data); },
+        async set(data) { const { error } = await sb.from("docs").upsert({ path, col, data }); if (error) throw errOf(error); changed(path); },
+        async update(patch) {
+          const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle();
+          if (error) throw errOf(error); if (!data) throw { code: "invalid_argument", message: "documento não existe" };
+          const merged = Object.assign({}, data.data, patch);
+          const r = await sb.from("docs").update({ data: merged }).eq("path", path); if (r.error) throw errOf(r.error); changed(path);
+        },
+        async delete() { const { error } = await sb.from("docs").delete().eq("path", path); if (error) throw errOf(error); changed(path); },
+        onSnapshot(next, error) {
+          (docListeners[path] = docListeners[path] || new Set());
+          const l = { next, error }; docListeners[path].add(l); startRealtime(); emitDoc(path);
+          return () => docListeners[path].delete(l);
+        }
+      };
+    }
+  };
+
+  // ---------- login ----------
+  function showLogin(msg) {
+    const box = document.getElementById("login"); if (!box) return;
+    box.hidden = false;
+    const m = document.getElementById("loginMsg"); if (m) { m.textContent = msg || ""; m.hidden = !msg; }
+  }
+  function hideLogin() { const box = document.getElementById("login"); if (box) box.hidden = true; }
+  let started = false;
+  async function start(session) {
+    if (started) return; started = true;
+    hideLogin();
+    const who = document.getElementById("whoami"); if (who) who.textContent = session.user.email;
+    // confere se é membro (RLS devolve vazio para quem não é)
+    const { data, error } = await sb.rpc("is_member");
+    if (error || data !== true) {
+      started = false; await sb.auth.signOut();
+      showLogin("Este e-mail não tem acesso ao orçamento. Peça para incluírem você na lista de membros.");
+      return;
+    }
+    ready.resolve({ db, downloads });
+  }
+  document.addEventListener("DOMContentLoaded", async () => {
+    const form = document.getElementById("loginForm");
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("loginBtn"); btn.disabled = true;
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      if (error) { showLogin(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar agora. Tente de novo."); return; }
+      start(data.session);
+    });
+    document.getElementById("forgot").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      if (!email) { showLogin("Digite seu e-mail acima e toque de novo em “Esqueci a senha”."); return; }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      showLogin(error ? "Não foi possível enviar o e-mail agora." : "Enviamos um link para redefinir a senha no seu e-mail.");
+    });
+    const out = document.getElementById("logout");
+    if (out) out.addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+    // link de redefinição de senha
+    sb.auth.onAuthStateChange(async (ev, session) => {
+      if (ev === "PASSWORD_RECOVERY") {
+        document.getElementById("resetBox").hidden = false; hideLogin();
+      }
+    });
+    document.getElementById("resetForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const password = document.getElementById("resetPass").value;
+      const { error } = await sb.auth.updateUser({ password });
+      document.getElementById("resetMsg").textContent = error ? "Não deu certo: use pelo menos 6 caracteres." : "Senha alterada. Recarregando…";
+      if (!error) setTimeout(() => location.replace(location.pathname), 1200);
+    });
+    const { data } = await sb.auth.getSession();
+    if (data.session && !location.hash.includes("type=recovery")) start(data.session); else if (!location.hash.includes("type=recovery")) showLogin("");
+  });
+})();
