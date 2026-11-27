@@ -64,3 +64,11 @@ grant execute on function public.is_member() to authenticated;
 -- 6) Leitura para o backup mensal (chave secreta do Supabase)
 grant usage on schema public to service_role;
 grant select on table public.docs to service_role;
+
+-- 7) Comprovantes da Casa Dengo (fotos e PDFs), só para membros
+insert into storage.buckets (id, name, public) values ('comprovantes', 'comprovantes', false)
+on conflict (id) do nothing;
+drop policy if exists "membros comprovantes" on storage.objects;
+create policy "membros comprovantes" on storage.objects for all to authenticated
+  using (bucket_id = 'comprovantes' and public.is_member())
+  with check (bucket_id = 'comprovantes' and public.is_member());

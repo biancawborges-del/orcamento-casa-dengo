@@ -8,7 +8,7 @@
 
   // window.claude.use(name) → o app pede "db" e "downloads"
   window.claude = {
-    use: name => ready.promise.then(api => (name === "db" ? api.db : name === "downloads" ? api.downloads : null))
+    use: name => ready.promise.then(api => (name === "db" ? api.db : name === "downloads" ? api.downloads : name === "files" ? api.files : null))
   };
 
   const downloads = {
@@ -111,6 +111,23 @@
     }
   };
 
+  // ---------- comprovantes (Supabase Storage, bucket privado "comprovantes") ----------
+  const files = {
+    async upload(file, prefix) {
+      const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+      const path = (prefix || "casa") + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + "." + ext;
+      const { error } = await sb.storage.from("comprovantes").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (error) throw { code: "upload", message: error.message };
+      return path;
+    },
+    async url(path) {
+      const { data, error } = await sb.storage.from("comprovantes").createSignedUrl(path, 600);
+      if (error) throw { code: "upload", message: error.message };
+      return data.signedUrl;
+    },
+    async remove(path) { await sb.storage.from("comprovantes").remove([path]); }
+  };
+
   // ---------- login ----------
   function showLogin(msg) {
     const box = document.getElementById("login"); if (!box) return;
@@ -132,7 +149,7 @@
         : "O e-mail " + session.user.email + " não está na lista de membros do banco. Confira a tabela members no Supabase.");
       return;
     }
-    ready.resolve({ db, downloads });
+    ready.resolve({ db, downloads, files });
   }
   document.addEventListener("DOMContentLoaded", async () => {
     const form = document.getElementById("loginForm");
