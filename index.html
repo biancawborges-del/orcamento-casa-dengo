@@ -159,9 +159,7 @@ td .meter{min-width:70px;height:8px}
 .wk{position:relative;display:block;--h:150px}
 .wk.t{--h:146px}
 .wk img{display:block;height:var(--h);width:auto}
-.wk .lg{position:absolute;left:0;top:0;clip-path:inset(var(--hip) 0 0 0);transform-origin:50% var(--hip)}
-.wk .up{clip-path:inset(0 0 calc(99% - var(--hip)) 0)}
-.wk.b{--hip:79%}.wk.t{--hip:61%}
+
 .track .projline{position:absolute;top:-34px;height:34px;border-left:2px dashed rgba(59,47,41,.35);transform:translateX(-1px)}
 .flag{position:absolute;left:100%;bottom:0;transform:translateX(-14px)}
 .flag svg{width:58px;height:74px;display:block}
@@ -290,11 +288,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .closing{border-color:rgba(168,68,63,.35)}
 @media (max-width:560px){.form{grid-template-columns:1fr}.types{grid-template-columns:1fr}.panel{padding:16px}.bill{grid-template-columns:1fr auto auto}.bill .day{display:none}.duo img{width:56px;height:56px}.trail{height:160px;--lead:104px;--tail:30px}.walkers{gap:4px}.wk{--h:86px}.wk.t{--h:84px}.flag svg{width:36px;height:46px}.flag{transform:translateX(-9px)}.track .lbl.meta,.track .lbl .amt{display:none}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
- .wk{animation:bob2 1s ease-in-out infinite}
- .wk .lg{animation:step 1s ease-in-out infinite}
- .wk.t,.wk.t .lg{animation-delay:-.5s}
- @keyframes step{0%,100%{transform:skewX(10deg)}50%{transform:skewX(-10deg)}}
- @keyframes bob2{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-3px)}}}
+}
 
 .gate{position:fixed;inset:0;z-index:80;background:var(--paper);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
 .gate-card{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;display:grid;gap:14px;box-shadow:0 20px 50px -25px rgba(60,40,30,.35)}
@@ -354,7 +348,7 @@ chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script>window.APP_VERSION="202611271803";</script>
+<script>window.APP_VERSION="202611271813";</script>
 <script src="config.js"></script>
 <script src="db.js"></script>
 <script>
@@ -613,7 +607,7 @@ function trail(pct,projPct,c,dias){
    <div class="track">
      <div class="line"></div><div class="done" style="width:${x}%"></div><div class="start"></div>
      ${pr!=null&&pr>p?`<div class="projline" style="left:${(pr*100).toFixed(2)}%"></div><div class="lbl proj" style="left:${(pr*100).toFixed(2)}%;${pr>.85?"transform:translateX(-100%)":""}">com o Futuro: ${P(pr)}</div>`:""}
-     <div class="walkers" style="left:max(var(--lead),${x}%)"><span class="wk b"><img class="up" src="img/bianca-walk.webp" alt="Bianca"><img class="lg" src="img/bianca-walk.webp" alt=""></span><span class="wk t"><img class="up" src="img/thais-walk.webp" alt="Thais"><img class="lg" src="img/thais-walk.webp" alt=""></span></div>
+     <div class="walkers" style="left:max(var(--lead),${x}%)"><picture class="wk b"><source srcset="img/bianca-walk.webp" media="(prefers-reduced-motion: reduce)"><img src="img/bianca-anim.webp" alt="Bianca"></picture><picture class="wk t"><source srcset="img/thais-walk.webp" media="(prefers-reduced-motion: reduce)"><img src="img/thais-anim.webp" alt="Thais"></picture></div>
      <div class="dot" style="left:${x}%"></div>
      <div class="lbl pct" style="left:${x}%;${p<.08?"transform:none":p>.92?"transform:translateX(-100%)":""}">${P(p)}<span class="amt"> · ${R(c.total)}</span></div>
      <div class="flag"><svg viewBox="0 0 58 74" aria-hidden="true"><path d="M14 74 L14 6" stroke="#5A4636" stroke-width="2.5" stroke-linecap="round"/><path d="M15 7 C 30 4, 40 12, 56 9 L 50 21 L 56 33 C 40 36, 30 28, 15 31 Z" fill="#A8443F"/></svg></div>
