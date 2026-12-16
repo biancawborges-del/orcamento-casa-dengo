@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612162051";</script>
+<script>window.APP_VERSION="202612162055";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=3">
@@ -310,6 +310,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .meetbar b{font-family:var(--f-display);font-size:22px;font-weight:800;letter-spacing:-.02em}
 .meetbar .muted{color:#C9D6CC}
 .meetbar .btn.solid{font-size:15px;padding:10px 20px}
+.meetbar.done{background:#E4F5EF;color:var(--ink);padding:16px 22px}
+.meetbar.done b{font-size:19px}
+.meetbar.done .muted{color:var(--muted)}
+.meetbar.done a{text-decoration:none;padding-left:0}
 .meetbar>div{display:grid;gap:2px}
 .stepper{display:flex;gap:6px;flex-wrap:wrap}
 .stepper button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:13.5px}
@@ -528,6 +532,8 @@ function secAlerts(m){
 }
 function secAgora(m){
   if(!canWrite)return"";
+  const r=reuniaoFeita(m.mid);
+  if(r)return `<div class="meetbar done"><div><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())} feita ✓</b><span class="muted small">${r.em?"Fechada em "+h(fmtDate(r.em))+". ":""}Tudo combinado para este mês.</span></div><a class="icon linkbtn" href="#reuniao" data-act="mt-start">Rever passo a passo</a></div>`;
   return `<div class="meetbar"><div><b>Reunião do mês</b><span class="muted small">Passo a passo: renda, contas, destinos, Caixinha e próximo mês.</span></div><a class="btn solid" href="#reuniao" data-act="mt-start">Começar reunião</a></div>`;
 }
 const ONDE=["Mercado","Feira","Limpeza","Higiene","Farmácia","Pet","Casa","Outro"];
@@ -676,6 +682,9 @@ function confetti(){
 }
 /* (1) modo reunião */
 const MT=["Renda","Contas","Destinos","Caixinha","Próximo mês"];
+/* a reunião conta como feita quando foi encerrada no app, ou (meses antigos) quando o mês seguinte já foi criado */
+function reuniaoFeita(mid){const r=(S.months[mid]||{}).reuniao;if(r&&r.feita===false)return null;if(r&&r.feita)return r;return S.months[nextMid(mid)]?{feita:true}:null}
+function marcarReuniao(mid){if(!canWrite||!S.months[mid])return;const r=(S.months[mid]||{}).reuniao;if(r&&r.feita)return;saveMonth(mid,{reuniao:{feita:true,em:isoToday()}}).catch(()=>{})}
 function renderReuniao(m){
   const st=Math.max(0,Math.min(MT.length-1,S.mt||0));
   $("mTitle").textContent="Reunião · "+midLabel(m.mid);$("mSub").textContent="Passo "+(st+1)+" de "+MT.length+": "+MT[st];
@@ -695,7 +704,7 @@ function renderReuniao(m){
   if(st===MT.length-1&&ok&&PRIV==="real"){const k="orc-reuniao-"+m.mid;let done=false;try{done=!!localStorage.getItem(k);if(!done)localStorage.setItem(k,"1")}catch(e){}if(!done)setTimeout(()=>{confetti();toast("Objetivos do mês cumpridos! 🎉")},250)}
   $("main").innerHTML=`<nav class="stepper" aria-label="Passos da reunião">${MT.map((t,i)=>`<button type="button" data-mt="${i}" class="${i===st?"on":i<st?"done":""}" aria-current="${i===st?"step":"false"}"><span>${i+1}</span>${t}</button>`).join("")}</nav>
    ${body[st]()}
-   <div class="mtnav"><button type="button" class="btn ghost" data-mt="${st-1}" ${st===0?"disabled":""}>← Anterior</button>${st<MT.length-1?`<button type="button" class="btn solid" data-mt="${st+1}">Próximo: ${MT[st+1]} →</button>`:`<a class="btn ghost" href="#orcamento">Encerrar reunião</a>`}</div>`;
+   <div class="mtnav"><button type="button" class="btn ghost" data-mt="${st-1}" ${st===0?"disabled":""}>← Anterior</button>${st<MT.length-1?`<button type="button" class="btn solid" data-mt="${st+1}">Próximo: ${MT[st+1]} →</button>`:`<a class="btn solid" href="#orcamento" data-act="mt-fim">Encerrar reunião</a>`}</div>`;
 }
 let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("orc-open")||"{}")||{}}catch(e){}
 const isOpen=k=>view()==="reuniao"||!!OPEN[k];
@@ -1188,8 +1197,9 @@ document.addEventListener("click",async e=>{
       const rows=cur.length?cur:[...new Set([...known,"Fundação","Estrutura","Alvenaria","Cobertura","Instalações","Acabamento"])].map(e=>({etapa:e,previsto:""}));
       return openList({title:"Orçamento da obra por etapa",note:"Quanto vocês preveem gastar em cada etapa. Os gastos lançados entram sozinhos na etapa com o mesmo nome.",cols:[{k:"etapa",label:"Etapa"},{k:"previsto",label:"Previsto (R$)",type:"money"}],rows,onSave:async r=>{await saveConfig({casaOrc:r});toast("Orçamento da obra salvo")}})}
     if(act==="anexo"){const w=window.open("","_blank");try{const u=await FILES.url(id);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();toast("Não foi possível abrir o comprovante.")}return}
-    if(act==="mt-next"){await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
-    if(act==="mt-goto"){S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
+    if(act==="mt-next"){marcarReuniao(S.cur);await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
+    if(act==="mt-fim"){marcarReuniao(S.cur);return}
+    if(act==="mt-goto"){marcarReuniao(S.cur);S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
     if(act==="party"){confetti();return}
     if(act==="cp-addrec"){const its=JSON.parse(a.dataset.items||"[]");for(const it of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(it.item),onde:it.onde||"Mercado",done:false,origem:"recorrente",criado:new Date().toISOString()})}toast(its.length+" item(ns) adicionado(s)");return}
     if(act==="etapa"){await saveConfig({projetoEtapa:+id});toast("Etapa atualizada: "+ETAPAS[+id][1]);return}
