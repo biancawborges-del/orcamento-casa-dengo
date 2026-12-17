@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171137";</script>
+<script>window.APP_VERSION="202612171139";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -145,6 +145,13 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 
 /* tables */
 .tbl{overflow-x:auto}
+.prov{list-style:none;margin:0;padding:0}
+.prov li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.prov li:last-child{border-bottom:0}
+.prov li>div{display:grid;gap:2px;min-width:0}
+.prov li>div:first-child{flex:1 1 auto}
+.prov li .num{flex:none;text-align:right;white-space:nowrap;padding:0}
+.prov small{font-weight:500;color:var(--muted);font-size:12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:800;padding:0 10px 8px 0;white-space:nowrap}
 td{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-align:middle}
@@ -1170,9 +1177,7 @@ function secProv(){
   const p=cfg().provisao||[];const tot=provisaoTotal();
   return `<section class="panel" aria-label="Provisão anual">
    <div class="ph"><div><div class="eyebrow">Provisão anual</div><h2>${R(tot)} por mês</h2></div>${E("edit-prov",null,"Editar")}</div>
-   <div class="tbl"><table><thead><tr><th>Item</th><th>Vence</th><th class="num">Por ano</th><th class="num">Por mês</th></tr></thead><tbody>
-   ${p.map(i=>`<tr><td>${h(i.item)}<br><span class="muted small">${h(i.sit)}</span></td><td class="muted small">${h(i.quando)}</td><td class="num">${R(i.ano)}</td><td class="num">${provisaoMes(i)?R(provisaoMes(i)):"–"}</td></tr>`).join("")||'<tr><td colspan="4" class="muted small">Nenhum item.</td></tr>'}
-   </tbody></table></div><p class="note">Itens “Provisionar” guardam 1/12 do valor por mês. Esse total entra sozinho na despesa “Provisão p/ gastos anuais”.</p>
+   <ul class="prov">${p.map(i=>{const pm=provisaoMes(i);return `<li><div><b>${h(i.item)}</b><span class="muted small">${[i.quando,i.sit].filter(Boolean).map(h).join(" · ")}</span></div><div class="num"><b>${pm?R(pm)+"<small>/mês</small>":"–"}</b><span class="muted small">${R(i.ano)} por ano</span></div></li>`}).join("")||'<li><span class="muted small">Nenhum item.</span></li>'}</ul><p class="note">Itens “Provisionar” guardam 1/12 do valor por mês. Esse total entra sozinho na despesa “Provisão p/ gastos anuais”.</p>
   </section>`;
 }
 function secPess(){
