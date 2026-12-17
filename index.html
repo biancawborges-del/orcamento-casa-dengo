@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612162100";</script>
+<script>window.APP_VERSION="202612170924";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=3">
@@ -310,6 +310,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .meetbar b{font-family:var(--f-display);font-size:22px;font-weight:800;letter-spacing:-.02em}
 .meetbar .muted{color:#C9D6CC}
 .meetbar .btn.solid{font-size:15px;padding:10px 20px}
+.dstep{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.dstep h3{display:flex;align-items:center;gap:10px;font-size:18px}
+.dn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--ink);font-size:14px;border:2px solid var(--ink)}
 .meetbar.done{background:#E4F5EF;color:var(--ink);padding:16px 22px}
 .meetbar.done b{font-size:19px}
 .meetbar.done .muted{color:var(--muted)}
@@ -802,28 +805,36 @@ function trail(pct,projPct,c,dias){
   </div>`;
 }
 const ETAPAS=[["01","Imersão"],["02","Criativo"],["03","Legalização"],["04","Manual de obras"],["05","Obra"]];
-/* 13º salário: só em dezembro; paga os itens do plano anual (provisão) */
+/* 13º salário: só em dezembro. 1) quanto cada uma recebeu, 2) débitos que o 13º paga (começa com o plano anual), 3) destino do que sobra */
 function decimoModel(m){
   const d=m.doc.decimo||{};const quem=d.quem||[{quem:"Bianca",valor:0},{quem:"Thais",valor:0}];
-  const pagos=d.pagos||{};const itens=(cfg().provisao||[]).filter(i=>!/parcelad/i.test(i.sit||"")).map((i,ix)=>({...i,ix,v:n(i.ano),pago:!!pagos[i.item]}));
-  const total=quem.reduce((s,q)=>s+n(q.valor),0),plano=itens.reduce((s,i)=>s+i.v,0),pago=itens.filter(i=>i.pago).reduce((s,i)=>s+i.v,0);
-  return {quem,pagos,itens,total,plano,pago,sobra:r2(total-plano)};
+  const pagos=d.pagos||{};
+  const debitos=(d.debitos||(cfg().provisao||[]).filter(i=>!/parcelad/i.test(i.sit||"")).map(i=>({item:i.item,valor:n(i.ano),quando:i.quando||"",pago:!!pagos[i.item]}))).map(x=>({...x,v:n(x.valor)}));
+  const destinos=(d.destinos||[]).map(x=>({...x,v:n(x.valor)}));
+  const total=quem.reduce((s,q)=>s+n(q.valor),0),deb=debitos.reduce((s,i)=>s+i.v,0),pago=debitos.filter(i=>i.pago).reduce((s,i)=>s+i.v,0);
+  const sobra=r2(total-deb),dest=destinos.reduce((s,x)=>s+x.v,0);
+  return {d,quem,debitos,destinos,total,deb,pago,sobra,dest,semDestino:r2(sobra-dest)};
 }
+function decDestOpts(){return ["A definir",...(cfg().potes||[]).map(p=>"Caixinha · "+p.pote),"Mesada Bianca","Mesada Thais","Pessoal Bianca","Pessoal Thais","Casa Dengo","Outro"]}
 function secDecimo(m){
   if(!/-12$/.test(m.mid))return"";
-  const d=decimoModel(m);
-  const row=i=>`<div class="sbill${i.pago?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="dec-pago" data-id="${h(i.item)}" aria-pressed="${i.pago}" aria-label="${i.pago?"Desmarcar":"Marcar como pago com o 13º"}: ${h(i.item)}">${CHECK}</button>`:""}<div class="sn"><b>${h(i.item)}</b><span>${[i.quando,i.sit].filter(Boolean).map(h).join(" · ")}</span></div><b class="sv">${R(i.v)}</b></div>`;
+  const D=decimoModel(m);
+  const rowDeb=(i,ix)=>`<div class="sbill${i.pago?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="dec-pago" data-id="${ix}" aria-pressed="${!!i.pago}" aria-label="${i.pago?"Desmarcar":"Marcar como pago"}: ${h(i.item)}">${CHECK}</button>`:""}<div class="sn"><b>${h(i.item)}</b><span>${h(i.quando||"")}</span></div><b class="sv">${R(i.v)}</b></div>`;
+  const rowDst=(x,ix)=>`<div class="sbill${x.feito?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="dec-feito" data-id="${ix}" aria-pressed="${!!x.feito}" aria-label="${x.feito?"Desmarcar":"Marcar como transferido"}: ${h(x.destino)}">${CHECK}</button>`:""}<div class="sn"><b style="display:inline-flex;align-items:center;gap:6px">${av(x.destino)}${h(x.destino)}</b><span>${h(x.obs||"")}</span></div><b class="sv">${R(x.v)}</b></div>`;
   return `<section class="panel" id="sec-decimo" aria-label="13º salário">
-   <div class="ph"><div class="hd"><img class="ill" src="img/ill-cofrinho.webp" alt=""><div class="eyebrow">13º salário · plano anual</div><h2>${d.total?R(d.total)+" de 13º":"Lancem o 13º"}</h2></div>
-   <div class="acts"><div class="inc">${d.quem.filter(q=>n(q.valor)).map(q=>`<span>${av(q.quem)}${h(q.quem)} <b>${R(q.valor)}</b></span>`).join("")}</div>${d.total?E("edit-decimo",null,"Editar 13º","btn ghost"):E("edit-decimo",null,"Lançar 13º","btn solid")}</div></div>
-   <div class="figs">
-    <div class="fig" style="--c:var(--livre)"><span class="eyebrow">Plano anual</span><span class="v">${R(d.plano)}</span><span class="p">${d.itens.length} ${d.itens.length===1?"item":"itens"}</span></div>
-    <div class="fig" style="--c:var(--futuro)"><span class="eyebrow">Já pago</span><span class="v">${d.pago?R(d.pago):"–"}</span><span class="p">${d.itens.filter(i=>i.pago).length} de ${d.itens.length}</span></div>
-    <div class="fig" style="--c:${d.sobra<0?"var(--bad)":"var(--accent)"}"><span class="eyebrow">${d.sobra<0?"Falta":"Sobra do 13º"}</span><span class="v">${d.total?R(Math.abs(d.sobra)):"–"}</span><span class="p">${!d.total?"lancem o 13º":d.sobra<0?"o 13º não cobre tudo":"depois do plano anual"}</span></div>
-   </div>
-   <div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(d.pago/(d.plano||1))*100}%"></i></div>
-   <div class="bills">${d.itens.map(row).join("")||'<p class="empty">Nenhum item no plano anual. Cadastrem em Ajustes · Provisão anual.</p>'}</div>
-   <p class="note">Marquem cada item conforme pagarem com o 13º. A lista vem da Provisão anual (em Ajustes); o que já está parcelado fica de fora, porque já entra nas contas do mês.</p>
+   <div class="ph"><div class="hd"><img class="ill" src="img/ill-cofrinho.webp" alt=""><div class="eyebrow">13º salário · dezembro</div><h2>${D.total?R(D.total)+" de 13º":"Lancem o 13º"}</h2></div></div>
+
+   <div class="dstep"><div class="ph"><h3><span class="dn">1</span>Quanto cada uma recebeu</h3>${D.total?E("edit-decimo",null,"Editar","btn ghost"):E("edit-decimo",null,"Lançar valores","btn solid")}</div>
+    <div class="figs">${D.quem.map(q=>`<div class="fig" style="--c:var(--desp)"><span class="eyebrow" style="display:inline-flex;align-items:center;gap:6px">${av(q.quem)}${h(q.quem)}</span><span class="v">${n(q.valor)?R(q.valor):"–"}</span></div>`).join("")}<div class="fig" style="--c:var(--ink)"><span class="eyebrow">Total</span><span class="v">${D.total?R(D.total):"–"}</span></div></div></div>
+
+   <div class="dstep"><div class="ph"><h3><span class="dn">2</span>Débitos que vamos pagar</h3><div class="acts"><span class="muted small">${R(D.pago)} pagos de ${R(D.deb)}</span>${E("edit-decdeb",null,"Editar débitos","btn ghost")}</div></div>
+    <div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(D.pago/(D.deb||1))*100}%"></i></div>
+    <div class="bills">${D.debitos.map(rowDeb).join("")||'<p class="empty">Nenhum débito. Toquem em “Editar débitos” para lançar IPVA, multas, streamings…</p>'}</div></div>
+
+   <div class="dstep"><div class="ph"><h3><span class="dn">3</span>Para onde vai o que sobra</h3>${E("edit-decdst",null,D.destinos.length?"Editar destinos":"+ Destino","btn ghost")}</div>
+    <div class="list"><div><span>13º recebido</span><b>${R(D.total)}</b></div><div><span>Débitos</span><b>− ${R(D.deb)}</b></div><div class="tot"><span>${D.sobra<0?"Falta para cobrir os débitos":"Sobra para destinar"}</span><b style="color:${D.sobra<0?"var(--bad)":"inherit"}">${R(Math.abs(D.sobra))}</b></div></div>
+    ${D.destinos.length?`<div class="bills">${D.destinos.map(rowDst).join("")}</div>`:`<p class="empty">Ainda sem destino. Pode ir para os potes da Caixinha, mesadas, pessoal… decidam juntas e lancem aqui.</p>`}
+    ${D.sobra>0&&D.destinos.length?`<div class="alert${Math.abs(D.semDestino)<0.005?" ok":""}">${Math.abs(D.semDestino)<0.005?"Tudo destinado. 🎉":D.semDestino>0?R(D.semDestino)+" ainda sem destino.":"Os destinos passaram da sobra em "+R(-D.semDestino)+"."}</div>`:""}</div>
   </section>`;
 }
 function secProv(){
@@ -1185,8 +1196,16 @@ document.addEventListener("click",async e=>{
     if(act==="primeiro-mes"){await createMonth(isoToday().slice(0,7),null);return}
     if(act==="edit-renda"){const mid=S.cur;return openList({title:"Renda · "+midLabel(mid),cols:[{k:"quem",label:"Quem"},{k:"obs",label:"Observação"},{k:"valor",label:"Valor",type:"money"}],rows:S.months[mid].income||[],onSave:async rows=>{await saveMonth(mid,{income:rows});toast("Renda salva")}})}
     if(act==="edit-check"){const mid=S.cur;return openList({title:"A conferir · "+midLabel(mid),cols:[{k:"item",label:"Item"},{k:"obs",label:"Observação"},{k:"valor",label:"Valor",type:"money"},{k:"status",label:"Status",type:"select",options:["A conferir","Em análise","Resolvido"]}],rows:S.months[mid].check||[],onSave:async rows=>{await saveMonth(mid,{check:rows});toast("Lista salva")}})}
-    if(act==="edit-decimo"){const mid=S.cur;const d=decimoModel(monthModel(mid));return openList({title:"13º salário · "+midLabel(mid),cols:[{k:"quem",label:"Quem"},{k:"valor",label:"Valor líquido do 13º",type:"money"}],rows:d.quem,onSave:async rows=>{await saveMonth(mid,{decimo:{...((S.months[mid]||{}).decimo||{}),quem:rows}});toast("13º salvo")}})}
-    if(act==="dec-pago"){const mid=S.cur;const dd=(S.months[mid]||{}).decimo||{};const pg={...(dd.pagos||{})};if(pg[id])delete pg[id];else pg[id]=true;await saveMonth(mid,{decimo:{...dd,pagos:pg}});return}
+    if(act==="edit-decimo"||act==="edit-decdeb"||act==="edit-decdst"||act==="dec-pago"||act==="dec-feito"){
+      const mid=S.cur;const D=decimoModel(monthModel(mid));const cur=(S.months[mid]||{}).decimo||{};
+      const save=patch=>saveMonth(mid,{decimo:{...cur,...patch}});
+      const plain=a=>a.map(({v,...x})=>x);
+      if(act==="dec-pago"){const l=plain(D.debitos);const i=+id;if(l[i]){l[i].pago=!l[i].pago;await save({debitos:l})}return}
+      if(act==="dec-feito"){const l=plain(D.destinos);const i=+id;if(l[i]){l[i].feito=!l[i].feito;await save({destinos:l})}return}
+      if(act==="edit-decimo")return openList({title:"13º · quanto cada uma recebeu",cols:[{k:"quem",label:"Quem"},{k:"valor",label:"Valor líquido",type:"money"}],rows:D.quem,onSave:async rows=>{await save({quem:rows});toast("13º salvo")}});
+      if(act==="edit-decdeb")return openList({title:"13º · débitos que vamos pagar",note:"Começa com o plano anual (sem o que já está parcelado). Podem incluir, tirar ou mudar valores.",cols:[{k:"item",label:"Débito"},{k:"valor",label:"Valor",type:"money"},{k:"quando",label:"Quando"}],rows:plain(D.debitos),onSave:async rows=>{const old=D.debitos;await save({debitos:rows.map(r=>({...r,pago:!!(old.find(o=>o.item===r.item)||{}).pago}))});toast("Débitos salvos")}});
+      if(act==="edit-decdst")return openList({title:"13º · para onde vai o que sobra",note:`Sobra para destinar: ${R(Math.max(0,D.sobra))}. Escolham o destino e o valor; em “Obs.” dá para detalhar (ex.: qual mesada, viagem…).`,cols:[{k:"destino",label:"Destino",type:"select",options:decDestOpts()},{k:"valor",label:"Valor",type:"money"},{k:"obs",label:"Obs."}],rows:plain(D.destinos),onSave:async rows=>{const old=D.destinos;await save({destinos:rows.map(r=>({...r,feito:!!(old.find(o=>o.destino===r.destino&&o.obs===r.obs)||{}).feito}))});toast("Destinos salvos")}});
+    }
     if(act==="edit-prov")return openList({title:"Provisão anual",cols:[{k:"item",label:"Item"},{k:"ano",label:"Valor por ano",type:"money"},{k:"quando",label:"Quando vence"},{k:"sit",label:"Situação",type:"select",options:["Provisionar","Já parcelado","Pago"]}],rows:cfg().provisao||[],onSave:async rows=>{await saveConfig({provisao:rows});toast("Provisão salva")}});
     if(act==="edit-pess"){const ix=+id;const p=(cfg().pessoais||[])[ix];if(!p)return;return openList({title:"Contas pessoais · "+p.nome,cols:[{k:"item",label:"Item"},{k:"valor",label:"Valor",type:"money"},{k:"freq",label:"Frequência",type:"select",options:["Mensal","Anual"]}],rows:p.items||[],onSave:async rows=>{const ps=(cfg().pessoais||[]).map((x,i)=>i===ix?{...x,items:rows}:x);await saveConfig({pessoais:ps});toast("Contas de "+p.nome+" salvas")}})}
     if(act==="edit-metas"){const c=cfg();modalClose=document.activeElement;
