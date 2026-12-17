@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171136";</script>
+<script>window.APP_VERSION="202612171137";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -887,6 +887,7 @@ function renderCompras(){
     ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cpForm").requestSubmit()}})}
   const f=$("cpForm");if(f)f.addEventListener("submit",async e=>{e.preventDefault();const raw=$("cpItem").value;S.cpDraft="";const items=parseLista(raw,"Mercado",mid);if(!items.length)return;
     try{for(const it of items){const id=uid("p");await put("compras",id,{id,month:it.month,item:it.item,onde:it.onde,done:false,origem:"site",criado:new Date().toISOString()})}
+      aviso(items.length===1?"colocou "+items[0].item+" na lista de compras":"colocou "+items.length+" itens na lista de compras");
       const ms=[...new Set(items.map(i=>i.month))];if(ms.length===1&&ms[0]!==S.cur){S.cur=ms[0]}
       toast(items.length+" item(ns) adicionado(s)"+(ms.length===1?" em "+midLabel(ms[0]):""));render()}catch(err){toast(errMsg(err))}
     S.cpDraft="";const t2=$("cpItem");if(t2){t2.value="";t2.focus()}});
@@ -1100,7 +1101,7 @@ function secDecimo(m){
   </section>`;
 }
 /* ---------- lembretes no celular (notificações) ---------- */
-function lemPref(){return {contas:true,reuniao:true,semanal:true,diaReuniao:5,...(cfg().lembretes||{})}}
+function lemPref(){return {contas:true,reuniao:true,semanal:true,avisos:true,diaReuniao:5,...(cfg().lembretes||{})}}
 /* ---------- trava com Face ID (WebAuthn, só neste aparelho) ---------- */
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const toB64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1138,6 +1139,7 @@ function secLembretes(){
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="contas" ${L.contas?"checked":""} ${canWrite?"":"disabled"}> Contas que vencem hoje e amanhã (de manhã)</label>
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="reuniao" ${L.reuniao?"checked":""} ${canWrite?"":"disabled"}> Reunião do mês, no dia <select data-lem="diaReuniao" style="width:auto;margin-left:6px" ${canWrite?"":"disabled"}>${Array.from({length:31},(_,i)=>`<option ${i+1===+L.diaReuniao?"selected":""}>${i+1}</option>`).join("")}</select></label>
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="semanal" ${L.semanal?"checked":""} ${canWrite?"":"disabled"}> Recado da semana da Iara (sexta, fim da tarde)</label>
+    <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="avisos" ${L.avisos?"checked":""} ${canWrite?"":"disabled"}> Avisos do que a outra fez (pagou conta, pôs itens na lista)</label>
    </div>
    <p class="note">Cada uma ativa no próprio celular. No iPhone, só funciona abrindo o brejinho pelo ícone da tela inicial. As escolhas acima valem para as duas. Se o dia escolhido não existir no mês (ex.: 31 em abril), o aviso vem no último dia.</p></section>`;
 }
@@ -1309,6 +1311,8 @@ function errMsg(e){const c=e&&e.code;if(c==="bigfile")return"O arquivo passa de 
 
 /* ---------- writes ---------- */
 async function put(col,id,data){if(!DB)throw{code:"unavailable"};await DB.doc(col+"/"+id).set(data)}
+/* avisos para a outra: grava o que aconteceu; a Iara junta e manda por notificação */
+function aviso(texto){try{const q=($("whoami")||{}).textContent||"";if(!q||!DB)return;const id=uid("e");put("eventos",id,{quem:q,texto,em:new Date().toISOString(),month:S.cur}).catch(()=>{})}catch(e){}}
 async function del(col,id){if(!DB)throw{code:"unavailable"};await DB.doc(col+"/"+id).delete()}
 const norm=t=>String(t||"").toLowerCase().replace(/\s*\(\d+\/\d+\)\s*$/,"").trim();
 const serieKey=b=>b.serie||("legacy:"+norm(b.item));
@@ -1504,12 +1508,12 @@ document.addEventListener("click",async e=>{
   const a=e.target.closest("[data-act]");if(!a)return;
   const act=a.dataset.act,id=a.dataset.id;
   try{
-    if(act==="toggle-pago"){const b=S.bills[id];if(!b)return;const nv=!b.pago;a.setAttribute("aria-pressed",String(nv));await DB.doc("bills/"+id).update({pago:nv});return}
+    if(act==="toggle-pago"){const b=S.bills[id];if(!b)return;const nv=!b.pago;a.setAttribute("aria-pressed",String(nv));await DB.doc("bills/"+id).update({pago:nv});if(nv)aviso("pagou "+(b.item||"uma conta"));return}
     if(act==="new-bill")return billForm(null);
     if(act==="edit-bill")return billForm(S.bills[id]);
     if(act==="add-dist")return distForm(null);
     if(act==="edit-dist")return distForm(S.dist[id]);
-    if(act==="transferir"){const d=S.dist[id];if(!d)return;const falta=r2(n(d.plan)-n(d.real));await DB.doc("dist/"+id).update({real:n(d.plan)});
+    if(act==="transferir"){const d=S.dist[id];if(!d)return;const falta=r2(n(d.plan)-n(d.real));await DB.doc("dist/"+id).update({real:n(d.plan)});aviso("fez a transferência para "+(d.destino||"um destino"));
       const pote=(cfg().potes||[]).find(p=>p.pote===d.destino);
       if(d.grupo==="Futuro"&&pote&&falta>0){const cid=uid("c");await put("caixa",cid,{id:cid,data:isoToday(),pote:d.destino,tipo:"Aporte",valor:falta,obs:"Futuro de "+midLabel(d.month)});toast(R(falta)+" transferidos e lançados no pote "+d.destino)}else toast("Marcado como transferido");return}
     if(act==="new-caixa")return caixaForm(null,id);
@@ -1547,7 +1551,7 @@ document.addEventListener("click",async e=>{
     if(act==="cp-toggle"){const c=S.compras[id];if(!c)return;await DB.doc("compras/"+id).update({done:!c.done});
       if(!c.done){const per=cfg().periodicas||[];const k=deacc(c.item);const i=per.findIndex(x=>deacc(x.item)===k);if(i>=0){const ult=(c.month===isoToday().slice(0,7)?isoToday():c.month+"-15");if((per[i].ultimo||"")<ult){const np=per.map((x,j)=>j===i?{...x,ultimo:ult}:x);await saveConfig({periodicas:np});toast(cap(c.item)+": próxima compra em "+(per[i].freq||"").toLowerCase())}}}return}
     if(act==="cp-per"){return openList({title:"Compras periódicas",note:"Itens que vocês compram de tempos em tempos. “Última compra” é atualizada sozinha quando marcam o item como comprado na lista.",cols:[{k:"item",label:"Item"},{k:"onde",label:"Onde",type:"select",options:ONDE},{k:"freq",label:"Frequência",type:"select",options:FREQ.map(f=>f[0])},{k:"ultimo",label:"Última compra",type:"date"}],rows:(cfg().periodicas||[]).length?cfg().periodicas:[{item:"Ração do cachorro",onde:"Pet",freq:"A cada 3 meses",ultimo:""}],onSave:async r=>{await saveConfig({periodicas:r.map(x=>({...x,item:cap(x.item)}))});toast("Compras periódicas salvas")}})}
-    if(act==="cp-quick"){S.cpDraft="";const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(id),onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
+    if(act==="cp-quick"){S.cpDraft="";const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(id),onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});aviso("colocou "+cap(id)+" na lista de compras");toast(id+" adicionado");return}
     if(act==="cp-wipe"){if(!S.wipeArm){S.wipeArm=true;render();return}S.wipeArm=false;const d=Object.values(S.compras).filter(c=>c.month===S.cur);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");render();return}
     if(act==="cp-wipe-cancel"){S.wipeArm=false;render();return}
     if(act==="cp-addsec"){S.cpOnde=id;const sel=$("cpOnde");if(sel)sel.value=id;const ta=$("cpItem");if(ta){ta.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>ta.focus(),300)}return}
@@ -1569,7 +1573,7 @@ document.addEventListener("click",async e=>{
     if(act==="mt-fim"){const ja=reuniaoFeita(S.cur);marcarReuniao(S.cur);if(!ja)celebrarMes(S.cur);return}
     if(act==="mt-goto"){marcarReuniao(S.cur);S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
     if(act==="party"){confetti();return}
-    if(act==="cp-addrec"){const its=JSON.parse(a.dataset.items||"[]");for(const it of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(it.item),onde:it.onde||"Mercado",done:false,origem:"recorrente",criado:new Date().toISOString()})}toast(its.length+" item(ns) adicionado(s)");return}
+    if(act==="cp-addrec"){const its=JSON.parse(a.dataset.items||"[]");for(const it of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(it.item),onde:it.onde||"Mercado",done:false,origem:"recorrente",criado:new Date().toISOString()})}aviso("colocou "+its.length+" itens de sempre na lista de compras");toast(its.length+" item(ns) adicionado(s)");return}
     if(act==="etapa"){await saveConfig({projetoEtapa:+id});toast("Etapa atualizada: "+ETAPAS[+id][1]);return}
   }catch(err){toast(errMsg(err))}
 });

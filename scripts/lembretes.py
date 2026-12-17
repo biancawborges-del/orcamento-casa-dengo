@@ -11,6 +11,8 @@ Lembretes:
   * contas não pagas que vencem hoje ou amanhã
   * reunião do mês, no dia escolhido em Ajustes, se ainda não foi feita
   * com --semanal: o recado da semana da Iara (roda às sextas, fim da tarde)
+  * com --avisos: conta para uma o que a outra fez no app (pagou conta, transferiu, pôs itens na lista).
+    Roda algumas vezes por dia; cada aparelho só recebe o que a *outra* pessoa fez.
 """
 import datetime, json, subprocess, sys
 from collections import defaultdict
@@ -28,6 +30,37 @@ def fetch():
     for r in json.loads(out.stdout):
         db[r["col"]][r["path"].split("/", 1)[1]] = r["data"]
     return db
+
+
+def eventos(desde):
+    url = ("https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/docs?select=data&col=eq.eventos&data->>em=gte."
+           + desde.strftime("%Y-%m-%dT%H:%M:%S") + "&limit=500")
+    out = subprocess.run(["curl", "-sS", "--fail-with-body", "--max-time", "60", "-g", url], capture_output=True, text=True)
+    if out.returncode != 0:
+        sys.exit("Falha ao ler os eventos: " + (out.stdout or out.stderr)[:300])
+    return sorted((r["data"] for r in json.loads(out.stdout)), key=lambda e: e.get("em", ""))
+
+
+def nome_de(email):
+    import re
+    e = str(email or "")
+    return "A Bia" if re.search(r"bianca|\bbia\b", e, re.I) else "A Thais" if re.search(r"thais", e, re.I) else "Uma de vocês"
+
+
+def avisos(db, now_utc):
+    """Um resumo por pessoa que fez algo; vai só para os aparelhos da outra."""
+    janela = 12 if (now_utc - datetime.timedelta(hours=3)).hour < 11 else 4  # a primeira do dia cobre a noite
+    evs = eventos(now_utc - datetime.timedelta(hours=janela, minutes=5))
+    por = defaultdict(list)
+    for e in evs:
+        if e.get("quem") and e.get("texto") and e["texto"] not in por[e["quem"]]:
+            por[e["quem"]].append(e["texto"])
+    msgs = []
+    for quem, xs in por.items():
+        if len(xs) > 4:
+            xs = xs[:3] + ["mais %d coisinhas" % (len(xs) - 3)]
+        msgs.append({"title": NOME, "body": nome_de(quem) + " " + lista(xs) + ".", "tag": "avisos", "url": "./", "_de": quem})
+    return msgs
 
 
 def segredo(nome):
@@ -170,7 +203,10 @@ def main():
     dry = "--dry-run" in sys.argv
     today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()  # horário de Brasília
     db = fetch()
-    if "--semanal" in sys.argv:
+    if "--avisos" in sys.argv:
+        pref = (db.get("config", {}).get("main", {}) or {}).get("lembretes") or {}
+        msgs = avisos(db, datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)) if pref.get("avisos", True) else []
+    elif "--semanal" in sys.argv:
         pref = (db.get("config", {}).get("main", {}) or {}).get("lembretes") or {}
         msgs = [recado(db, today)] if pref.get("semanal", True) else []
     else:
@@ -188,6 +224,9 @@ def main():
     ok = fail = 0
     for s in subs:
         for msg in msgs:
+            if msg.get("_de") and str(msg["_de"]).lower() == str(s.get("quem", "")).lower():
+                continue  # não avisa a pessoa do que ela mesma fez
+            msg = {k: v for k, v in msg.items() if not k.startswith("_")}
             try:
                 webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]}, data=json.dumps(msg, ensure_ascii=False),
                         vapid_private_key=vapid["private"], vapid_claims={"sub": vapid.get("sub") or SITE}, ttl=12 * 3600)
