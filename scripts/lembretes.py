@@ -105,6 +105,8 @@ def main():
     today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()  # horário de Brasília
     db = fetch()
     msgs = build(db, today)
+    if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
+        msgs = [{"title": "brejinho 🐸", "body": "Teste de lembrete: se você está lendo isto, está funcionando!", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
     print(json.dumps({"hoje": str(today), "aparelhos": len(subs), "lembretes": msgs}, ensure_ascii=False))
     if dry or not msgs:
