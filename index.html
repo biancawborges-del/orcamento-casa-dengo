@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171508";</script>
+<script>window.APP_VERSION="202612171516";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -195,6 +195,10 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .mq-prep{display:grid;gap:3px;background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:6px}.mq-qt{font-size:13.5px;font-weight:700;color:var(--mata)}.mq-vai{font-size:13px}
 .mq-mont{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.mq-mont b{min-width:30px;color:var(--mata)}
 .mq-g{display:grid;gap:2px}
+.mqcard>summary img{width:34px;height:auto;flex:none}.mqcard>summary>span{display:grid;gap:1px}.mqcard>summary>span>span{font-size:13px;font-weight:400;color:var(--muted)}
+.mq-cd{display:grid;gap:12px;padding:0 0 14px}.mq-cd .mq-acts{display:flex;flex-wrap:wrap;gap:8px}
+.mq-sub>summary{cursor:pointer;font-weight:700;color:var(--mata);padding:4px 0}.mq-sub[open]>summary{margin-bottom:6px}
+.mq-ant{border-top:1px solid var(--line);padding:6px 0}.mq-ant>summary{cursor:pointer;display:grid;gap:1px;padding:6px 0;list-style:none}.mq-ant>summary::-webkit-details-marker{display:none}.mq-ant>summary span{font-size:13px;color:var(--muted)}
 .mq-li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.mq-li span{flex:1}.mq-li input{width:20px;height:20px;accent-color:var(--mata)}
 /* ---------- melhorias de uso ---------- */
 .okmark{color:var(--mata);font-weight:700;font-size:13.5px;white-space:nowrap}
@@ -1243,8 +1247,29 @@ function mqSugestoes(hist){
     out[t]=[...iguais,...pick].map(b=>({b,tag:antes.has(b)?"de novo":(!(hist||[]).length||freq[b]?"":"novidade")}))});
   return out;
 }
+/* cardápios guardados (compartilhados): cada lista das marmitas fica ligada ao cardápio que a gerou */
+const mqCards=()=>(cfg().cardapios||[]).filter(x=>x&&x.id&&Array.isArray(x.dist)).sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
+function mqCardNovo(Q,dist){const w=mqSemana(),old=mqCards().find(x=>x.w===w);
+  return {id:old?old.id:uid("cd"),w,criado:new Date().toISOString(),pessoas:Q.pessoas,ref:Q.ref,dias:Q.dias,dist:dist.map(d=>({id:d.id,qt:d.qt,n:(mqR(d.id)||{n:""}).n}))}}
+async function mqCardSalva(c){await saveConfig({cardapios:[c,...mqCards().filter(x=>x.w!==c.w&&x.id!==c.id)].slice(0,12)})}
+function mqSegunda(iso){const d=new Date(String(iso).slice(0,10)+"T12:00:00");if(isNaN(d))return "";d.setDate(d.getDate()-((d.getDay()+6)%7));return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")}
+function mqCardCorpo(c,atual){
+  const dist=c.dist.filter(d=>mqR(d.id)),tot=c.dist.reduce((a,d)=>a+d.qt,0),pr=mqPreparo(dist);
+  const its=Object.values(S.compras).filter(x=>x.card===c.id),ok=its.filter(x=>x.done).length;
+  return `<div class="mq-cd"><p class="muted small" style="margin:0">${tot} marmitas · ${c.pessoas} ${c.pessoas===1?"pessoa":"pessoas"} · ${h((c.ref||[]).join(" e ").toLowerCase())} · ${c.dias} dias</p>
+   <div class="mq-g"><div class="pl-dh">Pratos</div>${c.dist.map(d=>`<div class="mq-mont"><b>${d.qt}×</b><span>${h((mqR(d.id)||d).n)}</span></div>`).join("")}</div>
+   ${pr.length?`<details class="mq-sub" data-k="mq:${h(c.id)}:prep"${S.cdOpen&&S.cdOpen["mq:"+c.id+":prep"]?" open":""}><summary>Dia de preparo · ${pr.length} preparos</summary>${pr.map(x=>`<div class="mq-prep"><b>${h(x.n)}</b><span class="mq-qt">${h(x.principal)} · para ${x.qt} ${x.qt===1?"marmita":"marmitas"}</span><span class="muted small">${h(x.como)}</span><span class="mq-vai">Vai em: ${x.pratos.map(h).join(" · ")}</span></div>`).join("")}</details>`:""}
+   <p class="muted small" style="margin:0">${its.length?`🛒 ${its.length} ${its.length===1?"item foi":"itens foram"} para a lista de compras${ok?` · ${ok} já no carrinho`:""}`:"Nenhum item deste cardápio na lista."}</p>
+   ${canWrite?`<div class="mq-acts">${atual?`<button type="button" class="btn ghost" data-act="mq">Refazer o quiz</button>`:`<button type="button" class="btn ghost" data-act="mq-rep" data-id="${h(c.id)}">Repetir esta semana</button>`}</div>`:""}</div>`}
+function mqCardsHtml(){
+  const cs=mqCards(),at=cs.find(x=>x.w===mqSemana()),ant=cs.filter(x=>x!==at);const op=k=>S.cdOpen&&S.cdOpen[k]?" open":"";
+  const curto=c=>c.dist.map(d=>(mqR(d.id)||d).n).join(" · ");
+  return (at?`<details class="cpbox mqcard" data-k="mq:atual"${op("mq:atual")}><summary><img src="img/sapo-cesta.webp" alt=""><span><b>Cardápio da semana</b><span>${at.dist.length} pratos · ${at.dist.reduce((a,d)=>a+d.qt,0)} marmitas</span></span></summary>${mqCardCorpo(at,true)}</details>`
+     :canWrite?`<button type="button" class="mq-cta" data-act="mq"><img src="img/sapo-cesta.webp" alt=""><span><b>Marmitas da semana</b><span>Responda o quiz da Iara e receba a lista pronta</span></span><span class="chev" aria-hidden="true">›</span></button>`:"")
+   +(ant.length?`<details class="cpbox" data-k="mq:ant"${op("mq:ant")}><summary><span>Cardápios anteriores</span><span class="cpbadge">${ant.length}</span></summary>${ant.map(c=>`<details class="mq-ant" data-k="mq:${h(c.id)}"${op("mq:"+c.id)}><summary><b>Semana de ${mqSegunda(c.criado)}</b><span>${h(curto(c))}</span></summary>${mqCardCorpo(c,false)}</details>`).join("")}</details>`:"");
+}
 function mqVira(b){return [...new Set(MQ_REC.filter(r=>r.b.includes(b)).map(r=>r.c))].slice(0,3)}
-function marmitaQuiz(irPlano){
+function marmitaQuiz(irPlano,plano){
   modalClose=document.activeElement;
   const prev=mqLoad()||{};const hist=prev.hist||[];
   const Q={st:0,pessoas:prev.pessoas||2,ref:prev.ref||["Almoço"],dias:prev.dias||5,bases:prev.w===mqSemana()&&prev.bases?prev.bases:[],sel:prev.w===mqSemana()&&prev.sel?prev.sel.filter(mqR):null,marc:{},todos:false};
@@ -1278,6 +1303,7 @@ function marmitaQuiz(irPlano){
       return `<p class="mq-q">Lista de compras</p><p class="muted small" style="margin:0">${total()} marmitas para ${Q.pessoas} ${Q.pessoas===1?"pessoa":"pessoas"}. Desmarquem o que já têm em casa.</p>
       ${["Mercado","Feira"].map(o=>grupo(o).length?`<div class="mq-g"><div class="pl-dh">${o}</div>${grupo(o).map(x=>{const k=deacc(x.nm);return `<label class="mq-li"><input type="checkbox" data-mk="${h(k)}" ${Q.marc[k]?"checked":""}><span>${h(x.nm)}</span><b>${mqQtd(x.q,x.u)}</b></label>`}).join("")}</div>`:"").join("")}
       <p class="muted small" style="margin:0">Ter em casa: ${h([...extra.map(x=>x.nm),MQ_CASA].join(", "))}.</p>`}];
+  if(plano){Q.pessoas=plano.pessoas||2;Q.ref=plano.ref||["Almoço"];Q.dias=plano.dias||5;Q.sel=plano.dist.map(d=>d.id).filter(mqR);Q.bases=mqBases(Q.sel)}
   if(irPlano&&Q.sel&&Q.sel.length)Q.st=PREP;
   const draw=()=>{const last=Q.st===passos.length-1;const corpo=passos[Q.st]();const n=last?Object.values(Q.marc).filter(Boolean).length:0;
     const pode=Q.st===1?Q.ref.length>0:Q.st===2?conta("prot")>0&&(conta("carb")>0||Q.bases.some(b=>MQ_REC.some(r=>r.b.every(x=>Q.bases.includes(x))))):Q.st===3?Q.sel&&Q.sel.length>0:true;
@@ -1307,7 +1333,8 @@ function marmitaQuiz(irPlano){
     if(b.dataset.mq==="add"){b.disabled=true;guarda();
       const ja=new Set(Object.values(S.compras).filter(c=>c.month===S.cur&&!c.done).map(c=>deacc(c.item).replace(/\s*\(.*\)$/,"")));
       const its=Q.lista.filter(x=>x.u&&Q.marc[deacc(x.nm)]&&!ja.has(deacc(x.nm)));
-      try{for(const x of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:x.nm+" ("+mqQtd(x.q,x.u)+")",onde:x.onde,done:false,origem:"marmitas",criado:new Date().toISOString()})}
+      try{const card=mqCardNovo(Q,mqDistribui(total(),Q.sel));await mqCardSalva(card);S.cdOpen=S.cdOpen||{};S.cdOpen["mq:atual"]=true;
+        for(const x of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:x.nm+" ("+mqQtd(x.q,x.u)+")",onde:x.onde,done:false,origem:"marmitas",card:card.id,criado:new Date().toISOString()})}
         if(its.length)aviso("montou as marmitas da semana e pôs "+its.length+" itens na lista");closeModal();toast(its.length?its.length+" itens na lista 🍱":"Tudo já estava na lista")}catch(err){b.disabled=false;toast(errMsg(err))}}
   };
   $("modalRoot").onchange=e=>{const c=e.target.closest("[data-mk]");if(c){Q.marc[c.dataset.mk]=c.checked;const n=Object.values(Q.marc).filter(Boolean).length;const bt=document.querySelector('[data-mq="add"]');if(bt){bt.disabled=!n;bt.textContent=`Pôr ${n} ${n===1?"item":"itens"} na lista`}}};
@@ -1349,8 +1376,14 @@ function wlForm(x){
       const i=L.findIndex(y=>y.id===o.id);if(i>=0)L[i]=o;else L.push(o);await wlSalvar(L);if(isNew)aviso("colocou "+o.t+" na lista de desejos");toast(isNew?"Desejo guardado":"Desejo salvo")},
     onDelete:isNew?null:async()=>{await wlSalvar(wlList().filter(y=>y.id!==x.id));toast("Desejo removido")}});
 }
+function mqRecupera(){
+  if(S.mqMig||!canWrite||!S.config||mqCards().length)return;S.mqMig=true;
+  const l=mqLoad();if(!l||!l.sel||!l.sel.length||!l.w)return;const sel=l.sel.filter(mqR);if(!sel.length)return;
+  const Q={pessoas:l.pessoas||2,ref:l.ref||["Almoço"],dias:l.dias||5};const card={...mqCardNovo(Q,mqDistribui(Q.pessoas*Q.ref.length*Q.dias,sel)),w:l.w};
+  (async()=>{try{await mqCardSalva(card);for(const c of Object.values(S.compras).filter(c=>c.origem==="marmitas"&&!c.card&&c.month===S.cur))await put("compras",c.id,{...c,card:card.id})}catch(e){S.mqMig=false}})();
+}
 function renderCompras(){
-  const mid=S.cur;
+  const mid=S.cur;mqRecupera();
   const all=Object.values(S.compras).filter(c=>c.month===mid);
   const todo=all.filter(c=>!c.done),done=all.filter(c=>c.done);
   $("mTitle").textContent="Lista de compras";$("mSub").textContent=all.length?`${todo.length} para comprar${done.length?` · ${done.length} no carrinho`:""}`:midLong(mid);
@@ -1362,7 +1395,7 @@ function renderCompras(){
   const prevTodo=Object.values(S.compras).filter(c=>c.month===prevMid(mid)&&!c.done);
   const key=t=>deacc(t);
   const W=canWrite;
-  const row=c=>`<div class="cpi${c.done?" done":""}">${W?`<button type="button" class="cpck" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Tirar do carrinho":"Pôr no carrinho"}: ${h(cap(c.item))}"><span class="cpc">${CHECK}</span></button><button type="button" class="cpnb" data-act="cp-move" data-id="${h(c.id)}" aria-label="Trocar a seção de ${h(cap(c.item))}"><span class="cpn">${h(cap(c.item))}${c.origem==="email"?' <small>por e-mail</small>':""}</span></button><button type="button" class="cpx" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:`<span class="cpn">${h(cap(c.item))}</span>`}</div>`;
+  const row=c=>`<div class="cpi${c.done?" done":""}">${W?`<button type="button" class="cpck" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Tirar do carrinho":"Pôr no carrinho"}: ${h(cap(c.item))}"><span class="cpc">${CHECK}</span></button><button type="button" class="cpnb" data-act="cp-move" data-id="${h(c.id)}" aria-label="Trocar a seção de ${h(cap(c.item))}"><span class="cpn">${h(cap(c.item))}${c.origem==="email"?' <small>por e-mail</small>':c.card?' <small>marmitas</small>':""}</span></button><button type="button" class="cpx" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:`<span class="cpn">${h(cap(c.item))}</span>`}</div>`;
   const byName=l=>l.sort((a,b)=>String(a.item).localeCompare(String(b.item)));
   const ondes=[...ONDE,...new Set(todo.map(secOf).filter(o=>!ONDE.includes(o)))];
   const groups=ondes.map(o=>[o,todo.filter(c=>secOf(c)===o)]).filter(g=>g[1].length);
@@ -1385,7 +1418,8 @@ function renderCompras(){
   $("main").innerHTML=abas+`<div class="cp">
   ${W?`<form id="cpForm" class="cpadd" novalidate><label class="sr" for="cpItem">Adicionar item</label><textarea id="cpItem" rows="1" enterkeyhint="done" autocomplete="off" placeholder="Adicionar item"></textarea><button class="cpplus" type="submit" aria-label="Adicionar">+</button></form>
   <div id="cpSug" class="quick cptype" hidden></div>
-  <button type="button" class="mq-cta" data-act="mq"><img src="img/sapo-cesta.webp" alt=""><span><b>Marmitas da semana</b><span>Responda o quiz da Iara e receba a lista pronta</span></span><span class="chev" aria-hidden="true">›</span></button>`:""}
+`:""}
+  ${mqCardsHtml()}
   ${W&&sugAll.length?`<details class="cpbox"${todo.length?"":" open"}><summary><span>Sugestões</span>${sugs.length?`<span class="cpbadge">${sugs.length} de sempre</span>`:""}</summary>
     ${allSempre.length>1?`<button type="button" class="btn solid cpall" data-act="cp-addrec" data-items="${h(JSON.stringify(allSempre))}">Adicionar os ${allSempre.length} de sempre</button>`:""}
     <div class="quick">${sugAll.join("")}</div></details>`:""}
@@ -2326,6 +2360,7 @@ document.addEventListener("click",async e=>{
     if(act==="cp-addrec"){const its=JSON.parse(a.dataset.items||"[]");for(const it of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(it.item),onde:it.onde||"Mercado",done:false,origem:"recorrente",criado:new Date().toISOString()})}aviso("colocou "+its.length+" itens de sempre na lista de compras");toast(its.length+" item(ns) adicionado(s)");return}
     if(act==="cd-ics"){cdIcs();return}
     if(act==="mq"){marmitaQuiz();return}
+    if(act==="mq-rep"){const c=mqCards().find(x=>x.id===id);if(c)marmitaQuiz(true,c);return}
     if(act==="cp-tab"){S.cpTab=id;render();return}
     if(act==="wl-f"){S.wlF=id;render();return}
     if(act==="wl-edit"){const x=wlList().find(y=>y.id===id);if(x)wlForm(x);return}
