@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171105";</script>
+<script>window.APP_VERSION="202612171109";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -444,9 +444,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
  .wrap{gap:18px;padding-block:14px 48px}
  .top{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"duo brand act" "h1 h1 h1" "sub sub sub" "mo mo mo" "sy sy sy";align-items:center;gap:0 8px}
  .top>.who,.top .t,.top>div:last-child{display:contents!important}
- .duo{grid-area:duo}.duo img{width:30px!important;height:30px!important;border-width:2px;box-shadow:none!important}
- .duo img+img{margin-left:-10px}
- .brand{grid-area:brand;font-size:16px}.brand img{display:none}.brand .eyebrow{display:none}
+ .top .duo{grid-area:duo}.top .duo img{width:30px!important;height:30px!important;border-width:2px;box-shadow:none!important}
+ .top .duo img+img{margin-left:-10px}
+ .top .brand{grid-area:brand;font-size:16px}.brand img{display:none}.brand .eyebrow{display:none}
  .who-line{grid-area:act;gap:2px;justify-content:flex-end!important}
  #mTitle{grid-area:h1;font-size:24px;line-height:1.15;margin-top:18px}
  #mSub{grid-area:sub;font-size:13px;margin-top:2px}
@@ -499,6 +499,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .gate-card{width:min(400px,100%);background:#fff;border:1px solid var(--line);border-radius:28px;padding:28px;display:grid;gap:14px;box-shadow:0 20px 50px -25px rgba(31,59,45,.35)}
 .gate-card .btn{justify-self:stretch;padding:10px}
 .gate-card .icon{justify-self:center}
+.login{gap:14px}
+.lg-head{display:grid;justify-items:center;gap:4px;margin-bottom:8px}
+.lg-iara{width:104px;height:auto}
+.lg-head h1{font-size:40px;letter-spacing:-.035em;color:#1F4D2C;margin-top:4px}
+.lg-who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:500}
+.lg-duo{display:inline-flex}.lg-duo img{width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff}.lg-duo img+img{margin-left:-8px}
+.login input{font-size:16px;min-height:48px}
+.login .btn.solid{min-height:50px;font-size:16px;border-radius:14px}
+.lg-tip{margin:4px 0 0;font-size:12px;color:var(--muted);text-align:center;line-height:1.45}
+@media (max-width:640px){.gate{align-items:start;padding-top:max(48px,env(safe-area-inset-top,0px))}.gate-card{border:0;box-shadow:none;background:transparent;padding:8px 4px}}
 .who-line{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:12.5px;color:var(--muted)}
 
 </style>
@@ -544,15 +554,15 @@ window.addEventListener("online",()=>{if(wasOff&&calm())location.reload()})})();
 <div id="toastRoot"></div>
 
 <div id="login" class="gate" hidden>
-  <form id="loginForm" class="gate-card" novalidate>
-    <div class="duo" style="justify-content:center"><img src="img/bianca.webp" alt=""><img src="img/thais.webp" alt=""></div>
-    <img src="img/sapo-meditando.webp?v=2" alt="" style="width:110px;height:98px;object-fit:contain;justify-self:center"><h1 style="font-size:40px;text-align:center;letter-spacing:-.03em">brejinho</h1><p class="eyebrow" style="text-align:center;margin:-8px 0 0">Bianca + Thais</p>
-    <p class="muted" style="text-align:center;margin:0">Entre com seu e-mail e senha.</p>
-    <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" autocomplete="username" required></div>
-    <div class="field"><label for="loginPass">Senha</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
+  <form id="loginForm" class="gate-card login" novalidate action="#">
+    <div class="lg-head"><img class="lg-iara" src="img/sapo-meditando.webp?v=2" alt=""><h1>brejinho</h1>
+    <div class="lg-who"><span class="lg-duo"><img src="img/bianca.webp" alt=""><img src="img/thais.webp" alt=""></span>Bianca + Thais</div></div>
+    <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+    <div class="field"><label for="loginPass">Senha</label><input id="loginPass" name="password" type="password" autocomplete="current-password" required></div>
     <p id="loginMsg" class="small" style="color:var(--bad);margin:0" hidden></p>
     <button id="loginBtn" class="btn solid" type="submit">Entrar</button>
     <button id="forgot" class="icon" type="button">Esqueci a senha</button>
+    <p class="lg-tip">No iPhone, deixe o app salvar a senha nas Senhas do iCloud. Nas próximas vezes, é só tocar no campo e confirmar com o Face ID.</p>
   </form>
 </div>
 <div id="resetBox" class="gate" hidden>
