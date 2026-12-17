@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171336";</script>
+<script>window.APP_VERSION="202612171339";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -148,17 +148,30 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .tbl{overflow-x:auto}
 
 /* ---------- Casa Dengo: etapas e calendário ---------- */
+.cd-now{gap:10px}.cd-now p{margin:0}
+.cd-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.cd-steps i{height:7px;border-radius:999px;background:var(--line)}.cd-steps i.done{background:var(--futuro)}.cd-steps i.now{background:var(--mata)}
+.cd-more>summary{list-style:none;cursor:pointer;font-weight:600;color:var(--mata);font-size:14.5px;padding:4px 0;display:flex;align-items:center;gap:6px}
+.cd-more>summary::-webkit-details-marker{display:none}
+.cd-more>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.cd-more[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.cd-more[open]>summary{margin-bottom:12px}
+.cd-more>*:not(summary){margin-top:0}
+.cd-resumo{display:grid;gap:12px}.cd-resumo .panel{background:var(--soft);box-shadow:none;padding:16px}
+.cd-list{list-style:none;margin:0;padding:0}.cd-list li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.cd-list li:last-child{border-bottom:0}
+.cd-dt{color:var(--muted);min-width:96px;font-variant-numeric:tabular-nums}
+.cd-ics{justify-self:start}
+.cd-et-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.cd-et-h .cd-pill{margin:0}
 .cd{display:grid;gap:18px}
 .cd-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .cd-hero{gap:8px}.cd-hero p{margin:0}
 .cd-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cd-facts span{font-size:13px;background:var(--soft);border-radius:999px;padding:5px 11px}
-.cd-etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.cd-etapas{display:grid;gap:14px}
 .cd-etapa{display:grid;gap:5px;align-content:start;text-align:left;border:0;background:transparent;padding:0;font:inherit;color:var(--ink);cursor:pointer}
 .cd-bar{display:block;height:6px;border-radius:999px;background:var(--line);margin-bottom:4px}
 .cd-etapa.done .cd-bar{background:var(--futuro)}.cd-etapa.now .cd-bar{background:var(--mata)}
 .cd-etapa.next{color:var(--muted)}
-.cd-en{font-family:var(--f-display);font-size:18px;font-weight:700}
+.cd-en{font-family:var(--f-display);font-size:17px;font-weight:700}
 .cd-info{font-size:13.5px;line-height:1.35}
 .cd-pill{justify-self:start;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;margin-top:4px;background:var(--soft);color:var(--muted)}
 .cd-pill.done{color:var(--mata)}.cd-pill.now{background:var(--mata);color:#fff}
@@ -188,7 +201,6 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .cd-lanc li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .cd-lanc li:last-child{border-bottom:0}.cd-lanc li>div{display:grid;gap:2px;min-width:0}.cd-lanc li>div:first-child{flex:1}.cd-lanc .num{flex:none;text-align:right;white-space:nowrap}
 .cd-ok{color:var(--mata);font-weight:600}.cd-pend{color:#B5452F;font-weight:600}
-@media (max-width:700px){.cd-etapas{grid-template-columns:1fr;gap:16px}}
 .prov{list-style:none;margin:0;padding:0}
 .plano .pl-when{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .plano .pl-nota{margin:0;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -1474,20 +1486,27 @@ function renderCasa(){
   const prox=ag.filter(a=>(a.tipo==="Apresentação"||a.tipo==="Entrega")&&cdDate(a.data)>=t)[0];
   const recAgora=ag.find(a=>a.tipo==="Recesso"&&cdDate(a.data)<=t&&cdDate(a.fim||a.data)>=t);
   const dias=prox?Math.round((cdDate(prox.data)-t)/864e5):null;
-  const hero=`<section class="panel cd-hero"><span class="eyebrow">Indaiatuba · projeto do Estúdio Masca</span><h2>A nossa casa</h2><p class="muted">Casa de vó com jeito de hoje</p>
-    <div class="cd-facts"><span>91 m² construídos</span><span>Terreno 140 m² · 7 × 20 m</span><span>Teto do financiamento R$ 400 mil</span></div></section>`;
-  const etapas=`<section class="panel" aria-label="Onde estamos no contrato"><div><span class="eyebrow">Etapas e prazos</span><h2>Onde estamos</h2></div>
+  const op=k=>S.cdOpen&&S.cdOpen[k]?" open":"";
+  const atual=CD_ETAPAS[Math.min(e,CD_ETAPAS.length-1)];
+  const entrega=ag.find(a=>a.tipo==="Entrega"&&cdDate(a.data)>=t);
+  const hero=`<section class="panel cd-now"><span class="eyebrow">Projeto da casa · Estúdio Masca</span>
+    <h2>Etapa ${e+1} de ${CD_ETAPAS.length} · ${h(atual.n)}</h2>
+    <div class="cd-steps" aria-hidden="true">${CD_ETAPAS.map((x,i)=>`<i class="${i<e?"done":i===e?"now":""}"></i>`).join("")}</div>
+    ${entrega?`<p class="muted">${h(entrega.titulo)} prevista para <b>${cdDia(entrega.data)}</b></p>`:""}
+    <details class="cd-more" data-k="etapas"${op("etapas")}><summary>Ver todas as etapas</summary>
     <div class="cd-etapas">${CD_ETAPAS.map((x,i)=>{const st=i<e?"done":i===e?"now":"next";const tag=i<e?"Concluída":i===e?"Estamos aqui":"A seguir";
-      const body=`<i class="cd-bar"></i><span class="eyebrow">Etapa ${i+1}</span><b class="cd-en">${h(x.n)}</b>${x.info.map(l=>`<span class="cd-info">${l}</span>`).join("")}<span class="cd-pill ${st}">${tag}</span>`;
+      const body=`<span class="cd-et-h"><b class="cd-en">${i+1}. ${h(x.n)}</b><span class="cd-pill ${st}">${tag}</span></span>${x.info.map(l=>`<span class="cd-info">${l}</span>`).join("")}`;
       return W?`<button type="button" class="cd-etapa ${st}" data-act="etapa" data-id="${i}" aria-pressed="${i===e}">${body}</button>`:`<div class="cd-etapa ${st}">${body}</div>`}).join("")}</div>
-    ${W?'<p class="muted cd-note">Toque numa etapa para marcar onde o projeto está.</p>':""}</section>`;
-  const cardCls={"Apresentação":"apr","Entrega":"ent","Recesso":"rec","Feriado":"fer","Outro":"out"};
-  const futuros=ag.filter(a=>a.tipo!=="Feriado"&&cdDate(a.fim||a.data)>=t);
-  const agenda=`<section class="panel" aria-label="Nosso calendário"><div class="cd-row"><div><span class="eyebrow">Agenda do projeto</span><h2>Nosso calendário</h2></div>${W?E("cd-agenda",null,"Editar","btn"):""}</div>
-    ${prox?`<div class="cd-prox"><span class="eyebrow">${recAgora?"Escritório em recesso · ":""}Próximo encontro</span><b class="cd-en">${h(prox.titulo)}</b><span>${cdDia(prox.data)} · ${DSEM[cdDate(prox.data).getDay()]}${prox.desc?" · "+h(prox.desc):""}</span><span class="cd-count">${dias===0?"é hoje":dias===1?"amanhã":"faltam "+dias+" dias"}</span></div>`:""}
-    <div class="cd-cals">${cdCal(ag)}</div>
-    <div class="cd-leg"><span class="l-hoje">Hoje</span><span class="l-apr">Apresentação</span><span class="l-ent">Entrega final</span><span class="l-rec">Recesso do escritório</span><span class="l-fer">Feriado</span></div>
-    <div class="cd-cards">${futuros.map((a,k)=>`<div class="cd-card ${cardCls[a.tipo]||"out"}"><span class="eyebrow">${cdDia(a.data)}${a.fim?" a "+cdDia(a.fim):" · "+DSEM[cdDate(a.data).getDay()]}</span><b class="cd-en">${h(a.titulo)}</b>${a.desc?`<span>${h(a.desc)}</span>`:""}</div>`).join("")||'<p class="muted">Nenhum encontro marcado. Toquem em “Editar” para lançar os próximos.</p>'}</div></section>`;
+    ${W?'<p class="muted cd-note">Toque numa etapa para marcar onde o projeto está.</p>':""}</details></section>`;
+  const etapas="";
+  const proxs=ag.filter(a=>a.tipo!=="Feriado"&&cdDate(a.fim||a.data)>=t&&a!==prox).slice(0,3);
+  const agenda=`<section class="panel" aria-label="Agenda do projeto"><div class="cd-row"><div><span class="eyebrow">Agenda do projeto</span><h2>Próximas datas</h2></div>${W?E("cd-agenda",null,"Editar","btn"):""}</div>
+    ${prox?`<div class="cd-prox"><span class="eyebrow">${recAgora?"Escritório em recesso · ":""}Próximo encontro</span><b class="cd-en">${h(prox.titulo)}</b><span>${cdDia(prox.data)} · ${DSEM[cdDate(prox.data).getDay()]}</span><span class="cd-count">${dias===0?"é hoje":dias===1?"amanhã":"faltam "+dias+" dias"}</span></div>`:'<p class="muted">Nenhum encontro marcado.</p>'}
+    ${proxs.length?`<ul class="cd-list">${proxs.map(a=>`<li><span class="cd-dt">${cdDia(a.data)}${a.fim?" a "+cdDia(a.fim):""}</span><span>${h(a.titulo)}</span></li>`).join("")}</ul>`:""}
+    <details class="cd-more" data-k="cal"${op("cal")}><summary>Ver calendário</summary>
+      <div class="cd-cals">${cdCal(ag)}</div>
+      <div class="cd-leg"><span class="l-hoje">Hoje</span><span class="l-apr">Apresentação</span><span class="l-ent">Entrega final</span><span class="l-rec">Recesso do escritório</span><span class="l-fer">Feriado</span></div></details>
+    <button type="button" class="btn cd-ics" data-act="cd-ics">Adicionar ao calendário do celular</button></section>`;
   if(!rows.length){$("main").innerHTML=`<div class="cd">${hero}${etapas}${agenda}<section class="panel"><span class="eyebrow">Gastos da obra</span><h2>Nenhum gasto ainda</h2><p>Cada gasto da construção que vocês lançarem aparece aqui, com totais por etapa e por origem do dinheiro.</p><div>${add}</div></section></div>`;return}
   const tot=rows.reduce((s,r)=>s+n(r.valor),0),pago=rows.filter(r=>r.pago).reduce((s,r)=>s+n(r.valor),0);
   const pend=rows.filter(r=>!r.pago),pendV=pend.reduce((s,r)=>s+n(r.valor),0);
@@ -1497,24 +1516,17 @@ function renderCasa(){
   const anoRef=(rows.find(r=>r.data)||{data:isoToday()}).data.slice(0,4);const mesLbl=r=>r.data?MES_LONGO[+r.data.slice(5,7)-1]+" "+r.data.slice(0,4):(r.mes?r.mes.trim()+" "+anoRef:"—");
   const withMes=rows.map(r=>({...r,mesL:mesLbl(r)}));
   const dt=r=>{const d=cdDate(r.data);return d?String(d.getDate()).padStart(2,"0")+" "+MES[d.getMonth()].toLowerCase()+" "+String(d.getFullYear()).slice(2):(r.mes||"—")};
-  $("main").innerHTML=`<div class="cd">${hero}${etapas}${agenda}
-  <section class="panel" aria-label="Gastos da obra"><div class="cd-row"><div><span class="eyebrow">Gastos da obra</span><h2>Quanto já foi</h2></div>${add}</div>
-   <div class="figs">
-    <div class="fig" style="--c:var(--mata)"><span class="eyebrow">Já pago</span><span class="v">${R(pago)}</span><span class="p">${rows.filter(r=>r.pago).length} lançamentos</span></div>
-    <div class="fig" style="--c:var(--accent)"><span class="eyebrow">Pendente</span><span class="v">${pendV?R(pendV):"–"}</span><span class="p">${pend.length} ${pend.length===1?"item":"itens"}${pend.some(p=>!n(p.valor))?", "+pend.filter(p=>!n(p.valor)).length+" sem valor":""}</span></div>
-    <div class="fig" style="--c:var(--futuro)"><span class="eyebrow">Total lançado</span><span class="v">${R(tot)}</span><span class="p">${rows.length} itens</span></div>
-    ${big?`<div class="fig" style="--c:var(--line)"><span class="eyebrow">Maior gasto</span><span class="v">${R(big.valor)}</span><span class="p">${h(big.item)} · ${P(n(big.valor)/(tot||1))}</span></div>`:""}
-   </div></section>
-  ${secCasaOrc(rows)}
-  <div class="grid3">
+  $("main").innerHTML=`<div class="cd">${hero}${agenda}
+  <section class="panel" aria-label="Gastos da obra"><div class="cd-row"><div><span class="eyebrow">Gastos da obra</span><h2>${R(pago)} pagos</h2></div>${add}</div>
+   ${pend.length?`<p class="muted">${pend.length} ${pend.length===1?"item pendente":"itens pendentes"}${pendV?" · "+R(pendV):""}</p>`:""}
+   <details class="cd-more" data-k="resumo"${op("resumo")}><summary>Ver resumo dos gastos</summary>
+   <div class="cd-resumo">${secCasaOrc(rows)}
    <section class="panel"><div><div class="eyebrow">Por etapa</div><h3>Quanto cada fase custou</h3></div>${bars(groupSum(rows,"etapa"),tot,"--futuro")}</section>
    <section class="panel"><div><div class="eyebrow">De onde saiu</div><h3>Pago com</h3></div>${bars(groupSum(rows,"origem"),tot,"--hoje")}</section>
-   <section class="panel"><div><div class="eyebrow">Por mês</div><h3>Ritmo dos gastos</h3></div>${bars(groupSum(withMes,"mesL"),tot,"--accent")}</section>
-  </div>
-  <section class="panel" aria-label="Lançamentos da obra">
-   <div class="ph"><div><div class="eyebrow">Lançamentos</div><h2>${list.length} ${list.length===1?"item":"itens"} · ${R(list.reduce((s,r)=>s+n(r.valor),0))}</h2></div></div>
+   <section class="panel"><div><div class="eyebrow">Por mês</div><h3>Ritmo dos gastos</h3></div>${bars(groupSum(withMes,"mesL"),tot,"--accent")}</section></div></details>
+   <details class="cd-more" data-k="lanc"${op("lanc")}><summary>Ver lançamentos (${rows.length})</summary>
    <div class="filters" role="group" aria-label="Filtrar por etapa">${etapasG.map(x=>`<button type="button" data-etapa="${h(x)}" aria-pressed="${x===S.casaEtapa}">${h(x)}</button>`).join("")}</div>
-   <ul class="cd-lanc">${list.map(r=>`<li${W?` data-act="edit-casa" data-id="${h(r.id)}" role="button" tabindex="0"`:""}><div><b>${h(r.item)}</b>${(r.anexos||[]).map((x,i)=>`<button type="button" class="clip" data-act="anexo" data-id="${h(x.path)}" title="${h(x.nome||"Comprovante")}" aria-label="Abrir comprovante ${i+1} de ${h(r.item)}">📎</button>`).join("")}<span class="muted small">${[dt(r),r.etapa,r.forn,r.origem].filter(x=>x&&x!=="—").map(h).join(" · ")}</span></div><div class="num"><b>${n(r.valor)?R(r.valor):"–"}</b>${r.pago?'<span class="small cd-ok">pago</span>':'<span class="small cd-pend">pendente</span>'}</div></li>`).join("")}</ul>
+   <ul class="cd-lanc">${list.map(r=>`<li${W?` data-act="edit-casa" data-id="${h(r.id)}" role="button" tabindex="0"`:""}><div><b>${h(r.item)}</b>${(r.anexos||[]).map((x,i)=>`<button type="button" class="clip" data-act="anexo" data-id="${h(x.path)}" title="${h(x.nome||"Comprovante")}" aria-label="Abrir comprovante ${i+1} de ${h(r.item)}">📎</button>`).join("")}<span class="muted small">${[dt(r),r.etapa,r.forn,r.origem].filter(x=>x&&x!=="—").map(h).join(" · ")}</span></div><div class="num"><b>${n(r.valor)?R(r.valor):"–"}</b>${r.pago?'<span class="small cd-ok">pago</span>':'<span class="small cd-pend">pendente</span>'}</div></li>`).join("")}</ul></details>
   </section></div>`;
 }
 /* ---------- modal forms ---------- */
@@ -1770,6 +1782,19 @@ function openFechar(){
 
 /* ---------- events ---------- */
 lockSetup();
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details[data-k]")){(S.cdOpen=S.cdOpen||{})[d.dataset.k]=d.open}},true);
+function cdIcs(){
+  const ag=cdAgenda().filter(a=>a.tipo!=="Feriado"&&a.data);
+  const d8=iso=>iso.replace(/-/g,""),mais1=iso=>{const d=cdDate(iso);d.setDate(d.getDate()+1);return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")};
+  const esc=x=>String(x||"").replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+  const ev=ag.map(a=>["BEGIN:VEVENT","UID:casa-dengo-"+d8(a.data)+"-"+deacc(a.titulo).replace(/[^a-z0-9]+/gi,"-")+"@brejinho","DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+d8(a.data),"DTEND;VALUE=DATE:"+mais1(a.fim||a.data),"SUMMARY:"+esc("Casa Dengo · "+a.titulo),...(a.desc?["DESCRIPTION:"+esc(a.desc)]:[]),
+    ...(a.tipo==="Apresentação"||a.tipo==="Entrega"?["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(a.titulo),"TRIGGER:-PT15H","END:VALARM"]:[]),"END:VEVENT"].join("\r\n"));
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//brejinho//Casa Dengo//PT","CALSCALE:GREGORIAN","X-WR-CALNAME:Casa Dengo",...ev,"END:VCALENDAR"].join("\r\n")+"\r\n";
+  const f=new File([ics],"casa-dengo.ics",{type:"text/calendar"});
+  const url=URL.createObjectURL(f);const a=document.createElement("a");a.href=url;a.download="casa-dengo.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast("Abra o arquivo e toque em “Adicionar tudo”");
+}
 document.addEventListener("click",async e=>{
   if(e.target.closest("[data-close]")&&(e.target.dataset.close||e.target.closest("button[data-close]"))){if(e.target.classList.contains("modal-bg")||e.target.closest("button[data-close]")){closeModal();return}}
   const mb=e.target.closest("[data-m]");if(mb){S.cur=mb.dataset.m;render();return}
@@ -1869,6 +1894,7 @@ document.addEventListener("click",async e=>{
     if(act==="mt-goto"){marcarReuniao(S.cur);mtClear();S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
     if(act==="party"){confetti();return}
     if(act==="cp-addrec"){const its=JSON.parse(a.dataset.items||"[]");for(const it of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(it.item),onde:it.onde||"Mercado",done:false,origem:"recorrente",criado:new Date().toISOString()})}aviso("colocou "+its.length+" itens de sempre na lista de compras");toast(its.length+" item(ns) adicionado(s)");return}
+    if(act==="cd-ics"){cdIcs();return}
     if(act==="etapa"){await saveConfig({projetoEtapa:+id});toast("Etapa atualizada: "+ETAPAS[+id][1]);return}
   }catch(err){toast(errMsg(err))}
 });
