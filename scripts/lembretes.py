@@ -71,25 +71,31 @@ def vence(xs):
     return ("vence " if len(xs) == 1 else "vencem ") + lista(xs)
 
 
-# Recados da semana: um por semana, em rodízio. {pct}, {falta} e {dias} vêm da caixinha;
-# recados que usam esses campos são pulados quando não há meta definida.
+# Recados da semana: carinho e reflexão, um por semana, em rodízio. {pct} vem da caixinha;
+# o recado que usa esse campo é pulado quando não há meta definida.
 RECADOS = [
-    "Sexta chegou. Que tal abrir a geladeira juntas e inventar um jantar com o que tem? Costuma sair o melhor da semana.",
-    "Passando pra lembrar: ficou algum gasto da semana fora do brejinho? Dois minutinhos agora deixam a reunião do mês bem mais leve.",
-    "A caixinha já está em {pct} da meta. Cada fim de semana tranquilo empurra ela mais um pouquinho.",
     "Uma pergunta pra hoje: o que deixou vocês felizes essa semana e não custou nada?",
-    "Fim de semana bom não precisa de muito: uma panela no fogo, uma música boa e vocês duas.",
-    "Já marcaram as contas que pagaram? Ver a barrinha enchendo é bom demais.",
-    "Que tal montar juntas o cardápio da semana que vem? A lista de compras sai quase sozinha e o mercado rende mais.",
+    "Lembra de onde vocês estavam um ano atrás? Olha quanta coisa vocês construíram desde então.",
+    "Hoje vale dizer uma pra outra uma coisa que admiram nela. Em voz alta, mesmo.",
     "A Casa Dengo está sendo construída um tijolinho por vez. Cada escolha de hoje é um pedacinho dela.",
-    "Faltam {falta} pra completar a caixinha, e {dias} dias até a data da meta. Vocês estão mais perto do que parece.",
-    "Sexta é dia de celebrar a semana: uma receita nova, a mesa posta com capricho, aquele vinho que estava guardado.",
+    "Nem toda semana é leve. Se essa foi pesada, tudo bem: vocês seguem juntas, e isso já é muito.",
+    "Riqueza também é ter com quem dividir o sofá, as contas e os sonhos.",
+    "Um sonho de vocês que ainda não cabe no orçamento: falem dele hoje. Sonho falado começa a ganhar forma.",
     "Pausa pra respirar: cuidar do dinheiro juntas também é cuidar uma da outra.",
-    "Teve algum gasto inesperado essa semana? Anota no brejinho enquanto ainda lembram do valor.",
-    "Ideia pra hoje: cozinhar em dobro. O almoço de amanhã agradece, e o domingo também.",
+    "O que vocês fizeram essa semana que as de cinco anos atrás iam achar incrível?",
+    "Gratidão de sexta: três coisas pequenas que deram certo essa semana. Vale qualquer coisa.",
+    "A caixinha está em {pct} da meta. Não é só dinheiro: é o futuro que vocês estão escolhendo juntas.",
+    "Uma casa é feita das conversas que acontecem nela. Que tal uma boa hoje?",
+    "Já repararam como as contas pesam menos quando são divididas assim, com conversa? Mérito das duas.",
+    "Qual foi a última vez que vocês riram até doer a barriga? Talvez seja hora de repetir.",
     "Pensamento de fim de semana: o que vocês querem que esse mês deixe de lembrança?",
-    "Lembrete carinhoso: guardaram os comprovantes? Dá pra anexar direto na conta, no brejinho.",
-    "Os melhores planos de sexta à noite às vezes são um filme, pipoca de panela e a coberta no sofá.",
+    "Que lugar vocês querem conhecer juntas um dia? Anotem em algum canto. Sonho anotado vira plano.",
+    "Paciência com o processo: nenhum brejo floresce de uma vez.",
+    "O que você quer agradecer à outra essa semana? Às vezes a gente sente e esquece de dizer.",
+    "Cada real guardado é um jeito silencioso de dizer: eu acredito no nosso futuro.",
+    "Lembrete de sexta: vocês são um time muito bom.",
+    "Se o mês fosse uma foto, qual seria? Escolham juntas.",
+    "Dinheiro organizado é tempo e calma pra viver o que importa. E o que importa, hoje, é vocês duas.",
 ]
 
 
