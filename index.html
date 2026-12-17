@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171052";</script>
+<script>window.APP_VERSION="202612171053";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -503,7 +503,7 @@ setTimeout(out,12000)})();
   <header class="top">
     <div class="who"><div class="duo"><img src="img/bianca.webp" alt="Bianca"><img src="img/thais.webp" alt="Thais"></div>
     <div class="t">
-      <div class="brand"><img src="img/sapo-meditando.webp" alt="">brejinho <span class="eyebrow" style="letter-spacing:.08em;margin-left:4px">Bianca + Thais</span></div>
+      <div class="brand"><img src="img/sapo-meditando.webp?v=2" alt="">brejinho <span class="eyebrow" style="letter-spacing:.08em;margin-left:4px">Bianca + Thais</span></div>
       <h1 id="mTitle">Carregando…</h1>
       <div class="muted" id="mSub"></div>
     </div></div>
@@ -533,7 +533,7 @@ window.addEventListener("online",()=>{if(wasOff&&calm())location.reload()})})();
 <div id="login" class="gate" hidden>
   <form id="loginForm" class="gate-card" novalidate>
     <div class="duo" style="justify-content:center"><img src="img/bianca.webp" alt=""><img src="img/thais.webp" alt=""></div>
-    <img src="img/sapo-meditando.webp" alt="" style="width:110px;height:98px;object-fit:contain;justify-self:center"><h1 style="font-size:40px;text-align:center;letter-spacing:-.03em">brejinho</h1><p class="eyebrow" style="text-align:center;margin:-8px 0 0">Bianca + Thais</p>
+    <img src="img/sapo-meditando.webp?v=2" alt="" style="width:110px;height:98px;object-fit:contain;justify-self:center"><h1 style="font-size:40px;text-align:center;letter-spacing:-.03em">brejinho</h1><p class="eyebrow" style="text-align:center;margin:-8px 0 0">Bianca + Thais</p>
     <p class="muted" style="text-align:center;margin:0">Entre com seu e-mail e senha.</p>
     <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" autocomplete="username" required></div>
     <div class="field"><label for="loginPass">Senha</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
@@ -688,7 +688,7 @@ function secHome(m){
     <span class="hs">${pend>0.5?`${R(aPagar)} em contas<br>${R(aTransf)} em destinos`:"Contas pagas e destinos transferidos"}</span>
     <div class="hbar" role="img" aria-label="Divisão da renda">${parts.map(([l,v,c])=>`<i style="flex:${v};background:${c}"></i>`).join("")}</div>
     <div class="hleg">${parts.map(([l,v,c])=>`<span><b style="background:${c}"></b>${l} ${P(v/base)}</span>`).join("")}</div>
-    <img src="img/sapo-meditando.webp" alt="">
+    <img src="img/sapo-meditando.webp?v=2" alt="">
    </section>
    <nav class="qa" aria-label="Atalhos">${qa.filter(q=>q[0]).map(([o,ic,l])=>`${o}<span class="qi">${qi(ic)}</span><span>${l}</span>${o.startsWith("<a")?"</a>":"</button>"}`).join("")}</nav>
    ${reu?"":`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-dupla.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`}
@@ -923,7 +923,7 @@ function secBills(m){
   const row=b=>`<div class="sbill${b.pago?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="toggle-pago" data-id="${h(b.id)}" aria-pressed="${!!b.pago}" aria-label="${b.pago?"Marcar como não paga":"Marcar como paga"}: ${h(b.item)}">${CHECK}</button>`:""}
     <div class="sn"${canWrite?` data-act="edit-bill" data-id="${h(b.id)}" role="button" tabindex="0"`:""}><b>${h(itemLabel(b))}</b><span>${h(b.cat)}${b.dia?" · dia "+b.dia:""}${cmp(b)}</span></div><b class="sv">${R(b.v)}</b></div>`;
   return `<section class="panel" id="sec-contas" aria-label="Contas do mês">
-   <div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp" alt=""><div class="eyebrow">Contas do mês</div><h2>${nP} de ${m.bills.length} pagas</h2></div><div class="acts"><span class="muted small">${R(pagoV)} de ${R(tot)}</span>${E("new-bill",null,"+ Nova despesa","btn solid")}</div></div>
+   <div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp?v=2" alt=""><div class="eyebrow">Contas do mês</div><h2>${nP} de ${m.bills.length} pagas</h2></div><div class="acts"><span class="muted small">${R(pagoV)} de ${R(tot)}</span>${E("new-bill",null,"+ Nova despesa","btn solid")}</div></div>
    <div class="meter" style="--c:var(--ok)"><i style="width:${clamp(pagoV/(tot||1))*100}%"></i></div>
    ${expBtn("contas","Ver as "+m.bills.filter(b=>!b.pago).length+" contas a pagar")}
    <div class="colbody"${isOpen("contas")?"":" hidden"}>
@@ -1026,7 +1026,7 @@ function secDecimo(m){
 function lemPref(){return {contas:true,reuniao:true,semanal:true,diaReuniao:5,...(cfg().lembretes||{})}}
 function secLembretes(){
   const L=lemPref();
-  return `<section class="panel" aria-label="Lembretes no celular"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp" alt=""><div class="eyebrow">Lembretes no celular</div><h2>Notificações do brejinho</h2></div></div>
+  return `<section class="panel" aria-label="Lembretes no celular"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp?v=2" alt=""><div class="eyebrow">Lembretes no celular</div><h2>Notificações do brejinho</h2></div></div>
    <div class="meetbar done" style="padding:14px 18px"><div><b style="font-size:16px" id="pushTit">Verificando este aparelho…</b><span class="muted small" id="pushSub"></span></div><span id="pushBtn"></span></div>
    <div style="display:grid;gap:10px">
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="contas" ${L.contas?"checked":""} ${canWrite?"":"disabled"}> Contas que vencem hoje e amanhã (de manhã)</label>
