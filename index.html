@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171039";</script>
+<script>window.APP_VERSION="202612171042";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -980,7 +980,7 @@ function secDecimo(m){
   </section>`;
 }
 /* ---------- lembretes no celular (notificações) ---------- */
-function lemPref(){return {contas:true,reuniao:true,diaReuniao:5,...(cfg().lembretes||{})}}
+function lemPref(){return {contas:true,reuniao:true,semanal:true,diaReuniao:5,...(cfg().lembretes||{})}}
 function secLembretes(){
   const L=lemPref();
   return `<section class="panel" aria-label="Lembretes no celular"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp" alt=""><div class="eyebrow">Lembretes no celular</div><h2>Notificações do brejinho</h2></div></div>
@@ -988,6 +988,7 @@ function secLembretes(){
    <div style="display:grid;gap:10px">
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="contas" ${L.contas?"checked":""} ${canWrite?"":"disabled"}> Contas que vencem hoje e amanhã (de manhã)</label>
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="reuniao" ${L.reuniao?"checked":""} ${canWrite?"":"disabled"}> Reunião do mês, no dia <select data-lem="diaReuniao" style="width:auto;margin-left:6px" ${canWrite?"":"disabled"}>${Array.from({length:31},(_,i)=>`<option ${i+1===+L.diaReuniao?"selected":""}>${i+1}</option>`).join("")}</select></label>
+    <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="semanal" ${L.semanal?"checked":""} ${canWrite?"":"disabled"}> Recado da semana da Iara (sexta, fim da tarde)</label>
    </div>
    <p class="note">Cada uma ativa no próprio celular. No iPhone, só funciona abrindo o brejinho pelo ícone da tela inicial. As escolhas acima valem para as duas. Se o dia escolhido não existir no mês (ex.: 31 em abril), o aviso vem no último dia.</p></section>`;
 }

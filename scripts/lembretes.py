@@ -10,11 +10,12 @@ Uso: python3 scripts/lembretes.py [--dry-run]
 Lembretes:
   * contas não pagas que vencem hoje ou amanhã
   * reunião do mês, no dia escolhido em Ajustes, se ainda não foi feita
+  * com --semanal: o recado da semana da Iara (roda às sextas, fim da tarde)
 """
 import datetime, json, subprocess, sys
 from collections import defaultdict
 
-URL = "https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/docs?select=path,col,data&col=in.(bills,months,config,push)&limit=10000"
+URL = "https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/docs?select=path,col,data&col=in.(bills,months,config,push,caixa)&limit=10000"
 SITE = "https://biancawborges-del.github.io/"
 MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
@@ -70,6 +71,54 @@ def vence(xs):
     return ("vence " if len(xs) == 1 else "vencem ") + lista(xs)
 
 
+# Recados da semana: um por semana, em rodízio. {pct}, {falta} e {dias} vêm da caixinha;
+# recados que usam esses campos são pulados quando não há meta definida.
+RECADOS = [
+    "Sexta chegou. Que tal abrir a geladeira juntas e inventar um jantar com o que tem? Costuma sair o melhor da semana.",
+    "Passando pra lembrar: ficou algum gasto da semana fora do brejinho? Dois minutinhos agora deixam a reunião do mês bem mais leve.",
+    "A caixinha já está em {pct} da meta. Cada fim de semana tranquilo empurra ela mais um pouquinho.",
+    "Uma pergunta pra hoje: o que deixou vocês felizes essa semana e não custou nada?",
+    "Fim de semana bom não precisa de muito: uma panela no fogo, uma música boa e vocês duas.",
+    "Já marcaram as contas que pagaram? Ver a barrinha enchendo é bom demais.",
+    "Que tal montar juntas o cardápio da semana que vem? A lista de compras sai quase sozinha e o mercado rende mais.",
+    "A Casa Dengo está sendo construída um tijolinho por vez. Cada escolha de hoje é um pedacinho dela.",
+    "Faltam {falta} pra completar a caixinha, e {dias} dias até a data da meta. Vocês estão mais perto do que parece.",
+    "Sexta é dia de celebrar a semana: uma receita nova, a mesa posta com capricho, aquele vinho que estava guardado.",
+    "Pausa pra respirar: cuidar do dinheiro juntas também é cuidar uma da outra.",
+    "Teve algum gasto inesperado essa semana? Anota no brejinho enquanto ainda lembram do valor.",
+    "Ideia pra hoje: cozinhar em dobro. O almoço de amanhã agradece, e o domingo também.",
+    "Pensamento de fim de semana: o que vocês querem que esse mês deixe de lembrança?",
+    "Lembrete carinhoso: guardaram os comprovantes? Dá pra anexar direto na conta, no brejinho.",
+    "Os melhores planos de sexta à noite às vezes são um filme, pipoca de panela e a coberta no sofá.",
+]
+
+
+def caixa_info(db, today):
+    cfg = db.get("config", {}).get("main", {}) or {}
+    meta = n(cfg.get("metaTotal"))
+    total = sum(n(e.get("valor")) for e in db.get("caixa", {}).values())
+    if not meta:
+        return None
+    info = {"pct": ("%d%%" % round(100 * total / meta)), "falta": brl(max(0.0, meta - total)), "dias": None}
+    try:
+        info["dias"] = (datetime.date.fromisoformat(str(cfg.get("metaData"))[:10]) - today).days
+    except ValueError:
+        pass
+    return info
+
+
+def recado(db, today):
+    info = caixa_info(db, today)
+    sem = (today - datetime.date(2026, 1, 2)).days // 7  # semanas corridas, sem repetir na virada do ano
+    for k in range(len(RECADOS)):
+        t = RECADOS[(sem + k * 7) % len(RECADOS)]  # se precisar pular, pula para um recado bem diferente
+        if "{" in t:
+            if not info or ("{dias}" in t and not (info["dias"] and info["dias"] > 0)) or ("{falta}" in t and info["falta"] == brl(0)):
+                continue
+            t = t.format(**info)
+        return {"title": NOME, "body": t, "tag": "semana", "url": "./"}
+
+
 def build(db, today):
     cfg = db.get("config", {}).get("main", {}) or {}
     pref = cfg.get("lembretes") or {}
@@ -116,7 +165,11 @@ def main():
     dry = "--dry-run" in sys.argv
     today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()  # horário de Brasília
     db = fetch()
-    msgs = build(db, today)
+    if "--semanal" in sys.argv:
+        pref = (db.get("config", {}).get("main", {}) or {}).get("lembretes") or {}
+        msgs = [recado(db, today)] if pref.get("semanal", True) else []
+    else:
+        msgs = build(db, today)
     if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
         msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a Iara, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
