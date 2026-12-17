@@ -93,8 +93,9 @@ def build(db, today):
         dia = min(int(n(pref.get("diaReuniao")) or 5), calendar.monthrange(today.year, today.month)[1])  # dia 31 em mês de 30 → último dia
         mid = today.strftime("%Y-%m")
         m = db.get("months", {}).get(mid)
-        feita = m and ((m.get("reuniao") or {}).get("feita") or next_mid(mid) in db.get("months", {}))
-        if m and not feita and today.day == dia:
+        existe = m is not None
+        feita = existe and bool((m.get("reuniao") or {}).get("feita") or next_mid(mid) in db.get("months", {}))
+        if existe and not feita and today.day == dia:
             msgs.append({"title": "Reunião do mês", "body": "Hoje é dia de fazer a reunião de " + MES[today.month - 1] + " juntas. 🐸", "tag": "reuniao", "url": "./#reuniao"})
     return msgs
 
