@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171210";</script>
+<script>window.APP_VERSION="202612171215";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -1197,7 +1197,7 @@ function secDecimo(m){
   </section>`;
 }
 /* ---------- lembretes no celular (notificações) ---------- */
-function lemPref(){return {contas:true,reuniao:true,semanal:true,avisos:true,diaReuniao:5,...(cfg().lembretes||{})}}
+function lemPref(){return {contas:true,reuniao:true,semanal:true,avisos:true,agua:true,diaReuniao:5,...(cfg().lembretes||{})}}
 /* ---------- trava com Face ID (WebAuthn, só neste aparelho) ---------- */
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 const toB64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -1244,6 +1244,7 @@ function secLembretes(){
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="reuniao" ${L.reuniao?"checked":""} ${canWrite?"":"disabled"}> Reunião do mês, no dia <select data-lem="diaReuniao" style="width:auto;margin-left:6px" ${canWrite?"":"disabled"}>${Array.from({length:31},(_,i)=>`<option ${i+1===+L.diaReuniao?"selected":""}>${i+1}</option>`).join("")}</select></label>
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="semanal" ${L.semanal?"checked":""} ${canWrite?"":"disabled"}> Recado da semana da Iara (sexta, fim da tarde)</label>
     <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="avisos" ${L.avisos?"checked":""} ${canWrite?"":"disabled"}> Avisos do que a outra fez (pagou conta, pôs itens na lista)</label>
+    <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="agua" ${L.agua?"checked":""} ${canWrite?"":"disabled"}> Lembrete de água e banheiro (manhã e tarde)</label>
    </div>
    <p class="note">Cada uma ativa no próprio celular. No iPhone, só funciona abrindo o brejinho pelo ícone da tela inicial. As escolhas acima valem para as duas. Se o dia escolhido não existir no mês (ex.: 31 em abril), o aviso vem no último dia.</p></section>`;
 }

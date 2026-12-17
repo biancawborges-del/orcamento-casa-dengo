@@ -11,6 +11,7 @@ Lembretes:
   * contas não pagas que vencem hoje ou amanhã
   * reunião do mês, no dia escolhido em Ajustes, se ainda não foi feita
   * com --semanal: o recado da semana da Iara (roda às sextas, fim da tarde)
+  * com --agua: lembrete de beber água e ir ao banheiro (manhã e tarde)
   * com --avisos: conta para uma o que a outra fez no app (pagou conta, transferiu, pôs itens na lista).
     Roda algumas vezes por dia; cada aparelho só recebe o que a *outra* pessoa fez.
 """
@@ -133,6 +134,28 @@ RECADOS = [
 ]
 
 
+# Lembretes de cuidado: água e banheiro, em rodízio (manhã e tarde).
+AGUA = [
+    "Oi, meninas! Hora de um copo d'água. Eu aqui no brejo nunca fico sem, viu?",
+    "Pausinha: bebam água e aproveitem pra ir ao banheiro. O corpo agradece.",
+    "Passando pra lembrar: água! Um copo agora já faz diferença.",
+    "Faz tempo que vocês não levantam? Banheiro, água e uma espreguiçada.",
+    "Cadê a garrafinha? Enche e deixa por perto, por favor.",
+    "Lembrete carinhoso: hidratar também é se cuidar. Um copo d'água agora?",
+    "Ei! Segurar xixi não vale. Vai lá, e na volta bebe uma água.",
+    "Sapinha hidratada é sapinha feliz. Vocês também. Bora beber água?",
+    "Um gole agora, outro daqui a pouco. Assim o dia rende mais leve.",
+    "Pausa de dois minutinhos: água, banheiro e respira fundo.",
+    "Já beberam água desde a última vez que eu falei? Então tá na hora.",
+    "Cuidando de vocês daqui do brejo: um copo d'água e uma ida ao banheiro.",
+]
+
+
+def agua(now_brt):
+    k = now_brt.toordinal() * 2 + (1 if now_brt.hour >= 13 else 0)
+    return {"title": NOME, "body": AGUA[k % len(AGUA)], "tag": "agua", "url": "./"}
+
+
 def caixa_info(db, today):
     cfg = db.get("config", {}).get("main", {}) or {}
     meta = n(cfg.get("metaTotal"))
@@ -205,7 +228,10 @@ def main():
     dry = "--dry-run" in sys.argv
     today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()  # horário de Brasília
     db = fetch()
-    if "--avisos" in sys.argv:
+    if "--agua" in sys.argv:
+        pref = (db.get("config", {}).get("main", {}) or {}).get("lembretes") or {}
+        msgs = [agua(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3))] if pref.get("agua", True) else []
+    elif "--avisos" in sys.argv:
         pref = (db.get("config", {}).get("main", {}) or {}).get("lembretes") or {}
         msgs = avisos(db, datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)) if pref.get("avisos", True) else []
     elif "--semanal" in sys.argv:
