@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Lembretes diários do brejinho (notificações no celular).
+
+Uso: python3 scripts/lembretes.py [--dry-run]
+- Lê a tabela `docs` do Supabase (a chave secreta é injetada pelo proxy do ambiente no header apikey;
+  este script não guarda nem lê chave nenhuma do Supabase).
+- A chave VAPID privada (que assina as notificações) fica no próprio banco, em docs/segredo/vapid,
+  fora do backup e do site.
+- Envia para cada aparelho cadastrado em docs/push/* (cadastrado pelo app em Ajustes · Lembretes).
+Lembretes:
+  * contas não pagas que vencem hoje ou amanhã
+  * reunião do mês, no dia escolhido em Ajustes, se ainda não foi feita
+"""
+import datetime, json, subprocess, sys
+from collections import defaultdict
+
+URL = "https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/docs?select=path,col,data&col=in.(bills,months,config,push,segredo)&limit=10000"
+SITE = "https://biancawborges-del.github.io/"
+MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+
+
+def fetch():
+    out = subprocess.run(["curl", "-sS", "--fail-with-body", "--max-time", "60", URL], capture_output=True, text=True)
+    if out.returncode != 0:
+        sys.exit("Falha ao ler o Supabase: " + (out.stdout or out.stderr)[:400])
+    db = defaultdict(dict)
+    for r in json.loads(out.stdout):
+        db[r["col"]][r["path"].split("/", 1)[1]] = r["data"]
+    return db
+
+
+def n(v):
+    try:
+        return float(str(v).replace(",", ".")) if v not in (None, "") else 0.0
+    except ValueError:
+        return 0.0
+
+
+def brl(v):
+    return "R$ " + ("{:,.2f}".format(v)).replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def next_mid(mid):
+    y, m = map(int, mid.split("-"))
+    return "%d-%02d" % (y + (m == 12), 1 if m == 12 else m + 1)
+
+
+def prev_mid(mid):
+    y, m = map(int, mid.split("-"))
+    return "%d-%02d" % (y - (m == 1), 12 if m == 1 else m - 1)
+
+
+def build(db, today):
+    cfg = db.get("config", {}).get("main", {}) or {}
+    pref = cfg.get("lembretes") or {}
+    msgs = []
+    # contas: as despesas do mês M vencem no mês M+1 (como no app: "Vencimentos em ...")
+    if pref.get("contas", True):
+        mid = prev_mid(today.strftime("%Y-%m"))
+        hoje, amanha = [], []
+        for b in db.get("bills", {}).values():
+            if b.get("month") != mid or b.get("skip") or b.get("pago") or not b.get("dia"):
+                continue
+            try:
+                y, m = map(int, next_mid(mid).split("-"))
+                due = datetime.date(y, m, int(b["dia"]))
+            except (ValueError, TypeError):
+                continue
+            item = b.get("item", "conta") + (" (" + brl(n(b.get("valor"))) + ")" if n(b.get("valor")) and not b.get("link") else "")
+            if due == today:
+                hoje.append(item)
+            elif due == today + datetime.timedelta(days=1):
+                amanha.append(item)
+        if hoje or amanha:
+            partes = []
+            if hoje:
+                partes.append("Hoje: " + ", ".join(hoje))
+            if amanha:
+                partes.append("Amanhã: " + ", ".join(amanha))
+            msgs.append({"title": "Contas para pagar", "body": ". ".join(partes) + ".", "tag": "contas", "url": "./#orcamento"})
+    # reunião do mês
+    if pref.get("reuniao", True):
+        dia = int(n(pref.get("diaReuniao")) or 5)
+        mid = today.strftime("%Y-%m")
+        m = db.get("months", {}).get(mid)
+        feita = m and ((m.get("reuniao") or {}).get("feita") or next_mid(mid) in db.get("months", {}))
+        if m and not feita and today.day == dia:
+            msgs.append({"title": "Reunião do mês", "body": "Hoje é dia de fazer a reunião de " + MES[today.month - 1] + " juntas. 🐸", "tag": "reuniao", "url": "./#reuniao"})
+    return msgs
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()  # horário de Brasília
+    db = fetch()
+    msgs = build(db, today)
+    subs = list(db.get("push", {}).values())
+    vapid = (db.get("segredo", {}) or {}).get("vapid") or {}
+    print(json.dumps({"hoje": str(today), "aparelhos": len(subs), "lembretes": msgs}, ensure_ascii=False))
+    if dry or not msgs:
+        return
+    if not vapid.get("private"):
+        sys.exit("Falta a chave VAPID em docs/segredo/vapid.")
+    from pywebpush import webpush, WebPushException
+    ok = fail = 0
+    for s in subs:
+        for msg in msgs:
+            try:
+                webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]}, data=json.dumps(msg, ensure_ascii=False),
+                        vapid_private_key=vapid["private"], vapid_claims={"sub": vapid.get("sub") or SITE}, ttl=12 * 3600)
+                ok += 1
+            except WebPushException as e:
+                fail += 1
+                code = getattr(e.response, "status_code", "?")
+                print("falhou para", s.get("quem", "?"), code, "(aparelho desativado; reative em Ajustes)" if code in (404, 410) else str(e)[:200])
+    print(json.dumps({"enviados": ok, "falhas": fail}))
+
+
+if __name__ == "__main__":
+    main()

@@ -173,6 +173,8 @@
     ready.resolve({ db, downloads, files });
     // confere se é membro em paralelo (as regras do banco já bloqueiam quem não é)
     const { data, error } = await sb.rpc("is_member");
+    // sem internet: segue com os dados salvos no aparelho (não desloga)
+    if (error && (!navigator.onLine || /fetch|network|load failed|timeout/i.test(error.message || ""))) return;
     if (error || data !== true) {
       started = false; clearCache(); await sb.auth.signOut();
       const app = document.getElementById("main"); if (app) app.innerHTML = "";
@@ -215,7 +217,12 @@
       document.getElementById("resetMsg").textContent = error ? "Não deu certo: use pelo menos 6 caracteres." : "Senha alterada. Recarregando…";
       if (!error) setTimeout(() => location.replace(location.pathname), 1200);
     });
-    const { data } = await sb.auth.getSession();
-    if (data.session && !location.hash.includes("type=recovery")) start(data.session); else if (!location.hash.includes("type=recovery")) showLogin("");
+    let session = null;
+    try { const { data } = await sb.auth.getSession(); session = data.session; } catch (e) {}
+    // sem internet o token pode não renovar: usa a sessão salva no aparelho para abrir o app com os últimos dados
+    if (!session && !navigator.onLine) {
+      try { const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x)); const v = k && JSON.parse(localStorage.getItem(k)); if (v && v.user) session = { user: v.user, offline: true }; } catch (e) {}
+    }
+    if (session && !location.hash.includes("type=recovery")) start(session); else if (!location.hash.includes("type=recovery")) showLogin("");
   });
 })();

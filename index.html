@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612170949";</script>
+<script>window.APP_VERSION="202612171001";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -394,8 +394,13 @@ setTimeout(out,12000)})();
 <div id="modalRoot"></div>
 <div id="newver" class="newver" hidden><span>Tem uma versão nova do site.</span><button type="button" class="btn solid" onclick="location.reload()">Atualizar</button></div>
 <script>
-(function(){async function chk(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==window.APP_VERSION)document.getElementById("newver").hidden=false}catch(e){}}
+(function(){async function chk(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==window.APP_VERSION){let tried="";try{tried=sessionStorage.getItem("orc-reload")||""}catch(e){}if(tried!==v&&!document.querySelector(".modal-bg")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){try{sessionStorage.setItem("orc-reload",v)}catch(e){}location.reload()}else document.getElementById("newver").hidden=false}}catch(e){}}
 chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setInterval(chk,10*60*1000)})();
+/* app instalado: funciona sem internet e se atualiza sozinho */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+(function(){let wasOff=!navigator.onLine;const calm=()=>!document.querySelector(".modal-bg")&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+window.addEventListener("offline",()=>{wasOff=true;const s=document.getElementById("sync");if(s){s.dataset.s="snap";document.getElementById("syncTxt").textContent="Sem internet · mostrando o que foi salvo por último"}});
+window.addEventListener("online",()=>{if(wasOff&&calm())location.reload()})})();
 </script>
 <div id="toastRoot"></div>
 
@@ -510,7 +515,7 @@ function render(){
   $("mSub").textContent="Vencimentos em "+vencLabel(S.cur);
   if(v==="compras"){renderCompras();return}
   if(v==="reuniao"){renderReuniao(m);return}
-  if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");return}
+  if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Lembretes, provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[secLembretes(),`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");pushUI();return}
   $("main").innerHTML=[secAgora(m),secAlerts(m),secMes(m),secOnde(m),secDecimo(m),secBills(m),secDist(m),secMetas(m),secFechar(m)].join("");
   checkCelebrate();
 }
@@ -836,6 +841,41 @@ function secDecimo(m){
     ${D.destinos.length?`<div class="bills">${D.destinos.map(rowDst).join("")}</div>`:`<p class="empty">Ainda sem destino. Pode ir para os potes da Caixinha, mesadas, pessoal… decidam juntas e lancem aqui.</p>`}
     ${D.sobra>0&&D.destinos.length?`<div class="alert${Math.abs(D.semDestino)<0.005?" ok":""}">${Math.abs(D.semDestino)<0.005?"Tudo destinado. 🎉":D.semDestino>0?R(D.semDestino)+" ainda sem destino.":"Os destinos passaram da sobra em "+R(-D.semDestino)+"."}</div>`:""}</div>
   </section>`;
+}
+/* ---------- lembretes no celular (notificações) ---------- */
+function lemPref(){return {contas:true,reuniao:true,diaReuniao:5,...(cfg().lembretes||{})}}
+function secLembretes(){
+  const L=lemPref();
+  return `<section class="panel" aria-label="Lembretes no celular"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp" alt=""><div class="eyebrow">Lembretes no celular</div><h2>Notificações do brejinho</h2></div></div>
+   <div class="meetbar done" style="padding:14px 18px"><div><b style="font-size:16px" id="pushTit">Verificando este aparelho…</b><span class="muted small" id="pushSub"></span></div><span id="pushBtn"></span></div>
+   <div style="display:grid;gap:10px">
+    <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="contas" ${L.contas?"checked":""} ${canWrite?"":"disabled"}> Contas que vencem hoje e amanhã (de manhã)</label>
+    <label class="toggle" style="padding-top:0"><input type="checkbox" data-lem="reuniao" ${L.reuniao?"checked":""} ${canWrite?"":"disabled"}> Reunião do mês, no dia <select data-lem="diaReuniao" style="width:auto;margin-left:6px" ${canWrite?"":"disabled"}>${Array.from({length:28},(_,i)=>`<option ${i+1===+L.diaReuniao?"selected":""}>${i+1}</option>`).join("")}</select></label>
+   </div>
+   <p class="note">Cada uma ativa no próprio celular. No iPhone, só funciona abrindo o brejinho pelo ícone da tela inicial. As escolhas acima valem para as duas.</p></section>`;
+}
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function subId(ep){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ep));return [...new Uint8Array(d)].slice(0,10).map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function pushUI(){
+  const T=$("pushTit"),Sb=$("pushSub"),B=$("pushBtn");if(!T)return;
+  const ios=/iphone|ipad/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){T.textContent="Este aparelho ainda não recebe lembretes";Sb.textContent=ios&&!standalone?"Abra o brejinho pelo ícone da tela inicial (Compartilhar → Adicionar à Tela de Início) e volte aqui.":"Este navegador não aceita notificações.";B.innerHTML="";return}
+  let sub=null;try{const r=await navigator.serviceWorker.ready;sub=await r.pushManager.getSubscription()}catch(e){}
+  if(sub){T.textContent="Lembretes ativos neste aparelho ✓";Sb.textContent="Vocês recebem os avisos marcados abaixo.";B.innerHTML=canWrite?'<button type="button" class="btn ghost" data-act="push-off">Desativar aqui</button>':""}
+  else if(Notification.permission==="denied"){T.textContent="Notificações bloqueadas neste aparelho";Sb.textContent=ios?"Libere em Ajustes do iPhone → Notificações → brejinho.":"Libere nas configurações do navegador para este site.";B.innerHTML=""}
+  else{T.textContent="Lembretes desligados neste aparelho";Sb.textContent="Toque para receber avisos de contas e da reunião.";B.innerHTML=canWrite?'<button type="button" class="btn solid" data-act="push-on">Ativar neste aparelho</button>':""}
+}
+async function pushOn(){
+  const key=(window.ORC_CONFIG||{}).vapidPublic;if(!key){toast("Lembretes ainda não configurados");return}
+  const perm=await Notification.requestPermission();if(perm!=="granted"){pushUI();toast("Sem permissão para notificações");return}
+  const r=await navigator.serviceWorker.ready;const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const j=sub.toJSON();await put("push",await subId(j.endpoint),{endpoint:j.endpoint,keys:j.keys,quem:($("whoami")||{}).textContent||"",aparelho:navigator.userAgent.slice(0,140),criado:new Date().toISOString()});
+  toast("Lembretes ativados neste aparelho 🐸");pushUI();
+}
+async function pushOff(){
+  const r=await navigator.serviceWorker.ready;const sub=await r.pushManager.getSubscription();
+  if(sub){const id=await subId(sub.endpoint);await sub.unsubscribe();try{await del("push",id)}catch(e){}}
+  toast("Lembretes desativados neste aparelho");pushUI();
 }
 function secProv(){
   const p=cfg().provisao||[];const tot=provisaoTotal();
@@ -1232,6 +1272,8 @@ document.addEventListener("click",async e=>{
       return openList({title:"Orçamento da obra por etapa",note:"Quanto vocês preveem gastar em cada etapa. Os gastos lançados entram sozinhos na etapa com o mesmo nome.",cols:[{k:"etapa",label:"Etapa"},{k:"previsto",label:"Previsto (R$)",type:"money"}],rows,onSave:async r=>{await saveConfig({casaOrc:r});toast("Orçamento da obra salvo")}})}
     if(act==="anexo"){const w=window.open("","_blank");try{const u=await FILES.url(id);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();toast("Não foi possível abrir o comprovante.")}return}
     if(act==="mt-next"){marcarReuniao(S.cur);await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
+    if(act==="push-on"){try{await pushOn()}catch(err){toast("Não deu para ativar: "+(err&&err.message||err))}return}
+    if(act==="push-off"){try{await pushOff()}catch(err){toast("Não deu para desativar")}return}
     if(act==="mt-fim"){marcarReuniao(S.cur);return}
     if(act==="mt-goto"){marcarReuniao(S.cur);S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
     if(act==="party"){confetti();return}
@@ -1239,7 +1281,8 @@ document.addEventListener("click",async e=>{
     if(act==="etapa"){await saveConfig({projetoEtapa:+id});toast("Etapa atualizada: "+ETAPAS[+id][1]);return}
   }catch(err){toast(errMsg(err))}
 });
-document.addEventListener("change",e=>{if(e.target.id==="catSel"){S.catFilter=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="catSel"){S.catFilter=e.target.value;render()}
+  const lk=e.target.dataset&&e.target.dataset.lem;if(lk&&canWrite){const L={...lemPref()};document.querySelectorAll("[data-lem]").forEach(x=>{L[x.dataset.lem]=x.type==="checkbox"?x.checked:+x.value});saveConfig({lembretes:L}).then(()=>toast("Lembretes salvos")).catch(err=>toast(errMsg(err)))}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("modalRoot").firstChild)closeModal();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".clickrow,.sn[role=button]")){e.preventDefault();e.target.click()}});
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 
@@ -1257,7 +1300,7 @@ render();
   if(!DB){setSync("snap","Entre na sua conta do Claude para ver os dados.");$("main").innerHTML='<div class="panel"><p class="empty">Não consegui abrir os dados do orçamento nesta visualização. Entre na sua conta do Claude e abra o link de novo.</p></div>';return}
   let pending=7;const timer=setTimeout(()=>{if(pending>0)setSync("loading","Os dados estão demorando para carregar. Verifique sua conexão.")},10000);
   const LOADED={};const done=k=>{if(!LOADED[k]){LOADED[k]=true;pending--;if(pending<=0){clearTimeout(timer);if(canWrite)setSync("live","Salvo e sincronizado")}}};
-  const onErr=k=>e=>{done(k);console.error("Falha ao carregar",k,e);setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Não carregou: "+k+" ("+((e&&(e.message||e.code))||"erro desconhecido")+")")};
+  const onErr=k=>e=>{done(k);console.error("Falha ao carregar",k,e);if(!navigator.onLine){setSync("snap","Sem internet · mostrando o que foi salvo por último");return}setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Não carregou: "+k+" ("+((e&&(e.message||e.code))||"erro desconhecido")+")")};
   ["months","bills","dist","caixa","casa","compras"].forEach(col=>{
     DB.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[col]=o;S.ready[col]=true;if(!snap.metadata.fromCache)done(col);render()},onErr(col));
   });
