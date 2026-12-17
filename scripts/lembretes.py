@@ -89,7 +89,8 @@ def build(db, today):
             msgs.append({"title": "Contas para pagar", "body": ". ".join(partes) + ".", "tag": "contas", "url": "./#orcamento"})
     # reunião do mês
     if pref.get("reuniao", True):
-        dia = int(n(pref.get("diaReuniao")) or 5)
+        import calendar
+        dia = min(int(n(pref.get("diaReuniao")) or 5), calendar.monthrange(today.year, today.month)[1])  # dia 31 em mês de 30 → último dia
         mid = today.strftime("%Y-%m")
         m = db.get("months", {}).get(mid)
         feita = m and ((m.get("reuniao") or {}).get("feita") or next_mid(mid) in db.get("months", {}))
