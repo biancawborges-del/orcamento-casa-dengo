@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171519";</script>
+<script>window.APP_VERSION="202612171534";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -195,6 +195,11 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .mq-prep{display:grid;gap:3px;background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:6px}.mq-qt{font-size:13.5px;font-weight:700;color:var(--mata)}.mq-vai{font-size:13px}
 .mq-mont{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.mq-mont b{min-width:30px;color:var(--mata)}
 .mq-g{display:grid;gap:2px}
+.mq-nosso{position:relative;display:grid}.mq-nosso .mq-rec{padding-right:44px}.mq-nx{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;border-radius:999px}
+.mq-nx.sim{width:auto;padding:0 12px;background:#FCE3DF;color:#9B2C1F;font-weight:700;font-size:13px}
+.mq-meu{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px}.mq-meu .mq-ops{gap:6px}.mq-meu .mq-op{background:var(--card)}.mq-meu .mq-op[aria-pressed="true"]{background:var(--mata)}
+.mq-lb{display:grid;gap:4px;font-weight:600;font-size:14.5px}.mq-lb input,.mq-lb textarea{font:inherit;font-weight:400;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+.mq-meu .mq-acts{display:flex;gap:8px;justify-content:flex-end}
 .mqcard>summary img{width:34px;height:auto;flex:none}.mqcard>summary>span{display:grid;gap:1px}.mqcard>summary>span>span{font-size:13px;font-weight:400;color:var(--muted)}
 .mq-cd{display:grid;gap:12px;padding:0 0 14px}.mq-cd .mq-acts{display:flex;flex-wrap:wrap;gap:8px}
 .mq-sub>summary{cursor:pointer;font-weight:700;color:var(--mata);padding:4px 0}.mq-sub[open]>summary{margin-bottom:6px}
@@ -1182,7 +1187,7 @@ const MQ_GRUPO={prot:"Proteínas",carb:"Acompanhamentos",veg:"Legumes",molho:"Mo
 function mqLoad(){try{return JSON.parse(localStorage.getItem("orc-marmita")||"null")}catch(e){return null}}
 function mqSave(q){try{localStorage.setItem("orc-marmita",JSON.stringify(q))}catch(e){}}
 function mqQtd(q,u){
-  if(!u)return "";
+  if(!u||u==="txt")return "";
   if(u==="un")return String(Math.ceil(q-1e-9));
   if(u==="cx"){const c=Math.ceil(q-1e-9);return c+(c===1?" caixinha":" caixinhas")}
   const big=u==="g"?"kg":"L";
@@ -1193,7 +1198,9 @@ function mqQtd(q,u){
 function mqGen(p,c,v){const P=MQ_BASE[p],C=MQ_BASE[c],V=v?MQ_BASE[v]:null;
   const n=P.nm+(V&&v==="molho"?" ao molho de tomate com "+C.nm:" com "+(V?(c==="feijao"?"arroz, feijão":C.nm)+" e "+V.nm:C.nm));
   return {id:"g:"+[p,c,v||""].join(":"),n,b:[p,c,...(v?[v]:[])],ing:[],gen:true}}
-function mqR(id){if(!id)return null;if(id.startsWith("g:")){const [,p,c,v]=id.split(":");return MQ_BASE[p]&&MQ_BASE[c]?mqGen(p,c,v||null):null}return MQ_REC.find(r=>r.id===id)||null}
+const mqNossos=()=>(cfg().pratosNossos||[]).filter(x=>x&&x.id&&x.n);
+function mqNosso(x){return {id:x.id,n:x.n,c:"de vocês",b:(x.b||[]).filter(b=>MQ_BASE[b]),ing:(x.extra||[]).map(t=>[t,1,"txt","Mercado"]),nosso:true}}
+function mqR(id){if(!id)return null;if(id.startsWith("u:")){const x=mqNossos().find(y=>y.id===id);return x?mqNosso(x):null}if(id.startsWith("g:")){const [,p,c,v]=id.split(":");return MQ_BASE[p]&&MQ_BASE[c]?mqGen(p,c,v||null):null}return MQ_REC.find(r=>r.id===id)||null}
 function mqBases(ids){return [...new Set(ids.flatMap(id=>(mqR(id)||{b:[]}).b))]}
 /* pratos possíveis com os preparos escolhidos */
 function mqPossiveis(sel){
@@ -1290,10 +1297,18 @@ function marmitaQuiz(irPlano,plano){
       const dist=Q.sel.length?mqDistribui(total(),Q.sel):[];const pos=mqPossiveis(Q.bases).filter(r=>!Q.sel.includes(r.id));
       const card=(r,on)=>{const d=dist.find(x=>x.id===r.id);return `<button type="button" class="mq-rec" data-rec="${h(r.id)}" aria-pressed="${on}"><span class="mq-p">${on&&d?`${d.qt} ${d.qt===1?"marmita":"marmitas"}`:"Toque para incluir"}</span><b>${h(r.n)}</b>${r.ing.length?`<span class="mq-n">+ ${h(r.ing.filter(x=>x[2]).map(x=>x[0].toLowerCase()).join(", "))}</span>`:""}</button>`};
       return `<p class="mq-q">Pratos da semana</p>
-      <div class="mq-otm"><b>${Q.sel.length} ${Q.sel.length===1?"prato":"pratos"} com os ${Q.bases.length} preparos</b><span>${(()=>{const m={};dist.forEach(d=>{const pb=(mqR(d.id)||{b:[]}).b.find(b=>MQ_BASE[b].t==="prot");if(pb)m[pb]=(m[pb]||0)+d.qt});return "Na semana: "+Object.entries(m).map(([b,q])=>q+" de "+MQ_BASE[b].nm.toLowerCase()).join(" · ")})()}. Toquem para trocar.</span></div>
-      <div class="mq-recs">${Q.sel.map(id=>card(mqR(id),true)).join("")}</div>
+      <div class="mq-otm"><b>${Q.sel.length} ${Q.sel.length===1?"prato":"pratos"} com os ${Q.bases.length} preparos</b><span>${(()=>{const m={};dist.forEach(d=>{const pb=(mqR(d.id)||{b:[]}).b.find(b=>MQ_BASE[b].t==="prot");if(pb)m[pb]=(m[pb]||0)+d.qt});const nu=dist.filter(d=>d.id.startsWith("u:")).reduce((a,d)=>a+d.qt,0);return "Na semana: "+[...Object.entries(m).map(([b,q])=>q+" de "+MQ_BASE[b].nm.toLowerCase()),...(nu?[nu+" dos pratos de vocês"]:[])].join(" · ")})()}. Toquem para trocar.</span></div>
+      <div class="mq-recs">${Q.sel.filter(id=>!id.startsWith("u:")).map(id=>card(mqR(id),true)).join("")}</div>
       ${pos.length?`<div class="pl-dh" style="margin-top:6px">Outras combinações com os mesmos preparos</div><div class="mq-recs">${pos.slice(0,10).map(r=>card(r,false)).join("")}</div>`:""}
-      <button type="button" class="icon linkbtn" data-mq="otm" style="justify-self:start">Montar de novo</button>`},
+      <button type="button" class="icon linkbtn" data-mq="otm" style="justify-self:start">Montar de novo</button>
+      <div class="pl-dh" style="margin-top:6px">Pratos de vocês</div>
+      ${mqNossos().length?`<div class="mq-recs">${mqNossos().map(x=>`<div class="mq-nosso">${card(mqNosso(x),Q.sel.includes(x.id))}<button type="button" class="mq-nx${Q.apaga===x.id?" sim":""}" data-mq="nx" data-id="${h(x.id)}" aria-label="Apagar ${h(x.n)}">${Q.apaga===x.id?"Apagar?":"✕"}</button></div>`).join("")}</div>`:`<p class="muted small" style="margin:0">Aquele prato que vocês amam ou comeram fora e pensaram “dá marmita”: escrevam aqui e ele fica guardado para as próximas semanas.</p>`}
+      ${Q.novo?`<div class="mq-meu"><label class="mq-lb">Nome do prato<input type="text" data-nv="n" value="${h(Q.novo.n)}" placeholder="Ex.: Lasanha de berinjela" autocomplete="off"></label>
+        <details class="mq-sub"${Q.novo.ab?" open":""}><summary data-mq="nab">Usa algum preparo do app?${Q.novo.b.length?` (${Q.novo.b.length})`:""} <span class="muted small" style="font-weight:400">opcional</span></summary><p class="muted small" style="margin:0 0 8px">O que vocês marcarem entra na lista de compras e no dia de preparo.</p>
+        ${Object.keys(MQ_GRUPO).map(t=>`<div class="pl-dh">${MQ_GRUPO[t]}</div><div class="mq-ops" style="margin-bottom:8px">${Object.keys(MQ_BASE).filter(b=>MQ_BASE[b].t===t).map(b=>`<button type="button" class="mq-op sm" data-mq="nb" data-id="${b}" aria-pressed="${Q.novo.b.includes(b)}">${h(MQ_BASE[b].n)}</button>`).join("")}</div>`).join("")}</details>
+        <label class="mq-lb">Outros ingredientes para comprar <span class="muted small">(um por linha)</span><textarea data-nv="extra" rows="3" placeholder="Massa de lasanha&#10;Berinjela&#10;Queijo">${h(Q.novo.extra)}</textarea></label>
+        <div class="mq-acts"><button type="button" class="btn ghost" data-mq="nc">Cancelar</button><button type="button" class="btn solid" data-mq="ns">Guardar prato</button></div></div>`
+      :canWrite?`<button type="button" class="btn ghost" data-mq="nv" style="justify-self:start">+ Escrever um prato de vocês</button>`:""}`},
     ()=>{const dist=mqDistribui(total(),Q.sel);const pr=mqPreparo(dist);
       return `<p class="mq-q">Dia de preparo</p><p class="muted small" style="margin:0">Façam estes ${pr.length} preparos de uma vez e montem as marmitas combinando. Na geladeira, duram de 3 a 4 dias; o resto vai para o congelador.</p>
       ${Object.keys(MQ_GRUPO).map(t=>pr.some(x=>x.t===t)?`<div class="mq-g"><div class="pl-dh">${MQ_GRUPO[t]}</div>${pr.filter(x=>x.t===t).map(x=>`<div class="mq-prep"><b>${h(x.n)}</b><span class="mq-qt">${h(x.principal)} · para ${x.qt} ${x.qt===1?"marmita":"marmitas"}</span><span class="muted small">${h(x.como)}</span><span class="mq-vai">Vai em: ${x.pratos.map(h).join(" · ")}</span></div>`).join("")}</div>`:"").join("")}
@@ -1306,7 +1321,7 @@ function marmitaQuiz(irPlano,plano){
   if(plano){Q.pessoas=plano.pessoas||2;Q.ref=plano.ref||["Almoço"];Q.dias=plano.dias||5;Q.sel=plano.dist.map(d=>d.id).filter(mqR);Q.bases=mqBases(Q.sel)}
   if(irPlano&&Q.sel&&Q.sel.length)Q.st=PREP;
   const draw=()=>{const last=Q.st===passos.length-1;const corpo=passos[Q.st]();const n=last?Object.values(Q.marc).filter(Boolean).length:0;
-    const pode=Q.st===1?Q.ref.length>0:Q.st===2?conta("prot")>0&&(conta("carb")>0||Q.bases.some(b=>MQ_REC.some(r=>r.b.every(x=>Q.bases.includes(x))))):Q.st===3?Q.sel&&Q.sel.length>0:true;
+    const pode=Q.st===1?Q.ref.length>0:Q.st===2?(mqNossos().length>0&&Q.bases.length===0)||conta("prot")>0&&(conta("carb")>0||Q.bases.some(b=>MQ_REC.some(r=>r.b.every(x=>Q.bases.includes(x))))):Q.st===3?Q.sel&&Q.sel.length>0:true;
     $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal mq" role="dialog" aria-modal="true" aria-labelledby="mqt">
      <div class="mq-top"><img src="img/sapo-cesta.webp" alt=""><div><span class="eyebrow">Marmitas da semana · ${Q.st+1} de ${passos.length}</span><h2 id="mqt">Quiz da Iara</h2></div></div>
      <div class="mq-bar"><i style="width:${(Q.st+1)/passos.length*100}%"></i></div>
@@ -1328,15 +1343,25 @@ function marmitaQuiz(irPlano,plano){
     if(b.dataset.mq==="back"){Q.st--;draw();return}
     if(b.dataset.mq==="todos"){Q.todos=!Q.todos;const y=keep();draw();back(y);return}
     if(b.dataset.mq==="plano"){Q.sel=(prev.sel||[]).filter(mqR);Q.bases=prev.bases||mqBases(Q.sel);Q.st=PREP;draw();return}
-    if(b.dataset.mq==="otm"){Q.sel=mqMonta(Q.bases,total());Q.marc={};draw();return}
+    if(b.dataset.mq==="otm"){Q.sel=[...mqMonta(Q.bases,total()),...(Q.sel||[]).filter(id=>id.startsWith("u:"))];Q.marc={};draw();return}
+    if(b.dataset.mq==="nv"){Q.novo={n:"",b:[],extra:""};const y=keep();draw();back(y+200);const i=document.querySelector('[data-nv="n"]');if(i)i.focus();return}
+    if(b.dataset.mq==="nab"){e.preventDefault();Q.novo.ab=!Q.novo.ab;const y=keep();draw();back(y);return}
+    if(b.dataset.mq==="nc"){Q.novo=null;const y=keep();draw();back(y);return}
+    if(b.dataset.mq==="nb"){const x=b.dataset.id;Q.novo.b=Q.novo.b.includes(x)?Q.novo.b.filter(y=>y!==x):[...Q.novo.b,x];const y=keep();draw();back(y);return}
+    if(b.dataset.mq==="ns"){const n=cap(Q.novo.n.trim());if(!n){toast("Escrevam o nome do prato");const i=document.querySelector('[data-nv="n"]');if(i)i.focus();return}
+      const x={id:"u:"+uid("pr"),n,b:Q.novo.b,extra:Q.novo.extra.split("\n").map(t=>t.trim()).filter(Boolean),criado:new Date().toISOString()};b.disabled=true;
+      try{await saveConfig({pratosNossos:[...mqNossos(),x]});Q.sel=[...(Q.sel||[]),x.id];Q.novo=null;Q.marc={};aviso("guardou o prato "+n+" nas marmitas");toast("Prato guardado 🍱");const y=keep();draw();back(y)}catch(err){b.disabled=false;toast(errMsg(err))}return}
+    if(b.dataset.mq==="nx"){const x=mqNossos().find(y=>y.id===b.dataset.id);if(!x)return;if(Q.apaga!==x.id){Q.apaga=x.id;const y=keep();draw();back(y);return}Q.apaga=null;
+      try{await saveConfig({pratosNossos:mqNossos().filter(y=>y.id!==x.id)});Q.sel=(Q.sel||[]).filter(id=>id!==x.id);Q.marc={};const y=keep();draw();back(y)}catch(err){toast(errMsg(err))}return}
     if(b.dataset.mq==="next"){Q.st++;if(Q.st===PREP)guarda();draw();const bd=document.querySelector(".mq-body");if(bd)bd.scrollTop=0;return}
     if(b.dataset.mq==="add"){b.disabled=true;guarda();
       const ja=new Set(Object.values(S.compras).filter(c=>c.month===S.cur&&!c.done).map(c=>deacc(c.item).replace(/\s*\(.*\)$/,"")));
       const its=Q.lista.filter(x=>x.u&&Q.marc[deacc(x.nm)]&&!ja.has(deacc(x.nm)));
       try{const card=mqCardNovo(Q,mqDistribui(total(),Q.sel));await mqCardSalva(card);S.cdOpen=S.cdOpen||{};S.cdOpen["mq:atual"]=true;
-        for(const x of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:x.nm+" ("+mqQtd(x.q,x.u)+")",onde:x.onde,done:false,origem:"marmitas",card:card.id,criado:new Date().toISOString()})}
+        for(const x of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:x.u==="txt"?cap(x.nm):x.nm+" ("+mqQtd(x.q,x.u)+")",onde:x.onde,done:false,origem:"marmitas",card:card.id,criado:new Date().toISOString()})}
         if(its.length)aviso("montou as marmitas da semana e pôs "+its.length+" itens na lista");closeModal();toast(its.length?its.length+" itens na lista 🍱":"Tudo já estava na lista")}catch(err){b.disabled=false;toast(errMsg(err))}}
   };
+  $("modalRoot").oninput=e=>{const t=e.target.closest("[data-nv]");if(t&&Q.novo)Q.novo[t.dataset.nv]=t.value};
   $("modalRoot").onchange=e=>{const c=e.target.closest("[data-mk]");if(c){Q.marc[c.dataset.mk]=c.checked;const n=Object.values(Q.marc).filter(Boolean).length;const bt=document.querySelector('[data-mq="add"]');if(bt){bt.disabled=!n;bt.textContent=`Pôr ${n} ${n===1?"item":"itens"} na lista`}}};
 }
 /* ---------- lista de desejos (aba dentro de Compras) ---------- */
