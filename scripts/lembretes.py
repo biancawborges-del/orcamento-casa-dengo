@@ -59,6 +59,17 @@ def prev_mid(mid):
     return "%d-%02d" % (y - (m == 1), 12 if m == 1 else m - 1)
 
 
+NOME = "Sapinha"  # nome da sapinha (quem "fala" nos lembretes)
+
+
+def lista(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " e " + xs[-1]
+
+
+def vence(xs):
+    return ("vence " if len(xs) == 1 else "vencem ") + lista(xs)
+
+
 def build(db, today):
     cfg = db.get("config", {}).get("main", {}) or {}
     pref = cfg.get("lembretes") or {}
@@ -81,12 +92,13 @@ def build(db, today):
             elif due == today + datetime.timedelta(days=1):
                 amanha.append(item)
         if hoje or amanha:
-            partes = []
-            if hoje:
-                partes.append("Hoje: " + ", ".join(hoje))
-            if amanha:
-                partes.append("Amanhã: " + ", ".join(amanha))
-            msgs.append({"title": "Contas para pagar", "body": ". ".join(partes) + ".", "tag": "contas", "url": "./#orcamento"})
+            if hoje and amanha:
+                txt = f"Oi, meninas! Hoje {vence(hoje)}. E amanhã {vence(amanha)}."
+            elif hoje:
+                txt = f"Oi, meninas! Hoje {vence(hoje)}. Já dá pra deixar pago?"
+            else:
+                txt = f"Oi, meninas! Amanhã {vence(amanha)}. Que tal já deixar pago hoje?"
+            msgs.append({"title": NOME, "body": txt, "tag": "contas", "url": "./#orcamento/contas"})
     # reunião do mês
     if pref.get("reuniao", True):
         import calendar
@@ -96,7 +108,7 @@ def build(db, today):
         existe = m is not None
         feita = existe and bool((m.get("reuniao") or {}).get("feita") or next_mid(mid) in db.get("months", {}))
         if existe and not feita and today.day == dia:
-            msgs.append({"title": "Reunião do mês", "body": "Hoje é dia de fazer a reunião de " + MES[today.month - 1] + " juntas. 🐸", "tag": "reuniao", "url": "./#reuniao"})
+            msgs.append({"title": NOME, "body": "Oi, meninas! Hoje é dia da reunião de " + MES[today.month - 1] + ". Separam uns minutinhos pra gente olhar o mês juntas?", "tag": "reuniao", "url": "./#reuniao"})
     return msgs
 
 
@@ -106,7 +118,7 @@ def main():
     db = fetch()
     msgs = build(db, today)
     if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
-        msgs = [{"title": "brejinho 🐸", "body": "Teste de lembrete: se você está lendo isto, está funcionando!", "tag": "teste", "url": "./"}]
+        msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
     print(json.dumps({"hoje": str(today), "aparelhos": len(subs), "lembretes": msgs}, ensure_ascii=False))
     if dry or not msgs:
