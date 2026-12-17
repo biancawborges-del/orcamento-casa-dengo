@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171009";</script>
+<script>window.APP_VERSION="202612171026";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -356,6 +356,33 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 @media (prefers-reduced-motion:no-preference){.meter i,.split span{transition:width .6s ease}
 }
 
+/* início limpo, estilo app de banco */
+.home{display:grid;gap:16px;max-width:720px;width:100%}
+.hero{position:relative;overflow:hidden;background:var(--mata);color:#fff;border-radius:22px;padding:22px 22px 20px;display:grid;gap:4px}
+.hero .hl{font-size:13px;color:#CFE3CB;font-weight:500}
+.hero .hv{font-family:var(--f-display);font-weight:800;font-size:36px;letter-spacing:-.02em;line-height:1.1}
+.hero .hs{font-size:13px;color:#CFE3CB;line-height:1.5;margin-top:4px}
+.hero img{position:absolute;right:14px;bottom:-6px;width:92px;height:auto;pointer-events:none}
+.qa{display:flex;gap:6px;justify-content:space-between}
+.qa a,.qa button{flex:1;display:grid;justify-items:center;gap:6px;border:0;background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-size:12.5px;font-weight:500;padding:4px 0;cursor:pointer;min-width:0}
+.qa .qi{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 0 #D3DFCF}
+.qa svg{width:22px;height:22px;fill:none;stroke:var(--mata);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qa a:hover .qi,.qa button:hover .qi{background:var(--soft)}
+.rows{background:#fff;border-radius:22px;padding:2px 18px;box-shadow:0 1px 0 #D3DFCF}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto 10px;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.rows .row:first-child{border-top:0}
+.row img{width:40px;height:40px;object-fit:contain}
+.row .rt{display:grid;gap:2px;min-width:0}
+.row .rt b{font-weight:600;font-size:15px}
+.row .rt>span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rv{font-weight:600;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .chev{color:#9AAA9C;font-size:20px;line-height:1}
+.row .rt b{text-decoration:none}.row:active{opacity:.7}
+.rbar{display:block;height:4px;border-radius:4px;background:var(--soft);margin-top:6px;overflow:hidden}.rbar i{display:block;height:100%;border-radius:4px}
+.row.banner{background:#FFF5CC;border:0;border-radius:18px;padding:12px 16px;grid-template-columns:40px minmax(0,1fr) auto 10px}
+.row.banner .rv{color:var(--mata);font-weight:700}
+.back{justify-self:start;color:var(--mata);font-weight:600;text-decoration:none;font-size:14px;padding:4px 0}
+@media (max-width:640px){.hero{padding:18px}.hero .hv{font-size:30px}.hero img{width:74px}.qa .qi{width:46px;height:46px;border-radius:14px}.rows{padding:0 14px;border-radius:18px}.row{padding:12px 0;gap:10px}.row .rt b{font-size:14.5px}.row .rv{font-size:13.5px}}
 /* celular: menos peso, mais respiro */
 @media (max-width:640px){
  body{font-size:14px}
@@ -564,7 +591,10 @@ function render(){
   if(v==="compras"){renderCompras();return}
   if(v==="reuniao"){renderReuniao(m);return}
   if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Lembretes, provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[secLembretes(),`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");pushUI();return}
-  $("main").innerHTML=[secAgora(m),secAlerts(m),secMes(m),secOnde(m),secDecimo(m),secBills(m),secDist(m),secMetas(m),secFechar(m)].join("");
+  const sub=detailSub(),DET={renda:[secMes],onde:[secOnde],contas:[secBills],destinos:[secAlerts,secDist],caixinha:[secMetas],decimo:[secDecimo],fechar:[secFechar]}[sub];
+  if(DET){$("main").innerHTML=`<div class="home"><a class="back" href="#orcamento">‹ Início</a>${DET.map(f=>f(m)).join("")}</div>`;checkCelebrate();return}
+  const nome=who(($("whoami")||{}).textContent);if(nome){$("mTitle").textContent="Oi, "+(nome==="bianca"?"Bianca":"Thais");$("mSub").textContent=midLong(S.cur)+" · vencimentos em "+vencLabel(S.cur)}
+  $("main").innerHTML=secHome(m);
   checkCelebrate();
 }
 const E=(act,id,label,cls)=>canWrite?`<button type="button" class="${cls||"icon"}" data-act="${act}"${id!=null?` data-id="${h(id)}"`:""}>${label}</button>`:"";
@@ -578,6 +608,47 @@ function secMes(m){
    <div class="split" role="img" aria-label="Divisão da renda">${parts.filter(p=>p[1]>0).map(p=>`<span style="width:${clamp(p[1]/base)*100}%;background:var(${p[2]});color:${p[2]==="--desp"?"#fff":"var(--ink)"}" title="${h(p[0])}: ${R(p[1])}">${p[1]/base>=.09?`<em>${h(p[0])}&nbsp;</em>${P(p[1]/base)}`:""}</span>`).join("")}</div>
    <div class="figs">${parts.map(p=>`<div class="fig" style="--c:var(${p[2]})"><span class="eyebrow">${h(p[0])}</span><span class="v">${Math.abs(p[1])>0.004?R(p[1]):"–"}</span><span class="p">${P(p[1]/base)} da renda</span></div>`).join("")}</div>
   </section>`;
+}
+/* ---------- início (resumo limpo) ---------- */
+const QI={
+ add:'<path d="M12 5v14M5 12h14"/>',
+ reu:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+ cx:'<path d="M8 4h8M9 4v2.5C7 7.5 6 9 6 11v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7c0-2-1-3.5-3-4.5V4"/><path d="M12 16.5c-2-1.3-3-2.3-3-3.4 0-.9.7-1.6 1.5-1.6.6 0 1.1.4 1.5 1 .4-.6.9-1 1.5-1 .8 0 1.5.7 1.5 1.6 0 1.1-1 2.1-3 3.4z"/>',
+ cp:'<path d="M4 9h16l-2 10H6L4 9zM9 9l3-5 3 5"/>',
+ dec:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13.5h16M12 9c-1.5-4-6-3.5-4 0M12 9c1.5-4 6-3.5 4 0"/>'};
+const qi=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${QI[k]}</svg>`;
+function secHome(m){
+  const k=m.kpi,t=today();
+  const nP=m.bills.filter(b=>b.pago).length,tot=k.desp,pagoV=m.bills.filter(b=>b.pago).reduce((s,b)=>s+b.v,0);
+  const prox=m.bills.filter(b=>!b.pago&&b.dia).map(b=>({...b,due:billDue(b,m.mid)})).filter(b=>b.due>=t).sort((a,b)=>a.due-b.due)[0];
+  const plan=m.dist.reduce((s,d)=>s+n(d.plan),0),real=m.dist.reduce((s,d)=>s+n(d.real),0);
+  const c=caixaModel(),cats=catGroups(m),dec=/-12$/.test(m.mid)?decimoModel(m):null;
+  const reu=reuniaoFeita(m.mid),base=k.renda||1;
+  const bar=(v,c2)=>`<span class="rbar"><i style="width:${clamp(v)*100}%;background:${c2||"var(--mata)"}"></i></span>`;
+  const row=(href,img,tit,sub,val,extra)=>`<a class="row" href="${href}"><img src="img/${img}.webp" alt=""><span class="rt"><b>${tit}</b><span>${sub}</span>${extra||""}</span><span class="rv">${val}</span><span class="chev" aria-hidden="true">›</span></a>`;
+  const qa=[[canWrite?`<button type="button" data-act="new-bill">`:"","add","Despesa"],[`<a href="#reuniao" data-act="mt-start">`,"reu","Reunião"],[canWrite?`<button type="button" data-act="new-caixa">`:"","cx","Caixinha"],[`<a href="#compras">`,"cp","Compras"]];
+  if(dec)qa.push([`<a href="#orcamento/decimo">`,"dec","13º"]);
+  return `<div class="home">
+   <section class="hero" aria-label="Saldo do mês">
+    <span class="hl">Saldo do mês</span>
+    <span class="hv">${R(m.sobra)}</span>
+    <span class="hs">Renda ${R(k.renda)}<br>Despesas ${R(k.desp)}</span>
+    <img src="img/sapo-meditando.webp" alt="">
+   </section>
+   <nav class="qa" aria-label="Atalhos">${qa.filter(q=>q[0]).map(([o,ic,l])=>`${o}<span class="qi">${qi(ic)}</span><span>${l}</span>${o.startsWith("<a")?"</a>":"</button>"}`).join("")}</nav>
+   ${reu?"":`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-dupla.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`}
+   <div class="rows">
+    ${row("#orcamento/contas","sapo-pago","Contas do mês",prox?`Próxima: ${h(prox.item)} · dia ${prox.dia}`:(nP===m.bills.length&&nP?"Tudo pago 🎉":"Sem vencimentos pela frente"),`${nP} de ${m.bills.length}`,bar(pagoV/(tot||1)))}
+    ${row("#orcamento/destinos","sapo-moeda","Destinos do saldo",k.livre>0.5?`${R(k.livre)} ainda sem destino`:`${R(real)} transferidos`,`${P(real/(plan||1))}`,bar(real/(plan||1),"var(--accent)"))}
+    ${row("#orcamento/caixinha","sapo-pote","Caixinha",c.meta?`${P(c.total/c.meta)} da meta de ${R(c.meta)}`:"Sem meta definida",R(c.total),c.meta?bar(c.total/c.meta,"var(--futuro)"):"")}
+    ${dec?row("#orcamento/decimo","sapo-festa","13º salário",dec.total?(dec.sobra<0?`Falta ${R(-dec.sobra)} para os débitos`:`Sobra ${R(dec.sobra)} depois dos débitos`):"Lancem quanto cada uma recebeu",dec.total?R(dec.total):"–"):""}
+   </div>
+   <div class="rows">
+    ${row("#orcamento/renda","sapo-dupla","Renda do mês",`Despesas ${P(k.desp/base)} · Futuro ${P(k.futuro/base)} · Hoje ${P(k.hoje/base)}`,R(k.renda))}
+    ${row("#orcamento/onde","sapo-livro","Gastos por categoria",cats.length?`Maior: ${h(cats[0][0])} · ${R(cats[0][1])}`:"Nenhuma despesa",R(k.desp))}
+    ${row("#orcamento/fechar","sapo-meditando","Fechar o mês","Baixar a planilha do mês","")}
+   </div>
+  </div>`;
 }
 function secAlerts(m){
   const a=[];const cats=cfg().categorias||[];
@@ -763,8 +834,9 @@ function renderReuniao(m){
    <div class="mtnav"><button type="button" class="btn ghost" data-mt="${st-1}" ${st===0?"disabled":""}>← Anterior</button>${st<MT.length-1?`<button type="button" class="btn solid" data-mt="${st+1}">Próximo: ${MT[st+1]} →</button>`:`<a class="btn solid" href="#orcamento" data-act="mt-fim">Encerrar reunião</a>`}</div>`;
 }
 let OPEN={};try{OPEN=JSON.parse(localStorage.getItem("orc-open")||"{}")||{}}catch(e){}
-const isOpen=k=>view()==="reuniao"||!!OPEN[k];
-const expBtn=(k,label)=>view()==="reuniao"?"":`<button type="button" class="btn ghost expand" data-act="exp" data-id="${k}" aria-expanded="${isOpen(k)}">${isOpen(k)?"Recolher ▴":label+" ▾"}</button>`;
+const detailSub=()=>{const x=/^#orcamento\/(\w+)/.exec(location.hash);return x?x[1]:""};
+const isOpen=k=>view()==="reuniao"||!!detailSub()||!!OPEN[k];
+const expBtn=(k,label)=>view()==="reuniao"||detailSub()?"":`<button type="button" class="btn ghost expand" data-act="exp" data-id="${k}" aria-expanded="${isOpen(k)}">${isOpen(k)?"Recolher ▴":label+" ▾"}</button>`;
 function catGroups(m){const g={};m.bills.forEach(b=>g[b.cat||"A classificar"]=(g[b.cat||"A classificar"]||0)+b.v);return Object.entries(g).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])}
 function secOnde(m){
   const renda=m.kpi.renda||1,desp=m.kpi.desp||1,arr=catGroups(m),max=arr.length?arr[0][1]:1,top=arr.slice(0,3).reduce((s,e)=>s+e[1],0);
