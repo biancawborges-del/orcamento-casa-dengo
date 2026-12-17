@@ -1,3 +1,4 @@
 # dados reais nunca vão para o repositório público
 *.sql.private
 dados-privados/
+__pycache__/
