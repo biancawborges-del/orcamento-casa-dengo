@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171154";</script>
+<script>window.APP_VERSION="202612171158";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -589,12 +589,12 @@ window.__splHide=function(){want=true;if(ready)out()}})();
       <div class="who-line"><button type="button" class="eyebtn" id="eyeBtn" aria-pressed="false"></button><span id="whoami"></span><button type="button" class="icon" id="logout">Sair</button></div>
     </div>
   </header>
-  <nav class="tabs" aria-label="Seções"><a href="#orcamento" data-v="orcamento"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a><a href="#casa-dengo" data-v="casa-dengo"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M7 14.3V19M17 14.3V19"/></svg><span>Casa Dengo</span></a><a href="#compras" data-v="compras"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-2 10H6L4 9zM9 9l3-5 3 5"/></svg><span>Compras</span></a><a href="#ajustes" data-v="ajustes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Ajustes</span></a></nav>
+  <nav class="tabs" aria-label="Seções"><a href="#orcamento" data-v="orcamento"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a><a href="#casa-dengo" data-v="casa-dengo"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M7 14.3V19M17 14.3V19"/></svg><span>Casa Dengo</span></a><a href="#compras" data-v="compras"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-2 10H6L4 9zM9 9l3-5 3 5"/></svg><span>Compras</span></a><a href="#ajustes" data-v="ajustes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Ajustes</span></a></nav>
   <main id="main" style="display:grid;grid-template-columns:minmax(0,1fr);gap:28px"><div class="panel"><p class="empty">Carregando os dados do orçamento…</p></div></main>
   <footer>Um passo de cada vez, juntas.</footer>
 </div>
 <div id="lock" class="lock" hidden><div class="lock-in"><img src="img/sapo-dormindo.webp" alt=""><b>brejinho está trancado</b><span>Use o Face ID para abrir.</span><button type="button" class="btn solid" id="lockBtn">Desbloquear</button><button type="button" class="icon" id="lockOut">Entrar com e-mail e senha</button></div></div>
-<script>try{if(localStorage.getItem("orc-lock"))document.getElementById("lock").hidden=false}catch(e){}</script>
+<script>try{if(localStorage.getItem("orc-lock")&&Date.now()-(+localStorage.getItem("orc-lock-ok")||0)>15*60*1000)document.getElementById("lock").hidden=false}catch(e){}</script>
 <div id="modalRoot"></div>
 <div id="newver" class="newver" hidden><span>Tem uma versão nova do site.</span><button type="button" class="btn solid" onclick="location.reload()">Atualizar</button></div>
 <script>
@@ -707,7 +707,7 @@ function caixaModel(){
   const c=cfg();const entries=Object.values(S.caixa).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   const saldo={};entries.forEach(e=>{saldo[e.pote]=(saldo[e.pote]||0)+n(e.valor)});
   const gasto={};entries.forEach(e=>{if(e.tipo==="Retirada"&&n(e.valor)<0)gasto[e.pote]=(gasto[e.pote]||0)-n(e.valor)});
-  const potes=(c.potes||[]).map(p=>({pote:p.pote,meta:n(p.meta),saldo:r2(saldo[p.pote]||0),gasto:r2(gasto[p.pote]||0),data:p.data||"",fim:p.fim||""}));
+  const potes=(c.potes||[]).map(p=>({pote:p.pote,meta:n(p.meta),saldo:r2(saldo[p.pote]||0),gasto:r2(gasto[p.pote]||0),data:p.data||"",fim:p.fim||"",nota:p.nota||""}));
   Object.keys(saldo).forEach(k=>{if(!potes.find(p=>p.pote===k))potes.push({pote:k,meta:0,saldo:r2(saldo[k])})});
   const total=r2(entries.reduce((s,e)=>s+n(e.valor),0));
   return {entries,potes,total,meta:n(c.metaTotal),metaData:c.metaData||"",hist:c.hist||""};
@@ -717,13 +717,13 @@ function caixaModel(){
 function view(){return location.hash==="#reuniao"?"reuniao":location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":location.hash==="#compras"?"compras":"orcamento"}
 function eyeUI(){HIDE=PRIV!=="real";const b=$("eyeBtn");if(!b)return;b.innerHTML=(PRIV==="oculto"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':PRIV==="ficticio"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+"<span class=\"lg\">"+(PRIV==="oculto"?"Valores ocultos · mostrar":PRIV==="ficticio"?"Valores fictícios · mostrar reais":"Ocultar valores")+"</span><span class=\"sh\">"+(PRIV==="oculto"?"Mostrar":PRIV==="ficticio"?"Ver reais":"")+"</span>";b.setAttribute("aria-pressed",String(HIDE));document.documentElement.classList.toggle("hidevals",HIDE)}
 function setPriv(m){PRIV=m;if(m==="ficticio"){FAKE=Math.round((0.45+Math.random()*0.35)*100)/100;try{localStorage.setItem("orc-fator",String(FAKE))}catch(e){}}try{localStorage.setItem("orc-priv",m)}catch(e){}render();toast(m==="oculto"?"Valores ocultos":m==="ficticio"?"Mostrando valores fictícios":"Mostrando os valores reais")}
-/* ajuste único: viagem internacional (14 mil, 30/04 a 15/05/2027) */
+/* ajuste único: viagem internacional (30/04 a 15/05/2027), dinheiro já guardado fora do app, sem meta */
 function migrar(){
-  const c=S.config;if(S.migOk||!c||!canWrite||!DB||c.migViagem)return;S.migOk=true;
+  const c=S.config;if(S.migOk||!c||!canWrite||!DB||c.migViagem2)return;S.migOk=true;
   let potes=[...(c.potes||[])];const i=potes.findIndex(p=>/viag/i.test(p.pote||""));
-  const v={meta:14000,data:"2027-04-30",fim:"2027-05-15"};
+  const v={meta:0,data:"2027-04-30",fim:"2027-05-15",nota:"R$ 14 mil já guardados fora do app"};
   if(i>=0)potes[i]={...potes[i],...v};else potes.push({pote:"Viagem",...v});
-  saveConfig({potes,migViagem:true}).catch(()=>{S.migOk=false});
+  saveConfig({potes,migViagem:true,migViagem2:true}).catch(()=>{S.migOk=false});
 }
 function render(){
   migrar();eyeUI();
@@ -1081,16 +1081,16 @@ function secDist(m){
 }
 /* caixinha com data (viagem, casamento...): contagem e quanto guardar por mês */
 function evInfo(p){
-  const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p.data||"");if(!dl||!p.meta)return null;
+  const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p.data||"");if(!dl)return null;
   const dia=new Date(+dl[1],+dl[2]-1,+dl[3]),dias=Math.round((dia-today())/864e5);if(dias<0)return null;
   const t=today(),meses=Math.max(1,(+dl[1]-t.getFullYear())*12+(+dl[2]-1-t.getMonth()));
-  const tem=p.saldo+p.gasto,falta=Math.max(0,p.meta-tem);
+  const tem=p.saldo+p.gasto,falta=p.meta?Math.max(0,p.meta-tem):0;
   const quando=fmtDate(p.data).slice(0,5)+(p.fim?" a "+fmtDate(p.fim):"/"+dl[1]);
   return {dias,meses,tem,falta,porMes:falta/meses,quando};
 }
 function eventNudges(c){
   return c.potes.map(p=>{const e=evInfo(p);if(!e||e.dias>400)return"";
-    return `<a class="row banner nudge" href="#orcamento/caixinha"><img src="img/${poteImg(p.pote)}.webp" alt=""><span class="rt"><b>${h(p.pote)}: faltam ${e.dias} ${e.dias===1?"dia":"dias"}</b><span>${e.falta>0.5?`Guardem ${R(e.porMes)} por mês para chegar a ${R(p.meta)}`:"Dinheiro da viagem garantido"}</span></span><span class="chev" aria-hidden="true">›</span></a>`}).join("");
+    return `<a class="row banner nudge" href="#orcamento/caixinha"><img src="img/${poteImg(p.pote)}.webp" alt=""><span class="rt"><b>${h(p.pote)}: faltam ${e.dias} ${e.dias===1?"dia":"dias"}</b><span>${h(e.quando)}${e.falta>0.5?` · guardem ${R(e.porMes)} por mês`:p.nota?" · "+h(p.nota):""}</span></span><span class="chev" aria-hidden="true">›</span></a>`}).join("");
 }
 const poteImg=nm=>{const t=deacc(nm||"");return /viag|feria|passe|trip/.test(t)?"sapo-mala":/casam|noiv|festa/.test(t)?"sapo-veu":/casa|obra|reforma|constru|tijol/.test(t)?"sapo-tijolo":/emerg|reserva|seguran/.test(t)?"sapo-pote":"sapo-moeda"};
 /* reserva de emergência: casal CLT com duas rendas → 3 a 6 meses do custo de vida; a meta usa 6 */
@@ -1122,10 +1122,10 @@ function secMetas(m){
      ${previsaoMeta(c,m)}
      ${futPlan>0&&proj<c.meta?`<p class="small" style="margin:0">Mesmo transferindo os ${R(futPlan)} que faltam do Futuro, ficam faltando <b>${R(c.meta-proj)}</b> para bater a meta.</p>`:futPlan>0?`<p class="small" style="margin:0">Transferindo o que falta do Futuro, a meta é batida.</p>`:""}
    </div>
-   <div class="potes">${c.potes.filter(p=>p.saldo||p.meta||p.gasto).map(p=>{const pr=p.meta?p.saldo/p.meta:null;return `<div class="pote"><img class="pote-ill" src="img/${p.pote==="A distribuir"?"sapo-moeda":poteImg(p.pote)}.webp" alt=""><span class="eyebrow">${h(p.pote)}</span><span class="v">${R(p.saldo)}</span>${(()=>{const ev=evInfo(p);if(ev){const q=(p.saldo+p.gasto)/p.meta;return `<span class="small"><b>${h(ev.quando)}</b> · faltam ${ev.dias} dias</span><div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(q)*100}%"></i></div><span class="muted small">${p.gasto?`Já pago ${R(p.gasto)} · `:""}${R(p.saldo+p.gasto)} de ${R(p.meta)} · ${P(q)}</span>${ev.falta>0.5?`<span class="small">Guardem <b>${R(ev.porMes)} por mês</b> até lá</span>`:""}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="gasto:${h(p.pote)}">+ Gasto ${/viag/i.test(p.pote)?"da viagem":"desta caixinha"}</button>`:""}`}
-  return p.meta?`<div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(pr)*100}%"></i></div><span class="muted small">Meta ${R(p.meta)} · ${P(pr)}</span>`:`<span class="muted small">${p.pote==="A distribuir"?"Distribuam nas caixinhas":"Sem meta definida"}</span>`})()}</div>`}).join("")}</div>
+   <div class="potes">${c.potes.filter(p=>p.saldo||p.meta||p.gasto||p.data||p.nota).map(p=>{const pr=p.meta?p.saldo/p.meta:null;return `<div class="pote"><img class="pote-ill" src="img/${p.pote==="A distribuir"?"sapo-moeda":poteImg(p.pote)}.webp" alt=""><span class="eyebrow">${h(p.pote)}</span>${p.saldo||!p.nota?`<span class="v">${R(p.saldo)}</span>`:""}${(()=>{const ev=evInfo(p);if(ev&&!p.meta)return `<span class="small"><b>${h(ev.quando)}</b> · faltam ${ev.dias} dias</span>${p.nota?`<span class="muted small">${h(p.nota)}</span>`:""}`;if(ev){const q=(p.saldo+p.gasto)/p.meta;return `<span class="small"><b>${h(ev.quando)}</b> · faltam ${ev.dias} dias</span><div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(q)*100}%"></i></div><span class="muted small">${p.gasto?`Já pago ${R(p.gasto)} · `:""}${R(p.saldo+p.gasto)} de ${R(p.meta)} · ${P(q)}</span>${ev.falta>0.5?`<span class="small">Guardem <b>${R(ev.porMes)} por mês</b> até lá</span>`:""}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="gasto:${h(p.pote)}">+ Gasto ${/viag/i.test(p.pote)?"da viagem":"desta caixinha"}</button>`:""}`}
+  return (p.meta?`<div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(pr)*100}%"></i></div><span class="muted small">Meta ${R(p.meta)} · ${P(pr)}</span>`:p.nota?"":`<span class="muted small">${p.pote==="A distribuir"?"Distribuam nas caixinhas":"Sem meta definida"}</span>`)+(p.nota?`<span class="muted small">${h(p.nota)}</span>`:"")})()}</div>`}).join("")}</div>
    ${reservaBox(c)}
-   ${c.potes.some(p=>!p.saldo&&!p.meta)?`<div class="empties"><span class="muted">Ainda vazios:</span>${c.potes.filter(p=>!p.saldo&&!p.meta).map(p=>`<span class="chip">${h(p.pote)}</span>`).join("")}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Transferir para uma caixinha</button>`:""}</div>`:""}
+   ${c.potes.some(p=>!p.saldo&&!p.meta&&!p.data&&!p.nota)?`<div class="empties"><span class="muted">Ainda vazios:</span>${c.potes.filter(p=>!p.saldo&&!p.meta&&!p.data&&!p.nota).map(p=>`<span class="chip">${h(p.pote)}</span>`).join("")}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Transferir para uma caixinha</button>`:""}</div>`:""}
    ${distrib&&distrib.saldo>0.5&&metaPotes.every(p=>!p.saldo)?`<div class="alert">Todo o saldo está em “A distribuir”. ${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Lançar uma transferência entre caixinhas</button>`:""}</div>`:""}
    <div><h3 style="margin-bottom:6px">Lançamentos</h3><div class="ledger">${c.entries.map(e=>`<div class="${canWrite?"clickrow":""}" ${canWrite?`data-act="edit-caixa" data-id="${h(e.id)}" role="button" tabindex="0"`:""}><span class="muted">${h(fmtDate(e.data))}</span><span>${h(e.tipo)} · ${h(e.pote)}${e.obs?`<br><span class="muted small">${h(e.obs)}</span>`:""}</span><b style="color:${n(e.valor)<0?"var(--bad)":"inherit"}">${R(e.valor)}</b></div>`).join("")||'<p class="empty">Nenhum lançamento.</p>'}</div>
    ${c.hist&&!HIDE?`<p class="muted small" style="margin:8px 0 0">${h(c.hist)}</p>`:""}</div>
@@ -1190,14 +1190,17 @@ async function lockEnable(){
   const email=($("whoami")||{}).textContent||"brejinho";
   const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"brejinho",id:location.hostname},user:{id:rnd(16),name:email,displayName:"brejinho"},
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
-  localStorage.setItem("orc-lock",toB64u(cred.rawId));toast("Face ID ativado neste aparelho");render();
+  localStorage.setItem("orc-lock",toB64u(cred.rawId));lockStamp();toast("Face ID ativado neste aparelho");render();
 }
 function lockDisable(){try{localStorage.removeItem("orc-lock")}catch(e){}toast("Trava desligada neste aparelho");render()}
 let lockBusy=false;
+const LOCK_MIN=15*60*1000;
+function lockStamp(){try{localStorage.setItem("orc-lock-ok",String(Date.now()))}catch(e){}}
+function lockFresh(){try{return Date.now()-(+localStorage.getItem("orc-lock-ok")||0)<LOCK_MIN}catch(e){return false}}
 async function lockUnlock(auto){
   const id=lockId();if(!id){$("lock").hidden=true;return}
   if(lockBusy)return;lockBusy=true;
-  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:b64u(id)}],userVerification:"required",timeout:60000}});$("lock").hidden=true}
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:b64u(id)}],userVerification:"required",timeout:60000}});$("lock").hidden=true;lockStamp()}
   catch(e){if(!auto)toast("Não deu para confirmar. Tente de novo.")}
   finally{lockBusy=false}
 }
@@ -1207,12 +1210,12 @@ function lockSetup(){
   /* tenta o Face ID sozinho assim que o app abre; se o iPhone exigir um toque, o botão fica de reserva */
   if(!L.hidden&&lockId())setTimeout(()=>lockUnlock(true),250);
   $("lockOut").addEventListener("click",async()=>{try{localStorage.removeItem("orc-lock")}catch(e){}L.hidden=true;const o=document.getElementById("logout");if(o)o.click();else location.reload()});
-  let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now()}else if(lockId()&&hid&&Date.now()-hid>3*60*1000){L.hidden=false;setTimeout(()=>lockUnlock(true),300)}});
+  let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){if(L.hidden&&lockId())lockStamp()}else if(lockId()&&!lockFresh()){L.hidden=false;setTimeout(()=>lockUnlock(true),300)}});
 }
 function secTrava(){
   if(!lockOk())return"";const on=!!lockId();
   return `<section class="panel" aria-label="Trava com Face ID"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-dormindo.webp" alt=""><div class="eyebrow">Privacidade</div><h2>Trava com Face ID</h2></div></div>
-   <div class="meetbar done" style="padding:14px 18px"><div><b style="font-size:16px">${on?"Ligada neste aparelho":"Desligada neste aparelho"}</b><span class="muted small">${on?"O app pede o Face ID ao abrir e quando volta depois de 3 minutos fora.":"Peça o Face ID para abrir o brejinho neste celular. Cada uma liga no seu."}</span></div>
+   <div class="meetbar done" style="padding:14px 18px"><div><b style="font-size:16px">${on?"Ligada neste aparelho":"Desligada neste aparelho"}</b><span class="muted small">${on?"O app pede o Face ID quando fica mais de 15 minutos sem uso.":"Peça o Face ID para abrir o brejinho neste celular. Cada uma liga no seu."}</span></div>
    <span>${on?`<button type="button" class="btn ghost" data-act="lock-off">Desligar</button>`:`<button type="button" class="btn solid" data-act="lock-on">Ligar</button>`}</span></div></section>`;
 }
 function secLembretes(){
@@ -1628,9 +1631,9 @@ document.addEventListener("click",async e=>{
     if(act==="edit-prov")return openList({title:"Provisão anual",cols:[{k:"item",label:"Item"},{k:"ano",label:"Valor por ano",type:"money"},{k:"quando",label:"Quando vence"},{k:"sit",label:"Situação",type:"select",options:["Provisionar","Já parcelado","Pago"]}],rows:cfg().provisao||[],onSave:async rows=>{await saveConfig({provisao:rows});toast("Provisão salva")}});
     if(act==="edit-pess"){const ix=+id;const p=(cfg().pessoais||[])[ix];if(!p)return;return openList({title:"Contas pessoais · "+p.nome,cols:[{k:"item",label:"Item"},{k:"valor",label:"Valor",type:"money"},{k:"freq",label:"Frequência",type:"select",options:["Mensal","Anual"]}],rows:p.items||[],onSave:async rows=>{const ps=(cfg().pessoais||[]).map((x,i)=>i===ix?{...x,items:rows}:x);await saveConfig({pessoais:ps});toast("Contas de "+p.nome+" salvas")}})}
     if(act==="edit-metas"){const c=cfg();modalClose=document.activeElement;
-      return openList({title:"Caixinhas e metas",note:`Cada caixinha pode ter meta e data (viagem, casamento…). A meta total e o prazo ficam no último cartão, “Meta total”.`,cols:[{k:"pote",label:"Caixinha"},{k:"meta",label:"Meta (R$)",type:"money"},{k:"data",label:"Data (opcional)",type:"date"},{k:"fim",label:"Até (viagem)",type:"date",only:r=>/viag/i.test(r.pote||"")}],
-        rows:[...(c.potes||[]).map(p=>({pote:p.pote,meta:p.meta||"",data:p.data||"",fim:p.fim||""})),{pote:"Meta total",meta:c.metaTotal||"",data:c.metaData||""}],
-        onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta),...(r.data?{data:r.data}:{}),...(r.fim?{fim:r.fim}:{})})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
+      return openList({title:"Caixinhas e metas",note:`Cada caixinha pode ter meta, data e uma observação (por exemplo, dinheiro guardado fora do app). A meta total e o prazo ficam no último cartão, “Meta total”.`,cols:[{k:"pote",label:"Caixinha"},{k:"meta",label:"Meta (R$)",type:"money"},{k:"data",label:"Data (opcional)",type:"date"},{k:"fim",label:"Até (viagem)",type:"date",only:r=>/viag/i.test(r.pote||"")},{k:"nota",label:"Observação",only:r=>r.pote!=="Meta total"}],
+        rows:[...(c.potes||[]).map(p=>({pote:p.pote,meta:p.meta||"",data:p.data||"",fim:p.fim||"",nota:p.nota||""})),{pote:"Meta total",meta:c.metaTotal||"",data:c.metaData||""}],
+        onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta),...(r.data?{data:r.data}:{}),...(r.fim?{fim:r.fim}:{}),...(r.nota?{nota:r.nota}:{})})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
     if(act==="fechar")return openFechar();
     if(act==="exp"){OPEN[id]=!OPEN[id];try{localStorage.setItem("orc-open",JSON.stringify(OPEN))}catch(err){}render();return}
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
