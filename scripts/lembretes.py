@@ -59,7 +59,7 @@ def prev_mid(mid):
     return "%d-%02d" % (y - (m == 1), 12 if m == 1 else m - 1)
 
 
-NOME = "Sapinha"  # nome da sapinha (quem "fala" nos lembretes)
+NOME = "Iara"  # nome da sapinha (quem "fala" nos lembretes)
 
 
 def lista(xs):
@@ -118,7 +118,7 @@ def main():
     db = fetch()
     msgs = build(db, today)
     if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
-        msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
+        msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a Iara, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
     print(json.dumps({"hoje": str(today), "aparelhos": len(subs), "lembretes": msgs}, ensure_ascii=False))
     if dry or not msgs:
