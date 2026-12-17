@@ -4,8 +4,8 @@
 Uso: python3 scripts/lembretes.py [--dry-run]
 - Lê a tabela `docs` do Supabase (a chave secreta é injetada pelo proxy do ambiente no header apikey;
   este script não guarda nem lê chave nenhuma do Supabase).
-- A chave VAPID privada (que assina as notificações) fica no próprio banco, em docs/segredo/vapid,
-  fora do backup e do site.
+- A chave VAPID privada (que assina as notificações) fica no banco, na tabela `segredos`,
+  que só a chave secreta lê (nem o site nem o backup enxergam).
 - Envia para cada aparelho cadastrado em docs/push/* (cadastrado pelo app em Ajustes · Lembretes).
 Lembretes:
   * contas não pagas que vencem hoje ou amanhã
@@ -14,7 +14,7 @@ Lembretes:
 import datetime, json, subprocess, sys
 from collections import defaultdict
 
-URL = "https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/docs?select=path,col,data&col=in.(bills,months,config,push,segredo)&limit=10000"
+URL = "https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/docs?select=path,col,data&col=in.(bills,months,config,push)&limit=10000"
 SITE = "https://biancawborges-del.github.io/"
 MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
@@ -27,6 +27,15 @@ def fetch():
     for r in json.loads(out.stdout):
         db[r["col"]][r["path"].split("/", 1)[1]] = r["data"]
     return db
+
+
+def segredo(nome):
+    url = "https://zvkmikwfktjbwbboeszp.supabase.co/rest/v1/segredos?select=valor&nome=eq." + nome
+    out = subprocess.run(["curl", "-sS", "--fail-with-body", "--max-time", "30", url], capture_output=True, text=True)
+    if out.returncode != 0:
+        sys.exit("Falha ao ler a tabela segredos: " + (out.stdout or out.stderr)[:300])
+    rows = json.loads(out.stdout)
+    return rows[0]["valor"] if rows else {}
 
 
 def n(v):
@@ -95,12 +104,12 @@ def main():
     db = fetch()
     msgs = build(db, today)
     subs = list(db.get("push", {}).values())
-    vapid = (db.get("segredo", {}) or {}).get("vapid") or {}
     print(json.dumps({"hoje": str(today), "aparelhos": len(subs), "lembretes": msgs}, ensure_ascii=False))
     if dry or not msgs:
         return
+    vapid = segredo("vapid")
     if not vapid.get("private"):
-        sys.exit("Falta a chave VAPID em docs/segredo/vapid.")
+        sys.exit("Falta a chave VAPID na tabela segredos (rode supabase/03-lembretes.sql).")
     from pywebpush import webpush, WebPushException
     ok = fail = 0
     for s in subs:
