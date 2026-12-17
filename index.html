@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171255";</script>
+<script>window.APP_VERSION="202612171322";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://zvkmikwfktjbwbboeszp.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Antonio:wght@600;700&family=Instrument+Serif:ital@1&family=DM+Mono:wght@400;500&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
 <style>
 /* Identidade brejinho: neblina verde-clara, cartões brancos, verde-vitória no destaque, amarelo-sol nos botões, Bricolage Grotesque + Inter, a sapinha como vinheta. Tema claro único. */
 :root{
@@ -146,6 +146,71 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 
 /* tables */
 .tbl{overflow-x:auto}
+
+/* ---------- Casa Dengo · identidade do projeto (Estúdio Masca) ---------- */
+body[data-v="casa-dengo"]{--paper:#E8E3DD;background:#E8E3DD}
+.cd{--cdb:#4A3832;--cdt:#CD5B4E;--cdc:#E8E3DD;--cdl:#F3EFEA;--cdg:#A9C3A4;--cdblue:#C9D6F2;display:grid;gap:18px;color:var(--cdb)}
+.cd .cd-mono{font-family:"DM Mono",ui-monospace,monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cdb);opacity:.85}
+.cd .cd-t,.cd .cd-t2,.cd .cd-en{font-family:"Antonio","Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:.005em;line-height:.95;margin:0;color:var(--cdb)}
+.cd h2.cd-t{font-size:clamp(46px,13vw,78px)!important;color:var(--cdc)}
+.cd h2.cd-t2{font-size:clamp(36px,10vw,54px)!important}
+.cd .cd-en{font-size:22px!important}
+.cd p.cd-it{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(22px,5.6vw,30px);color:var(--cdt);margin:2px 0 0;line-height:1.1}
+.cd-hero{position:relative;overflow:hidden;background:var(--cdb);border-radius:6px;display:grid;grid-template-columns:1fr 88px;min-height:250px}
+.cd-hero-in{padding:22px 20px;display:grid;gap:8px;align-content:start}
+.cd-hero .cd-mono{color:var(--cdc)}
+.cd-hero .cd-by{margin-top:10px;opacity:.6}
+.cd-hero-art{background:var(--cdt);background-image:var(--grade);background-size:44px 66px;background-position:center top}
+.cd-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cd-facts span{font-size:12.5px;color:var(--cdc);border:1px solid rgba(232,227,221,.45);border-radius:999px;padding:5px 10px}
+.cd-sec{background:var(--cdl);border-radius:6px;padding:20px 18px;display:grid;gap:12px;border-top:6px solid var(--cdt)}
+.cd-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cd-btn{background:var(--cdt)!important;color:#fff!important;border:0!important;border-radius:999px!important}
+.cd-ghost{background:transparent!important;color:var(--cdb)!important;border:1.5px solid var(--cdb)!important;border-radius:999px!important}
+.cd-note{font-size:13px;color:#7A6A63;margin:0}
+.cd-etapas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:8px}
+.cd-etapa{position:relative;display:grid;gap:6px;align-content:start;text-align:left;border:0;background:transparent;padding:22px 0 4px;font:inherit;color:var(--cdb);cursor:pointer}
+.cd-bar{display:block;height:7px;border-radius:999px;background:#D8CFC6}
+.cd-etapa.done .cd-bar{background:var(--cdb)}.cd-etapa.now .cd-bar{background:var(--cdt)}
+.cd-etapa.next .cd-en{opacity:.75}
+.cd-aqui{position:absolute;top:-2px;left:0;background:var(--cdt);color:#fff;font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.14em;padding:3px 7px;border-radius:3px}
+.cd-info{font-size:13.5px;line-height:1.35}
+.cd-pill{justify-self:start;font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.14em;padding:5px 10px;border-radius:999px;margin-top:4px;border:1.5px solid var(--cdb)}
+.cd-pill.done{background:var(--cdb);color:var(--cdc)}.cd-pill.now{background:var(--cdt);border-color:var(--cdt);color:#fff}
+.cd-prox{display:grid;gap:4px;background:var(--cdt);color:#fff;border-radius:6px;padding:16px}
+.cd-prox .cd-mono,.cd-prox .cd-en{color:#fff}.cd .cd-prox .cd-en{font-size:30px!important}
+.cd-count{justify-self:start;margin-top:6px;background:#fff;color:var(--cdt);font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.cd-cals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.cd-mh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.cd-mh b{font-family:"Antonio",sans-serif;font-size:24px}.cd-mh span{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.12em}
+.cd-sem,.cd-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.cd-sem{border-bottom:1px solid #D8CFC6;padding-bottom:4px;margin-bottom:4px}.cd-sem span{font-family:"DM Mono",monospace;font-size:11px;opacity:.7}
+.cd-d{height:36px;display:grid;place-items:center;font-size:14px;position:relative}
+.cd-d i{font-style:normal;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;position:relative;z-index:1}
+.cd-d.fds i{opacity:.55}
+.cd-d.rec{background:repeating-linear-gradient(135deg,#C9D6F2 0 5px,#B8C8EE 5px 10px)}
+.cd-d.fer i{background:#8FA8E3;color:#fff;opacity:1}
+.cd-d.apr i{box-shadow:inset 0 0 0 2px var(--cdt);color:var(--cdt);font-weight:700;opacity:1}
+.cd-d.ent i{background:var(--cdb);color:#fff;font-weight:700;opacity:1}
+.cd-d.hoje i{background:var(--cdt);color:#fff;font-weight:700;opacity:1;box-shadow:0 0 0 4px rgba(205,91,78,.25)}
+.cd-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px}
+.cd-leg span{display:flex;align-items:center;gap:6px}.cd-leg span::before{content:"";width:12px;height:12px;border-radius:50%}
+.l-hoje::before{background:var(--cdt)}.l-apr::before{box-shadow:inset 0 0 0 2px var(--cdt)}.l-ent::before{background:var(--cdb)}.l-rec::before{border-radius:3px!important;width:18px!important;background:repeating-linear-gradient(135deg,#C9D6F2 0 3px,#B8C8EE 3px 6px)}.l-fer::before{background:#8FA8E3}
+.cd-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cd-card{display:grid;gap:4px;align-content:start;border-radius:6px;padding:14px;font-size:13.5px;min-height:96px}
+.cd-card.apr{background:#fff;border:1px solid #DDD3CA}.cd-card.apr .cd-mono{color:var(--cdt)}
+.cd-card.ent{background:var(--cdb);color:var(--cdc)}.cd-card.ent .cd-mono,.cd-card.ent .cd-en{color:var(--cdc)}
+.cd-card.rec{background:repeating-linear-gradient(135deg,#D3DEF5 0 8px,#C6D4F2 8px 16px);color:#2B3F73}.cd-card.rec .cd-mono,.cd-card.rec .cd-en{color:#2B3F73}
+.cd-card.out{background:#fff}
+.cd .figs .fig{background:#fff}
+.cd .panel{background:var(--cdl);border-radius:6px;box-shadow:none}
+.cd .panel h2,.cd .panel h3{font-family:"Antonio",sans-serif;letter-spacing:.01em;color:var(--cdb)}
+.cd .eyebrow{font-family:"DM Mono",monospace;letter-spacing:.14em;color:var(--cdb)}
+.cd .filters button[aria-pressed="true"]{background:var(--cdb);color:var(--cdc);border-color:var(--cdb)}
+.cd-lanc{list-style:none;margin:0;padding:0}
+.cd-lanc li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #DDD3CA;cursor:pointer}
+.cd-lanc li:last-child{border-bottom:0}.cd-lanc li>div{display:grid;gap:2px;min-width:0}.cd-lanc .num{text-align:right;white-space:nowrap}
+.cd-ok{color:#5E7E57;font-weight:600}.cd-pend{color:var(--cdt);font-weight:600}
+@media (max-width:700px){.cd-etapas{grid-template-columns:1fr;gap:4px}.cd-etapa{grid-template-columns:1fr;padding-top:22px}.cd-hero{grid-template-columns:1fr 54px}}
 .prov{list-style:none;margin:0;padding:0}
 .plano .pl-when{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .plano .pl-nota{margin:0;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -748,7 +813,7 @@ function migrar(){
 }
 function semViagem(p){if(!/viag/i.test(p.pote||""))return p;const {data,fim,nota,...r}=p;return r}
 function render(){
-  migrar();eyeUI();
+  migrar();eyeUI();try{document.body.dataset.v=view()}catch(e){}
   const v=view();
   document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===(v==="reuniao"?"orcamento":v)?"page":"false"));
   const mids=Object.keys(S.months).sort();
@@ -1389,47 +1454,95 @@ function reservaForm(p,k){
     onSave:async v=>{if(isNew)rs.push(v);else rs[+k]=v;await put("planos",p.id,{...p,reservas:rs});toast("Salvo")},
     onDelete:isNew?null:async()=>{rs.splice(+k,1);await put("planos",p.id,{...p,reservas:rs});toast("Removido")}});
 }
+/* ---------- Casa Dengo: identidade do projeto (Estúdio Masca) ---------- */
+const CD_ETAPAS=[
+ {n:"Imersão",info:["Apresentada em 23/11","Aprovada em 14/12"]},
+ {n:"Criativo",info:["Começa com a aprovação da Imersão","Entrega final prevista <b>30/01/2027</b>","Prazo do contrato <b>22/02/2027</b>"]},
+ {n:"Legalização",info:["Protocolo em até <b>20 dias úteis</b> após aprovar o Criativo"]},
+ {n:"Manual de obra",info:["Apresentação em até <b>30 dias úteis</b> após o protocolo"]},
+ {n:"Obra",info:["Depois do manual de obra"]}];
+const CD_AGENDA=[
+ {data:"2026-12-14",titulo:"Grade e cozinha",desc:"Grade (desenho e cor) e 3D da cozinha e jantar",tipo:"Apresentação"},
+ {data:"2026-12-23",fim:"2027-01-08",titulo:"Recesso",desc:"Escritório fechado. Voltam em 11/01",tipo:"Recesso"},
+ {data:"2026-12-25",titulo:"Natal",tipo:"Feriado"},
+ {data:"2027-01-01",titulo:"Ano-novo",tipo:"Feriado"},
+ {data:"2027-01-16",titulo:"Fachada e materialidade",desc:"Fachada, gradil e materiais da casa",tipo:"Apresentação"},
+ {data:"2027-01-30",titulo:"Entrega final",desc:"Criativo completo: plantas cotadas, cortes, fachadas, cobertura, materiais e imagens 3D finais",tipo:"Entrega"}];
+const CD_TIPOS=["Apresentação","Entrega","Recesso","Feriado","Outro"];
+const cdAgenda=()=>(cfg().casaAgenda||CD_AGENDA).filter(a=>a.data).sort((a,b)=>a.data.localeCompare(b.data));
+const cdDate=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const DSEM=["dom","seg","ter","qua","qui","sex","sáb"];
+const cdDia=iso=>{const d=cdDate(iso);return d?String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"):""};
+/* módulo da grade: a cruz do T (barras e losangos) com os dois B espelhados */
+const GRADE_SVG=(c1,c2)=>`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='120' viewBox='0 0 80 120'><g fill='none' stroke='${c1}' stroke-width='3'><path d='M10 0V120M70 0V120M0 10H80M0 60H80M0 110H80'/></g><g fill='none' stroke='${c2}' stroke-width='3'><path d='M10 10C40 10 40 35 40 35S40 60 70 60M70 10C40 10 40 35 40 35S40 60 10 60M10 60C40 60 40 85 40 85S40 110 70 110M70 60C40 60 40 85 40 85S40 110 10 110'/></g><g fill='${c1}'><path d='M10 3l5 7-5 7-5-7zM70 3l5 7-5 7-5-7zM10 53l5 7-5 7-5-7zM70 53l5 7-5 7-5-7zM10 103l5 7-5 7-5-7zM70 103l5 7-5 7-5-7z'/></g></svg>`;
+const gradeBg=(c1,c2)=>`url("data:image/svg+xml,${encodeURIComponent(GRADE_SVG(c1,c2))}")`;
+function cdCal(ag){
+  const t=today();const last=ag.length?cdDate(ag[ag.length-1].fim||ag[ag.length-1].data):t;
+  const meses=[];let y=t.getFullYear(),m=t.getMonth();
+  for(let k=0;k<3;k++){meses.push([y,m]);if(y>last.getFullYear()||(y===last.getFullYear()&&m>=last.getMonth()))break;m++;if(m>11){m=0;y++}}
+  const marks=d=>{const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const out=[];
+    ag.forEach(a=>{const ini=a.data,fim=a.fim||a.data;if(iso>=ini&&iso<=fim)out.push(a)});return {iso,out}};
+  return meses.map(([yy,mm])=>{const first=new Date(yy,mm,1),dias=new Date(yy,mm+1,0).getDate();const cells=[];for(let i=0;i<first.getDay();i++)cells.push('<span class="cd-d vazio"></span>');
+    for(let d=1;d<=dias;d++){const dt=new Date(yy,mm,d);const {out}=marks(dt);const cls=[];
+      if(out.some(a=>a.tipo==="Recesso"))cls.push("rec");if(out.some(a=>a.tipo==="Feriado"))cls.push("fer");if(out.some(a=>a.tipo==="Apresentação"))cls.push("apr");if(out.some(a=>a.tipo==="Entrega"))cls.push("ent");if(+dt===+t)cls.push("hoje");if(dt.getDay()===0||dt.getDay()===6)cls.push("fds");
+      cells.push(`<span class="cd-d ${cls.join(" ")}" title="${h(out.map(a=>a.titulo).join(", "))}"><i>${d}</i></span>`)}
+    return `<div class="cd-mes"><div class="cd-mh"><b>${MES_LONGO[mm].toUpperCase()}</b><span>${yy}</span></div><div class="cd-sem">${["D","S","T","Q","Q","S","S"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cd-grid">${cells.join("")}</div></div>`}).join("");
+}
 function renderCasa(){
-  $("mTitle").textContent="Casa Dengo";$("mSub").textContent="Gastos com a construção da nossa casa";
+  $("mTitle").textContent="Casa Dengo";$("mSub").textContent="O projeto e os gastos da nossa casa";
   if(!S.ready.casa)return;
   const rows=Object.values(S.casa).sort((a,b)=>String(a.data||"9").localeCompare(String(b.data||"9")));
-  const add=E("new-casa",null,"+ Novo gasto","btn solid");
-  if(!rows.length){$("main").innerHTML=`<div class="panel"><img src="img/sapo-tijolo.webp" alt="" style="width:72px;height:auto"><h2>Nenhum gasto da obra ainda</h2><p class="muted">Cada gasto da construção que vocês lançarem aparece aqui, com totais por etapa e por origem do dinheiro.</p><div>${add}</div></div>`;return}
+  const W=canWrite,add=E("new-casa",null,"+ Novo gasto","btn cd-btn");
+  const e=+(cfg().projetoEtapa||0),t=today(),ag=cdAgenda();
+  const prox=ag.filter(a=>(a.tipo==="Apresentação"||a.tipo==="Entrega")&&cdDate(a.data)>=t)[0];
+  const recAgora=ag.find(a=>a.tipo==="Recesso"&&cdDate(a.data)<=t&&cdDate(a.fim||a.data)>=t);
+  const dias=prox?Math.round((cdDate(prox.data)-t)/864e5):null;
+  const hero=`<section class="cd-hero" style="--grade:${gradeBg("#E8E3DD","#CD5B4E")}">
+    <div class="cd-hero-in"><span class="cd-mono">CASA DENGO · BIANCA E THAIS · INDAIATUBA-SP</span>
+    <h2 class="cd-t">A NOSSA CASA</h2><p class="cd-it">Casa de vó com jeito de hoje</p>
+    <div class="cd-facts"><span>91 m² construídos</span><span>Terreno 140 m² · 7 × 20 m</span><span>Teto do financiamento R$ 400 mil</span></div>
+    <span class="cd-mono cd-by">PROJETO · ESTÚDIO MASCA</span></div><div class="cd-hero-art" aria-hidden="true"></div></section>`;
+  const etapas=`<section class="cd-sec" aria-label="Onde estamos no contrato"><span class="cd-mono">ETAPAS E PRAZOS</span><h2 class="cd-t2">ONDE ESTAMOS</h2><p class="cd-it">Etapas, prazos e o que vem a seguir</p>
+    <div class="cd-etapas">${CD_ETAPAS.map((x,i)=>{const st=i<e?"done":i===e?"now":"next";const tag=i<e?"CONCLUÍDA":i===e?"EM ANDAMENTO":"A SEGUIR";
+      const body=`${i===e?'<span class="cd-aqui">ESTAMOS AQUI</span>':""}<i class="cd-bar"></i><span class="cd-mono">ETAPA ${i+1}</span><b class="cd-en">${h(x.n.toUpperCase())}</b>${x.info.map(l=>`<span class="cd-info">${l}</span>`).join("")}<span class="cd-pill ${st}">${tag}</span>`;
+      return W?`<button type="button" class="cd-etapa ${st}" data-act="etapa" data-id="${i}" aria-pressed="${i===e}">${body}</button>`:`<div class="cd-etapa ${st}">${body}</div>`}).join("")}</div>
+    ${W?'<p class="cd-note">Toque numa etapa para marcar onde o projeto está.</p>':""}</section>`;
+  const cardCls={"Apresentação":"apr","Entrega":"ent","Recesso":"rec","Feriado":"fer","Outro":"out"};
+  const futuros=ag.filter(a=>a.tipo!=="Feriado"&&cdDate(a.fim||a.data)>=t);
+  const agenda=`<section class="cd-sec" aria-label="Nosso calendário"><div class="cd-row"><div><span class="cd-mono">AGENDA DO PROJETO</span><h2 class="cd-t2">NOSSO CALENDÁRIO</h2><p class="cd-it">Os próximos encontros, dia a dia</p></div>${W?E("cd-agenda",null,"Editar","btn cd-ghost"):""}</div>
+    ${prox?`<div class="cd-prox"><span class="cd-mono">${recAgora?"ESCRITÓRIO EM RECESSO · ":""}PRÓXIMO ENCONTRO</span><b class="cd-en">${h(prox.titulo.toUpperCase())}</b><span>${cdDia(prox.data)} · ${DSEM[cdDate(prox.data).getDay()]}${prox.desc?" · "+h(prox.desc):""}</span><span class="cd-count">${dias===0?"é hoje":dias===1?"amanhã":"faltam "+dias+" dias"}</span></div>`:""}
+    <div class="cd-cals">${cdCal(ag)}</div>
+    <div class="cd-leg"><span class="l-hoje">Hoje</span><span class="l-apr">Apresentação</span><span class="l-ent">Entrega final</span><span class="l-rec">Recesso do escritório</span><span class="l-fer">Feriado</span></div>
+    <div class="cd-cards">${futuros.map((a,k)=>`<div class="cd-card ${cardCls[a.tipo]||"out"}"><span class="cd-mono">${cdDia(a.data)}${a.fim?" A "+cdDia(a.fim):" · "+DSEM[cdDate(a.data).getDay()].toUpperCase()}</span><b class="cd-en">${h(a.titulo.toUpperCase())}</b>${a.desc?`<span>${h(a.desc)}</span>`:""}</div>`).join("")||'<p class="cd-note">Nenhum encontro marcado. Toquem em “Editar” para lançar os próximos.</p>'}</div></section>`;
+  if(!rows.length){$("main").innerHTML=`<div class="cd">${hero}${etapas}${agenda}<section class="cd-sec"><span class="cd-mono">GASTOS DA OBRA</span><h2 class="cd-t2">NENHUM GASTO AINDA</h2><p>Cada gasto da construção que vocês lançarem aparece aqui, com totais por etapa e por origem do dinheiro.</p><div>${add}</div></section></div>`;return}
   const tot=rows.reduce((s,r)=>s+n(r.valor),0),pago=rows.filter(r=>r.pago).reduce((s,r)=>s+n(r.valor),0);
   const pend=rows.filter(r=>!r.pago),pendV=pend.reduce((s,r)=>s+n(r.valor),0);
-  const etapas=["Todas",...new Set(rows.map(r=>r.etapa||"—"))];if(!etapas.includes(S.casaEtapa))S.casaEtapa="Todas";
+  const etapasG=["Todas",...new Set(rows.map(r=>r.etapa||"—"))];if(!etapasG.includes(S.casaEtapa))S.casaEtapa="Todas";
   const list=rows.filter(r=>S.casaEtapa==="Todas"||(r.etapa||"—")===S.casaEtapa);
   const big=rows.filter(r=>n(r.valor)).sort((a,b)=>n(b.valor)-n(a.valor))[0];
   const anoRef=(rows.find(r=>r.data)||{data:isoToday()}).data.slice(0,4);const mesLbl=r=>r.data?MES_LONGO[+r.data.slice(5,7)-1]+" "+r.data.slice(0,4):(r.mes?r.mes.trim()+" "+anoRef:"—");
   const withMes=rows.map(r=>({...r,mesL:mesLbl(r)}));
-  $("main").innerHTML=`
-  <section class="panel" aria-label="Resumo da obra">
-   <div class="ph"><div><div class="eyebrow">Projeto Estúdio Masca</div><h2>Casa semi-térrea</h2></div>${add}</div>
-   
-   <div class="facts"><span>91 m² construídos</span><span>Terreno 140 m² · 7 × 20 m</span><span>Teto do financiamento R$ 400 mil</span></div>
-   <div style="display:grid;gap:8px"><h3>Linha do tempo do projeto</h3><div class="timeline">${ETAPAS.map(([n,t],i)=>{const e=+(cfg().projetoEtapa||0);const cls=i<e?"done":i===e?"now":"";const inner=`<span class="small">${n}${i===e?" · estamos aqui":i<e?" · concluída":""}</span><b>${t}</b>`;return canWrite?`<button type="button" class="stage ${cls}" data-act="etapa" data-id="${i}" aria-pressed="${i===e}">${inner}</button>`:`<div class="stage ${cls}">${inner}</div>`}).join("")}</div>${canWrite?'<p class="note">Toque numa etapa para marcar onde o projeto está.</p>':""}</div>
+  const dt=r=>{const d=cdDate(r.data);return d?String(d.getDate()).padStart(2,"0")+" "+MES[d.getMonth()].toLowerCase()+" "+String(d.getFullYear()).slice(2):(r.mes||"—")};
+  $("main").innerHTML=`<div class="cd">${hero}${etapas}${agenda}
+  <section class="cd-sec" aria-label="Gastos da obra"><div class="cd-row"><div><span class="cd-mono">GASTOS DA OBRA</span><h2 class="cd-t2">QUANTO JÁ FOI</h2><p class="cd-it">Tudo o que saiu para a casa</p></div>${add}</div>
    <div class="figs">
-    <div class="fig" style="--c:var(--futuro)"><span class="eyebrow">Já pago</span><span class="v">${R(pago)}</span><span class="p">${rows.filter(r=>r.pago).length} lançamentos</span></div>
-    <div class="fig" style="--c:var(--livre)"><span class="eyebrow">Pendente</span><span class="v">${pendV?R(pendV):"–"}</span><span class="p">${pend.length} ${pend.length===1?"item":"itens"}${pend.some(p=>!n(p.valor))?", "+pend.filter(p=>!n(p.valor)).length+" sem valor":""}</span></div>
-    <div class="fig" style="--c:var(--desp)"><span class="eyebrow">Total lançado</span><span class="v">${R(tot)}</span><span class="p">${rows.length} itens</span></div>
-    ${big?`<div class="fig" style="--c:var(--accent)"><span class="eyebrow">Maior gasto</span><span class="v">${R(big.valor)}</span><span class="p">${h(big.item)} · ${P(n(big.valor)/(tot||1))}</span></div>`:""}
-   </div>
-  </section>
+    <div class="fig" style="--c:#4A3832"><span class="eyebrow">Já pago</span><span class="v">${R(pago)}</span><span class="p">${rows.filter(r=>r.pago).length} lançamentos</span></div>
+    <div class="fig" style="--c:#CD5B4E"><span class="eyebrow">Pendente</span><span class="v">${pendV?R(pendV):"–"}</span><span class="p">${pend.length} ${pend.length===1?"item":"itens"}${pend.some(p=>!n(p.valor))?", "+pend.filter(p=>!n(p.valor)).length+" sem valor":""}</span></div>
+    <div class="fig" style="--c:#A9C3A4"><span class="eyebrow">Total lançado</span><span class="v">${R(tot)}</span><span class="p">${rows.length} itens</span></div>
+    ${big?`<div class="fig" style="--c:#E0B89A"><span class="eyebrow">Maior gasto</span><span class="v">${R(big.valor)}</span><span class="p">${h(big.item)} · ${P(n(big.valor)/(tot||1))}</span></div>`:""}
+   </div></section>
   ${secCasaOrc(rows)}
   <div class="grid3">
    <section class="panel"><div><div class="eyebrow">Por etapa</div><h3>Quanto cada fase custou</h3></div>${bars(groupSum(rows,"etapa"),tot,"--futuro")}</section>
-   <section class="panel"><div><div class="eyebrow">De onde saiu</div><h3>Origem do dinheiro</h3></div>${bars(groupSum(rows,"origem"),tot,"--hoje")}</section>
+   <section class="panel"><div><div class="eyebrow">De onde saiu</div><h3>Pago com</h3></div>${bars(groupSum(rows,"origem"),tot,"--hoje")}</section>
    <section class="panel"><div><div class="eyebrow">Por mês</div><h3>Ritmo dos gastos</h3></div>${bars(groupSum(withMes,"mesL"),tot,"--accent")}</section>
   </div>
   <section class="panel" aria-label="Lançamentos da obra">
    <div class="ph"><div><div class="eyebrow">Lançamentos</div><h2>${list.length} ${list.length===1?"item":"itens"} · ${R(list.reduce((s,r)=>s+n(r.valor),0))}</h2></div></div>
-   <div class="filters" role="group" aria-label="Filtrar por etapa">${etapas.map(e=>`<button type="button" data-etapa="${h(e)}" aria-pressed="${e===S.casaEtapa}">${h(e)}</button>`).join("")}</div>
-   <div class="tbl"><table><thead><tr><th>Data</th><th>Etapa</th><th>Item</th><th>Fornecedor</th><th>Saiu de</th><th class="num">Valor</th><th class="num">% do total</th><th>Status</th><th></th></tr></thead><tbody>
-   ${list.map(r=>`<tr><td class="muted">${h(r.data?fmtDate(r.data):(r.mes||"—"))}</td><td class="muted small">${h(r.etapa||"—")}</td><td><b>${h(r.item)}</b>${(r.anexos||[]).map((x,i)=>`<button type="button" class="clip" data-act="anexo" data-id="${h(x.path)}" title="${h(x.nome||"Comprovante")}" aria-label="Abrir comprovante ${i+1} de ${h(r.item)}">📎</button>`).join("")}</td><td class="muted small">${h(r.forn||"—")}</td><td class="muted small">${h(r.origem||"—")}</td><td class="num">${n(r.valor)?R(r.valor):"–"}</td><td class="num muted">${n(r.valor)?P(n(r.valor)/(tot||1)):"–"}</td><td>${r.pago?'<span class="pill ok">Pago</span>':'<span class="pill warn">Pendente</span>'}</td><td>${E("edit-casa",r.id,"Editar")}</td></tr>`).join("")}
-   </tbody></table></div>
-  </section>`;
+   <div class="filters" role="group" aria-label="Filtrar por etapa">${etapasG.map(x=>`<button type="button" data-etapa="${h(x)}" aria-pressed="${x===S.casaEtapa}">${h(x)}</button>`).join("")}</div>
+   <ul class="cd-lanc">${list.map(r=>`<li${W?` data-act="edit-casa" data-id="${h(r.id)}" role="button" tabindex="0"`:""}><div><b>${h(r.item)}</b>${(r.anexos||[]).map((x,i)=>`<button type="button" class="clip" data-act="anexo" data-id="${h(x.path)}" title="${h(x.nome||"Comprovante")}" aria-label="Abrir comprovante ${i+1} de ${h(r.item)}">📎</button>`).join("")}<span class="muted small">${[dt(r),r.etapa,r.forn,r.origem].filter(x=>x&&x!=="—").map(h).join(" · ")}</span></div><div class="num"><b>${n(r.valor)?R(r.valor):"–"}</b>${r.pago?'<span class="small cd-ok">pago</span>':'<span class="small cd-pend">pendente</span>'}</div></li>`).join("")}</ul>
+  </section></div>`;
 }
-
 /* ---------- modal forms ---------- */
 let modalClose=null;
 /* rascunho: o que foi digitado num formulário fica guardado se o app fechar no meio */
@@ -1711,6 +1824,10 @@ document.addEventListener("click",async e=>{
       if(d.grupo==="Futuro"&&pote&&falta>0){const cid=uid("c");await put("caixa",cid,{id:cid,data:isoToday(),pote:d.destino,tipo:"Aporte",valor:falta,obs:"Futuro de "+midLabel(d.month)});toast(R(falta)+" transferidos e lançados na caixinha "+d.destino)}else toast("Marcado como transferido");return}
     if(act==="new-caixa")return caixaForm(null,id);
     if(act==="edit-caixa")return caixaForm(S.caixa[id]);
+    if(act==="cd-agenda")return openList({title:"Calendário do projeto",note:"Encontros, entregas, recesso e feriados. “Até” só para períodos (como o recesso).",
+      cols:[{k:"data",label:"Data",type:"date"},{k:"fim",label:"Até",type:"date",only:r=>r.tipo==="Recesso"},{k:"titulo",label:"O quê"},{k:"desc",label:"Detalhes"},{k:"tipo",label:"Tipo",type:"select",options:CD_TIPOS}],
+      rows:cdAgenda().map(a=>({data:a.data||"",fim:a.fim||"",titulo:a.titulo||"",desc:a.desc||"",tipo:a.tipo||"Apresentação"})),
+      onSave:async r=>{await saveConfig({casaAgenda:r.filter(x=>x.data&&x.titulo).map(x=>({data:x.data,titulo:x.titulo,tipo:x.tipo,...(x.fim?{fim:x.fim}:{}),...(x.desc?{desc:x.desc}:{})}))});toast("Calendário salvo")}});
     if(act==="new-casa")return casaForm(null);
     if(act==="edit-casa")return casaForm(S.casa[id]);
     if(act==="add-cat"){await saveConfig({categorias:[...(cfg().categorias||[]),id]});toast("Categoria adicionada");return}
