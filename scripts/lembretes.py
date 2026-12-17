@@ -214,7 +214,7 @@ def main():
     else:
         msgs = build(db, today)
     if "--mensagem" in sys.argv:  # recado avulso, escrito na hora
-        msgs = [{"title": NOME, "body": sys.argv[sys.argv.index("--mensagem") + 1], "tag": "recado", "url": "./"}]
+        msgs = [{"title": NOME, "body": sys.argv[sys.argv.index("--mensagem") + 1], "tag": "recado-" + datetime.datetime.now().strftime("%H%M%S"), "url": "./"}]
     if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
         msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a Iara, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
@@ -236,7 +236,8 @@ def main():
             msg = {k: v for k, v in msg.items() if not k.startswith("_")}
             try:
                 webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]}, data=json.dumps(msg, ensure_ascii=False),
-                        vapid_private_key=vapid["private"], vapid_claims={"sub": vapid.get("sub") or SITE}, ttl=12 * 3600)
+                        vapid_private_key=vapid["private"], vapid_claims={"sub": vapid.get("sub") or SITE}, ttl=12 * 3600,
+                        headers={"Urgency": "high"})
                 ok += 1
             except WebPushException as e:
                 fail += 1
