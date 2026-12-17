@@ -94,7 +94,6 @@ RECADOS = [
     "O que você quer agradecer à outra essa semana? Às vezes a gente sente e esquece de dizer.",
     "Cada real guardado é um jeito silencioso de dizer: eu acredito no nosso futuro.",
     "Lembrete de sexta: vocês são um time muito bom.",
-    "Se o mês fosse uma foto, qual seria? Escolham juntas.",
     "Dinheiro organizado é tempo e calma pra viver o que importa. E o que importa, hoje, é vocês duas.",
 ]
 
