@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171109";</script>
+<script>window.APP_VERSION="202612171116";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -394,12 +394,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .spl-c{position:absolute;left:0;width:92px;height:26px;border-radius:50%;background:#FFD23F;box-shadow:0 6px 0 #D99A12,inset 0 0 0 3px #E0A21A;transform:translateY(-70vh);animation:splC .35s cubic-bezier(.5,0,.8,.6) forwards}
 .spl-c.c1{bottom:6px;animation-delay:.05s}.spl-c.c2{bottom:22px;animation-delay:.3s}.spl-c.c3{bottom:38px;animation-delay:.55s}
 @keyframes splC{80%{transform:translateY(0) scale(1.06,.9)}100%{transform:none}}
-.spl-iara{position:absolute;width:78px;height:auto;left:-80px;bottom:-2px;opacity:0;transform:translateX(24px);animation:splI .5s cubic-bezier(.2,.8,.2,1) 1.65s forwards}
-@keyframes splI{to{opacity:1;transform:none}}
+.spl-iara{position:absolute;width:140px;height:140px;left:-122px;bottom:-9px;background:url(img/iara-chega.webp) 0 0/1120px 140px no-repeat;opacity:0;animation:splIo .01s linear 1.45s forwards,splIf 1.12s steps(7,end) 1.45s forwards}
+@keyframes splIo{to{opacity:1}}
+@keyframes splIf{to{background-position:-980px 0}}
 .spl-word{display:flex;font-family:var(--f-display);font-weight:800;font-size:52px;line-height:1;letter-spacing:-.035em;color:#1F4D2C}
 .spl-word span{display:inline-block;opacity:0;transform:translateY(.35em);animation:splL .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(1.35s + var(--i)*35ms)}
 @keyframes splL{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.splash{background:var(--paper)}.spl-water{display:none}.spl-c,.spl-iara,.spl-word span{animation:none;opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.splash{background:var(--paper)}.spl-water{display:none}.spl-c,.spl-iara,.spl-word span{animation:none;opacity:1;transform:none}.spl-iara{background-position:-980px 0}}
 .splash p{font-family:var(--f-display);font-weight:700;font-size:22px;margin:8px 0 0;color:var(--ink)}
 @keyframes spl{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
 .expand{justify-self:start}
@@ -515,7 +516,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 </head>
 <body>
 
-<div id="splash" class="splash" role="status" aria-label="Abrindo o brejinho"><i class="spl-water"></i><div class="spl-lock" aria-hidden="true"><div class="spl-pile"><i class="spl-c c1"></i><i class="spl-c c2"></i><i class="spl-c c3"></i><img class="spl-iara" src="img/sapo-meditando.webp?v=2" alt=""></div><div class="spl-word"><span style="--i:0">b</span><span style="--i:1">r</span><span style="--i:2">e</span><span style="--i:3">j</span><span style="--i:4">i</span><span style="--i:5">n</span><span style="--i:6">h</span><span style="--i:7">o</span></div></div></div>
+<div id="splash" class="splash" role="status" aria-label="Abrindo o brejinho"><i class="spl-water"></i><div class="spl-lock" aria-hidden="true"><div class="spl-pile"><i class="spl-c c1"></i><i class="spl-c c2"></i><i class="spl-c c3"></i><i class="spl-iara"></i></div><div class="spl-word"><span style="--i:0">b</span><span style="--i:1">r</span><span style="--i:2">e</span><span style="--i:3">j</span><span style="--i:4">i</span><span style="--i:5">n</span><span style="--i:6">h</span><span style="--i:7">o</span></div></div></div>
 <script>
 /* a abertura aparece sempre e fica pelo menos uma volta inteira do gif (3,15 s) */
 window.__splT0=Date.now();
@@ -1491,7 +1492,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("modalRoot").firs
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 
 /* ---------- boot ---------- */
-let splT=null;function hideSplash(){const sp=$("splash");if(!sp||sp.hidden||sp.classList.contains("out")||splT)return;const wait=Math.max(0,(window.__splT0||0)+2700-Date.now());splT=setTimeout(()=>{sp.classList.add("out");setTimeout(()=>{sp.hidden=true},380)},wait)}
+let splT=null;function hideSplash(){const sp=$("splash");if(!sp||sp.hidden||sp.classList.contains("out")||splT)return;const wait=Math.max(0,(window.__splT0||0)+3000-Date.now());splT=setTimeout(()=>{sp.classList.add("out");setTimeout(()=>{sp.hidden=true},380)},wait)}
 function setSync(state,text){$("sync").dataset.s=state;$("syncTxt").textContent=text}
 render();
 (async()=>{
