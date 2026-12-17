@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171205";</script>
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
+<script>window.APP_VERSION="202612171210";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -663,7 +664,7 @@ const r2=x=>Math.round(x*100)/100;
 const $=id=>document.getElementById(id);
 const TIPOS=["Fixa","Variável","Parcela"];
 const AV={bianca:"img/bianca.webp",thais:"img/thais.webp"};
-function who(t){t=String(t||"");return /bianca|\bbia\b/i.test(t)?"bianca":/thais/i.test(t)?"thais":null}
+function who(t){t=String(t||"");return /bianca|\bbia\b/i.test(t)?"bianca":/thais/i.test(t)?"thais":/@/.test(t)?"thais":null}  /* só as duas usam o app */
 function av(t,cls){const w=who(t);return w?`<img class="av ${cls||""}" src="${AV[w]}" alt="">`:""}
 const CAIXA_TIPOS=["Aporte","Retirada","Rendimento","Saldo inicial","Transferência"];
 
@@ -818,7 +819,7 @@ function secHome(m){checkPushState();
    </section>
    <nav class="qa" aria-label="Atalhos">${qa.filter(q=>q[0]).map(([o,ic,l])=>`${o}<span class="qi">${qi(ic)}</span><span>${l}</span>${o.startsWith("<a")?"</a>":"</button>"}`).join("")}</nav>
    
-   ${reu?"":`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`}
+   ${reu?"":(()=>{const sv=mtSaved(m.mid);return sv?`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Continuar reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Vocês pararam no passo ${sv.st+1} de ${MT.length}: ${h(MT[sv.st])}</span></span><span class="rv">Continuar</span><span class="chev" aria-hidden="true">›</span></a>`:`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`})()}
    <div class="rows">
     ${row("#orcamento/contas","sapo-pago","Contas do mês",prox?`Próxima: ${h(prox.item)} · dia ${prox.dia}`:(nP===m.bills.length&&nP?"Tudo pago 🎉":"Sem vencimentos pela frente"),`${nP} de ${m.bills.length}`,bar(pagoV/(tot||1)))}
     ${row("#orcamento/destinos","sapo-moeda","Destinos do saldo",k.livre>0.5?`${R(k.livre)} ainda sem destino`:`${R(real)} transferidos`,`${P(real/(plan||1))}`,bar(real/(plan||1),"var(--accent)"))}
@@ -843,7 +844,7 @@ function secAgora(m){
   if(!canWrite)return"";
   const r=reuniaoFeita(m.mid);
   if(r)return `<div class="meetbar done"><div><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())} feita ✓</b><span class="muted small">${r.em?"Fechada em "+h(fmtDate(r.em))+". ":""}Tudo combinado para este mês.</span></div></div>`;
-  return `<div class="meetbar"><div><b>Reunião do mês</b><span class="muted small">Passo a passo: renda, contas, destinos, Caixinha e próximo mês.</span></div><a class="btn solid" href="#reuniao" data-act="mt-start">Começar reunião</a></div>`;
+  return `<div class="meetbar"><div><b>Reunião do mês</b><span class="muted small">Passo a passo: renda, contas, destinos, investimentos e próximo mês.</span></div><a class="btn solid" href="#reuniao" data-act="mt-start">Começar reunião</a></div>`;
 }
 const ONDE=["Mercado","Feira","Limpeza","Higiene","Farmácia","Pet","Casa","Outro"];
 /* subcategorias automáticas dentro de Mercado */
@@ -1009,12 +1010,16 @@ function confetti(){
   const t0=performance.now();(function f(t){const el=t-t0;g.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.max(0,1-el/3200);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()});if(el<3200)requestAnimationFrame(f);else cv.remove()})(t0);
 }
 /* (1) modo reunião */
-const MT=["Renda","Contas","Destinos","Caixinha","Próximo mês"];
+const MT=["Renda","Contas","Destinos","Investimentos","Próximo mês"];
 /* a reunião conta como feita quando foi encerrada no app, ou (meses antigos) quando o mês seguinte já foi criado */
 function reuniaoFeita(mid){const r=(S.months[mid]||{}).reuniao;if(r&&r.feita===false)return null;if(r&&r.feita)return r;return S.months[nextMid(mid)]?{feita:true}:null}
 function marcarReuniao(mid){if(!canWrite||!S.months[mid])return;const r=(S.months[mid]||{}).reuniao;if(r&&r.feita)return;saveMonth(mid,{reuniao:{feita:true,em:isoToday()}}).catch(()=>{})}
+/* reunião em andamento: guarda o passo para continuar depois */
+function mtSaved(mid){try{const x=JSON.parse(localStorage.getItem("orc-mt")||"null");return x&&x.mid===mid&&!reuniaoFeita(mid)?x:null}catch(e){return null}}
+function mtSave(mid,st){try{localStorage.setItem("orc-mt",JSON.stringify({mid,st,em:Date.now()}))}catch(e){}}
+function mtClear(){try{localStorage.removeItem("orc-mt")}catch(e){}}
 function renderReuniao(m){
-  const st=Math.max(0,Math.min(MT.length-1,S.mt||0));
+  const st=Math.max(0,Math.min(MT.length-1,S.mt||0));if(!reuniaoFeita(m.mid))mtSave(m.mid,st);
   $("mTitle").textContent="Reunião · "+midLabel(m.mid);$("mSub").textContent="Passo "+(st+1)+" de "+MT.length+": "+MT[st];
   const nP=m.bills.filter(b=>b.pago).length,falta=m.dist.reduce((s,d)=>s+Math.max(0,n(d.plan)-n(d.real)),0);
   const nx=nextMid(m.mid),exists=!!S.months[nx];
@@ -1022,10 +1027,10 @@ function renderReuniao(m){
     ()=>`<p class="note mtip">Confiram a renda do mês. Se algo mudou, toquem em “Editar renda”.</p>`+secMes(m)+secDecimo(m),
     ()=>`<p class="note mtip">Marquem o que já foi pago e atualizem os valores que mudaram (toque no nome da conta). Ao lado aparece quanto foi no mês anterior.</p>`+secBills(m),
     ()=>`<p class="note mtip">Confiram a destinos do saldo e marquem o que já foi transferido.</p>`+secDist(m),
-    ()=>`<p class="note mtip">Vejam como está a Caixinha e lancem transferências entre potes, se precisar.</p>`+secMetas(m),
+    ()=>`<p class="note mtip">Vejam como estão os investimentos e lancem transferências entre caixinhas, se precisar.</p>`+secMetas(m),
     ()=>`<section class="panel"><div class="eyebrow">Fechamento de ${h(midLabel(m.mid))}</div>
       ${ok?`<div class="alert ok" style="font-size:15px">🎉 <b>Objetivos do mês cumpridos!</b> Todas as contas pagas e o saldo todo destinado. ${canWrite?`<button type="button" class="icon linkbtn" data-act="party">Comemorar de novo</button>`:""}</div>`:`<div class="alert">Para fechar com chave de ouro, falta: ${[nP<m.bills.length?(m.bills.length-nP)+" conta(s) sem marcar como paga":"",falta>0.005?R(falta)+" do saldo para transferir":""].filter(Boolean).join(" e ")}.</div>`}
-      <div class="list"><div><span>Contas pagas</span><b>${nP} de ${m.bills.length}</b></div><div><span>Falta transferir do saldo</span><b>${falta>0.005?R(falta):"Nada"}</b></div><div><span>Caixinha</span><b>${R(caixaModel().total)}</b></div></div>
+      <div class="list"><div><span>Contas pagas</span><b>${nP} de ${m.bills.length}</b></div><div><span>Falta transferir do saldo</span><b>${falta>0.005?R(falta):"Nada"}</b></div><div><span>Investimentos</span><b>${R(caixaModel().total)}</b></div></div>
       <div class="acts">${exists?`<button type="button" class="btn solid" data-act="mt-goto" data-id="${nx}">Ir para ${h(midLabel(nx))}</button>`:`<button type="button" class="btn solid" data-act="mt-next">Criar ${h(midLabel(nx))}</button>`}<button type="button" class="btn ghost" data-act="fechar">Baixar planilha do mês</button></div>
       <p class="note">${exists?h(midLabel(nx))+" já existe.":"Cria "+h(midLabel(nx))+" com as contas recorrentes e as próximas parcelas, com “Pago” e “Realizado” zerados."}</p></section>`];
   const ok=m.bills.length>0&&nP===m.bills.length&&falta<0.005;
@@ -1401,7 +1406,12 @@ function renderCasa(){
 
 /* ---------- modal forms ---------- */
 let modalClose=null;
-function closeModal(){$("modalRoot").replaceChildren();if(modalClose){const f=modalClose;modalClose=null;try{f.focus()}catch(e){}}}
+/* rascunho: o que foi digitado num formulário fica guardado se o app fechar no meio */
+let DRAFT=null;
+function draftGet(k){try{const x=JSON.parse(localStorage.getItem("orc-draft")||"null");return x&&x.k===k&&Date.now()-x.em<3*864e5?x.v:null}catch(e){return null}}
+function draftPut(k,v){try{localStorage.setItem("orc-draft",JSON.stringify({k,v,em:Date.now()}))}catch(e){}}
+function draftClear(){DRAFT=null;try{localStorage.removeItem("orc-draft")}catch(e){}}
+function closeModal(){draftClear();$("modalRoot").replaceChildren();if(modalClose){const f=modalClose;modalClose=null;try{f.focus()}catch(e){}}}
 function fieldHtml(f,val){
   const id="f_"+f.k;const v=val==null?"":val;
   if(f.type==="bool")return `<div class="field ${f.full?"full":""}"${f.showIf?` data-show="${h(f.showIf.k)}=${h(f.showIf.v)}"`:""}><label class="toggle"><input type="checkbox" id="${id}" ${v?"checked":""}> ${h(f.label)}</label></div>`;
@@ -1417,6 +1427,8 @@ function fieldHtml(f,val){
 }
 function openForm({title,fields,value,onSave,onDelete,note,deleteChoices}){
   modalClose=document.activeElement;
+  const dk="f|"+title+"|"+(value&&value.id||"");const dv=draftGet(dk);
+  if(dv){value={...value};fields.forEach(f=>{if(f.type!=="file"&&f.k in dv)value[f.k]=dv[f.k]});note=(note?note+" ":"")+"Recuperamos o que vocês tinham começado a preencher."}
   $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><form class="modal" id="mform" role="dialog" aria-modal="true" aria-labelledby="mtitle" novalidate>
    <h2 id="mtitle">${h(title)}</h2>${note?`<p class="note">${note}</p>`:""}
    <div class="form">${fields.map(f=>fieldHtml(f,value[f.k])).join("")}</div>
@@ -1430,6 +1442,8 @@ function openForm({title,fields,value,onSave,onDelete,note,deleteChoices}){
     $("msave").disabled=true;try{await onSave(out);closeModal()}catch(err){$("msave").disabled=false;$("merr").hidden=false;$("merr").textContent=errMsg(err)}});
   const syncShow=()=>form.querySelectorAll("[data-show]").forEach(d=>{const [k,v]=d.dataset.show.split("=");const el=$("f_"+k);const cur=el?(el.type==="checkbox"?String(el.checked):el.value):"";d.hidden=cur!==v});
   syncShow();form.addEventListener("change",syncShow);
+  DRAFT=dk;const keep=()=>{if(DRAFT!==dk)return;const o={};fields.forEach(f=>{const el=$("f_"+f.k);if(!el||f.type==="file")return;o[f.k]=f.type==="bool"?el.checked:el.value});draftPut(dk,o)};
+  form.addEventListener("input",keep);form.addEventListener("change",keep);
   if(deleteChoices){$("mdel").addEventListener("click",()=>{const box=document.createElement("div");box.className="alert";box.style.display="grid";box.style.gap="10px";
     box.innerHTML=`<b>${h(deleteChoices.q)}</b><div class="acts">${deleteChoices.opts.map((o,i)=>`<button type="button" class="btn ${i===0?"danger":"ghost"}" data-dc="${i}">${h(o.label)}</button>`).join("")}<button type="button" class="btn ghost" data-dc="x">Cancelar</button></div>`;
     $("mdel").parentElement.parentElement.before(box);$("mdel").disabled=true;
@@ -1439,7 +1453,8 @@ function openForm({title,fields,value,onSave,onDelete,note,deleteChoices}){
 }
 function openList({title,cols,rows,onSave,note}){
   modalClose=document.activeElement;
-  let data=rows.map(r=>({...r}));
+  const dk="l|"+title;const dv=draftGet(dk);
+  let data=(dv&&Array.isArray(dv)?dv:rows).map(r=>({...r}));if(dv)note=(note?note+" ":"")+"Recuperamos o que vocês tinham começado a preencher.";
   const draw=()=>{$("lbody").innerHTML=data.map((r,i)=>`<tr>${cols.map(c=>c.only&&!c.only(r)?`<td class="nil"></td>`:`<td data-l="${h(c.label)}">${c.type==="select"?`<select data-i="${i}" data-k="${c.k}" aria-label="${h(c.label)}">${c.options.map(o=>`<option ${String(o)===String(r[c.k])?"selected":""}>${h(o)}</option>`).join("")}</select>`:`<input data-i="${i}" data-k="${c.k}" aria-label="${h(c.label)}" ${c.type==="money"?'inputmode="decimal"':""} ${c.type==="date"?'type="date"':""} value="${h(c.type==="money"?(r[c.k]===""||r[c.k]==null?"":String(r2(n(r[c.k]))).replace(".",",")):(r[c.k]==null?"":r[c.k]))}">`}</td>`).join("")}<td><button type="button" class="icon" data-del="${i}" aria-label="Remover linha">✕</button></td></tr>`).join("")};
   $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><form class="modal wide" id="lform" role="dialog" aria-modal="true" aria-labelledby="ltitle" novalidate>
    <h2 id="ltitle">${h(title)}</h2>${note?`<p class="note">${note}</p>`:""}
@@ -1449,9 +1464,11 @@ function openList({title,cols,rows,onSave,note}){
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close="1">Cancelar</button><button type="submit" class="btn solid" id="lsave">Salvar</button></div></form></div>`;
   draw();
   const form=$("lform");
-  form.addEventListener("input",e=>{const t=e.target;if(t.dataset.i!=null)data[+t.dataset.i][t.dataset.k]=t.value});
-  form.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){data.splice(+d.dataset.del,1);draw()}});
-  $("ladd").addEventListener("click",()=>{const r={};cols.forEach(c=>r[c.k]=c.type==="select"?c.options[0]:"");data.push(r);draw()});
+  DRAFT=dk;const keep=()=>{if(DRAFT===dk)draftPut(dk,data)};
+  form.addEventListener("input",e=>{const t=e.target;if(t.dataset.i!=null){data[+t.dataset.i][t.dataset.k]=t.value;keep()}});
+  form.addEventListener("change",e=>{const t=e.target;if(t.dataset.i!=null){data[+t.dataset.i][t.dataset.k]=t.value;keep()}});
+  form.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){data.splice(+d.dataset.del,1);draw();keep()}});
+  $("ladd").addEventListener("click",()=>{const r={};cols.forEach(c=>r[c.k]=c.type==="select"?c.options[0]:"");data.push(r);draw();keep()});
   form.addEventListener("submit",async e=>{e.preventDefault();
     const clean=data.filter(r=>cols.some(c=>String(r[c.k]||"").trim()&&c.type!=="select")).map(r=>{const o={};cols.forEach(c=>o[c.k]=c.type==="money"?r2(n(r[c.k])):String(r[c.k]==null?"":r[c.k]).trim());return o});
     $("lsave").disabled=true;try{await onSave(clean);closeModal()}catch(err){$("lsave").disabled=false;$("lerr").hidden=false;$("lerr").textContent=errMsg(err)}});
@@ -1617,7 +1634,7 @@ function openFechar(){
   modalClose=document.activeElement;
   $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ftitle">
    <h2 id="ftitle">Fechar ${h(lbl)}</h2>
-   <div class="list"><div><span>Renda</span><b>${R(m.kpi.renda)}</b></div><div><span>Despesas</span><b>${R(m.kpi.desp)} · ${P(m.kpi.desp/(m.kpi.renda||1))}</b></div><div><span>Futuro / O hoje</span><b>${R(m.kpi.futuro)} / ${R(m.kpi.hoje)}</b></div><div><span>Caixinha</span><b>${R(caixaModel().total)}</b></div></div>
+   <div class="list"><div><span>Renda</span><b>${R(m.kpi.renda)}</b></div><div><span>Despesas</span><b>${R(m.kpi.desp)} · ${P(m.kpi.desp/(m.kpi.renda||1))}</b></div><div><span>Futuro / O hoje</span><b>${R(m.kpi.futuro)} / ${R(m.kpi.hoje)}</b></div><div><span>Investimentos</span><b>${R(caixaModel().total)}</b></div></div>
    ${unpaid||pend?`<div class="alert">${unpaid?unpaid+" conta(s) ainda sem “Pago”. ":""}${pend?pend+" destino(s) do saldo sem transferência completa.":""} Vocês podem gerar assim mesmo.</div>`:`<div class="alert ok">Todas as contas pagas e o saldo destinado.</div>`}
    <div class="acts"><button type="button" class="btn solid" id="gDl">Baixar planilha (.xlsx)</button></div>
    <p class="note">Depois de baixar, abra o arquivo no Google Drive (Novo → Upload de arquivo) para ele virar uma planilha.</p>
@@ -1653,7 +1670,7 @@ document.addEventListener("click",async e=>{
      <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close="1">Cancelar</button></div></div></div>`;return}
   const pv=e.target.closest("[data-priv]");if(pv){closeModal();setPriv(pv.dataset.priv);return}
   const mtb=e.target.closest("[data-mt]");if(mtb){S.mt=+mtb.dataset.mt;render();window.scrollTo(0,0);return}
-  if(e.target.closest("[data-act=mt-start]")){S.mt=0}
+  if(e.target.closest("[data-act=mt-start]")){const sv=mtSaved(S.cur);S.mt=sv?sv.st:0}
   const g=e.target.closest("[data-go]");if(g){const el=document.getElementById(g.dataset.go);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
   const a=e.target.closest("[data-act]");if(!a)return;
   const act=a.dataset.act,id=a.dataset.id;
@@ -1718,7 +1735,7 @@ document.addEventListener("click",async e=>{
       const rows=cur.length?cur:[...new Set([...known,"Fundação","Estrutura","Alvenaria","Cobertura","Instalações","Acabamento"])].map(e=>({etapa:e,previsto:""}));
       return openList({title:"Orçamento da obra por etapa",note:"Quanto vocês preveem gastar em cada etapa. Os gastos lançados entram sozinhos na etapa com o mesmo nome.",cols:[{k:"etapa",label:"Etapa"},{k:"previsto",label:"Previsto (R$)",type:"money"}],rows,onSave:async r=>{await saveConfig({casaOrc:r});toast("Orçamento da obra salvo")}})}
     if(act==="anexo"){const w=window.open("","_blank");try{const u=await FILES.url(id);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();toast("Não foi possível abrir o comprovante.")}return}
-    if(act==="mt-next"){marcarReuniao(S.cur);await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
+    if(act==="mt-next"){marcarReuniao(S.cur);mtClear();await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
     if(act==="lock-on"){try{await lockEnable()}catch(err){toast("Não deu para ligar o Face ID neste aparelho.")}return}
     if(act==="lock-off"){lockDisable();return}
     if(act==="pl-new")return planoForm(null);
@@ -1730,8 +1747,8 @@ document.addEventListener("click",async e=>{
     if(act==="pushnudge-off"){try{localStorage.setItem("orc-pushnudge","off")}catch(e){}render();return}
     if(act==="push-on"){try{await pushOn()}catch(err){toast("Não deu para ativar: "+(err&&err.message||err))}return}
     if(act==="push-off"){try{await pushOff()}catch(err){toast("Não deu para desativar")}return}
-    if(act==="mt-fim"){const ja=reuniaoFeita(S.cur);marcarReuniao(S.cur);if(!ja)celebrarMes(S.cur);return}
-    if(act==="mt-goto"){marcarReuniao(S.cur);S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
+    if(act==="mt-fim"){const ja=reuniaoFeita(S.cur);marcarReuniao(S.cur);mtClear();if(!ja)celebrarMes(S.cur);return}
+    if(act==="mt-goto"){marcarReuniao(S.cur);mtClear();S.cur=id;S.mt=0;render();window.scrollTo(0,0);return}
     if(act==="party"){confetti();return}
     if(act==="cp-addrec"){const its=JSON.parse(a.dataset.items||"[]");for(const it of its){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(it.item),onde:it.onde||"Mercado",done:false,origem:"recorrente",criado:new Date().toISOString()})}aviso("colocou "+its.length+" itens de sempre na lista de compras");toast(its.length+" item(ns) adicionado(s)");return}
     if(act==="etapa"){await saveConfig({projetoEtapa:+id});toast("Etapa atualizada: "+ETAPAS[+id][1]);return}

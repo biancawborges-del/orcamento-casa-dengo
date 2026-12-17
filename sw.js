@@ -3,7 +3,7 @@
    - com internet, sempre busca a versão nova primeiro (o app atualiza sozinho)
    - os dados em si ficam no cache local do db.js; chamadas ao Supabase nunca passam por aqui
    - recebe os lembretes (push) e abre o app ao tocar na notificação */
-const CACHE = "brejinho-v10";
+const CACHE = "brejinho-v11";
 const SHELL = [
   "./", "index.html", "db.js", "config.js", "manifest.webmanifest",
   "img/abertura.gif", "img/iara-moedas.webp", "img/iara-chega.webp", "img/sapo-acena.webp", "img/sapo-anotando.webp", "img/sapo-mala.webp", "img/sapo-pescando.webp", "img/sapo-tijolo.webp","img/sapo-dormindo.webp","img/sapo-veu.webp", "img/icon-192.png", "img/apple-touch-icon.png",
@@ -63,7 +63,7 @@ self.addEventListener("push", e => {
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const target = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  const u = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope); u.searchParams.set("via", "aviso"); const target = u.href;  // a notificação abre direto na tela certa
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const w of list) { if (w.url.startsWith(self.registration.scope)) { w.navigate(target).catch(() => {}); return w.focus(); } }
     return self.clients.openWindow(target);

@@ -44,7 +44,9 @@ def eventos(desde):
 def nome_de(email):
     import re
     e = str(email or "")
-    return "A Bia" if re.search(r"bianca|\bbia\b", e, re.I) else "A Thais" if re.search(r"thais", e, re.I) else "Uma de vocês"
+    if not e:
+        return "Uma de vocês"
+    return "A Bia" if re.search(r"bianca|\bbia\b", e, re.I) else "A Thais"  # só as duas usam o app
 
 
 def avisos(db, now_utc):
@@ -214,6 +216,9 @@ def main():
     if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
         msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a Iara, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
+    if "--aparelho" in sys.argv:  # manda só para um aparelho (id do documento em push/)
+        alvo = sys.argv[sys.argv.index("--aparelho") + 1]
+        subs = [v for k, v in db.get("push", {}).items() if k == alvo]
     print(json.dumps({"hoje": str(today), "aparelhos": len(subs), "lembretes": msgs}, ensure_ascii=False))
     if dry or not msgs:
         return
