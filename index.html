@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171459";</script>
+<script>window.APP_VERSION="202612171508";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -180,6 +180,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .mq-p{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.mq-n{font-size:13px;font-weight:700;color:var(--mata)}
 .mq-u{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mq-u i{font-style:normal;font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}.mq-u i.novo{border-color:#E2B93B;background:#FFF6D6;color:#7A5B00}
 .mq-rec[aria-pressed="true"] .mq-u i{background:var(--card)}
+.mq-alerta{display:grid;gap:6px;background:#FFF6D6;border-radius:14px;padding:12px 14px}.mq-alerta span{font-size:13.5px}
 .mq-bases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .mq-base{position:relative;display:grid;gap:3px;align-content:start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
 .mq-base b{font-size:14.5px;line-height:1.25}.mq-base>span:last-child{font-size:12.5px;color:var(--muted);line-height:1.3}
@@ -1059,14 +1060,25 @@ function moverCompra(id){
 const MQ_BASE={
  frango:{n:"Frango cozido e desfiado",nm:"Frango desfiado",t:"prot",ing:[["Peito de frango",150,"g"],["Cebola",20,"g","Feira"]],como:"Cozinhe com cebola, alho e louro, desfie e guarde em potes."},
  sobrecoxa:{n:"Sobrecoxa assada",nm:"Sobrecoxa assada",t:"prot",ing:[["Sobrecoxa de frango sem osso",170,"g"],["Limão",.25,"un","Feira"]],como:"Tempere com limão, alho e páprica e asse por uns 35 minutos."},
+ bife:{n:"Bife acebolado",nm:"Bife acebolado",t:"prot",ing:[["Alcatra ou contrafilé em bifes",150,"g"],["Cebola",30,"g","Feira"]],como:"Grelhe os bifes bem quentes, sem passar do ponto, e guarde com a cebola por cima para ficarem macios."},
+ frangogr:{n:"Filé de frango grelhado",nm:"Filé de frango grelhado",t:"prot",ing:[["Filé de peito de frango",160,"g"],["Limão",.25,"un","Feira"]],como:"Tempere com limão e alho, grelhe e fatie só na hora de montar."},
+ almondega:{n:"Almôndegas assadas",nm:"Almôndegas",t:"prot",ing:[["Carne moída",140,"g"],["Ovos",.25,"un"],["Farinha de rosca",10,"g"]],como:"Modele bolinhas, asse por 20 minutos e congele as que sobrarem."},
+ lagarto:{n:"Carne assada fatiada",nm:"Carne assada",t:"prot",ing:[["Lagarto",160,"g"],["Cebola",30,"g","Feira"]],como:"Sele a peça, asse coberta por 1h30 com cebola e fatie fino depois de fria."},
+ linguica:{n:"Linguiça toscana assada",nm:"Linguiça toscana",t:"prot",ing:[["Linguiça toscana",140,"g"]],como:"Asse por 30 minutos, virando na metade; corte em rodelas."},
  carne:{n:"Carne moída refogada",nm:"Carne moída",t:"prot",ing:[["Carne moída",140,"g"],["Cebola",20,"g","Feira"]],como:"Refogue com cebola e alho, com tempero simples para servir a vários pratos."},
  tiras:{n:"Carne em tiras acebolada",nm:"Iscas de carne",t:"prot",ing:[["Patinho em tiras",150,"g"],["Cebola",30,"g","Feira"]],como:"Doure as tiras aos poucos em fogo alto e finalize com a cebola."},
  panela:{n:"Carne de panela desfiada",nm:"Carne de panela",t:"prot",ing:[["Acém ou músculo",160,"g"],["Cebola",30,"g","Feira"],["Tomate",40,"g","Feira"]],como:"Cozinhe na pressão por uns 40 minutos com cebola e tomate e desfie no caldo."},
  lombo:{n:"Lombo assado",nm:"Lombo assado",t:"prot",ing:[["Lombo suíno",150,"g"],["Laranja",.25,"un","Feira"]],como:"Marine com laranja e alho e asse coberto por 40 minutos; fatie fino."},
  peixe:{n:"Tilápia assada",nm:"Tilápia",t:"prot",ing:[["Filé de tilápia",160,"g"],["Limão",.5,"un","Feira"]],como:"Tempere com limão e sal e asse por 15 a 20 minutos."},
+ salmao:{n:"Salmão assado",nm:"Salmão",t:"prot",ing:[["Filé de salmão",150,"g"],["Limão",.25,"un","Feira"]],como:"Asse com limão, sal e ervas por 15 minutos; ele aguenta 3 dias na geladeira."},
+ empanado:{n:"Peixe empanado no forno",nm:"Peixe empanado",t:"prot",ing:[["Filé de merluza ou pescada",160,"g"],["Ovos",.25,"un"],["Farinha de rosca",20,"g"]],como:"Passe no ovo e na farinha de rosca e asse em forno alto por 20 minutos, virando na metade."},
+ atum:{n:"Atum temperado",nm:"Atum",t:"prot",ing:[["Atum em lata",.6,"un"],["Cebola",15,"g","Feira"]],como:"Escorra e tempere com cebola, azeite e limão. Não precisa cozinhar."},
  ovo:{n:"Ovos",nm:"Ovos",t:"prot",ing:[["Ovos",2,"un"]],como:"Os pratos com ovo vão ao forno ou à frigideira no dia do preparo."},
  grao:{n:"Grão-de-bico cozido",nm:"Grão-de-bico",t:"prot",ing:[["Grão-de-bico",80,"g"]],como:"Deixe de molho na véspera e cozinhe na pressão por uns 25 minutos."},
  lentilha:{n:"Lentilha cozida",nm:"Lentilha",t:"prot",ing:[["Lentilha",70,"g"]],como:"Cozinhe por uns 20 minutos, até ficar macia mas inteira."},
+ tofu:{n:"Tofu grelhado",nm:"Tofu grelhado",t:"prot",ing:[["Tofu firme",130,"g"],["Shoyu",15,"ml"]],como:"Seque bem, corte em cubos, marine no shoyu e doure na frigideira ou no forno."},
+ feijaopreto:{n:"Feijão-preto cozido",nm:"Feijão-preto",t:"prot",ing:[["Feijão-preto",60,"g"]],como:"Cozinhe na pressão com louro e cebola; deixe os grãos inteiros e firmes."},
+ hamburguer:{n:"Hambúrguer de lentilha",nm:"Hambúrguer de lentilha",t:"prot",ing:[["Lentilha",60,"g"],["Farinha de aveia",15,"g"],["Cenoura",30,"g","Feira"]],como:"Amasse a lentilha cozida com cenoura ralada e aveia, modele e asse por 25 minutos."},
  arroz:{n:"Arroz branco",nm:"arroz",t:"carb",ing:[["Arroz",60,"g"]],como:"Uma panela grande serve para a semana toda."},
  integral:{n:"Arroz integral",nm:"arroz integral",t:"carb",ing:[["Arroz integral",60,"g"]],como:"Cozinhe com o dobro e meio de água, por uns 40 minutos."},
  feijao:{n:"Feijão temperado",nm:"arroz e feijão",t:"carb",ing:[["Feijão carioca",50,"g"],["Arroz",50,"g"]],como:"Cozinhe na pressão e tempere com alho e louro. Vai junto com arroz."},
@@ -1094,6 +1106,17 @@ const MQ_REC=[
  {id:"escond-carne",c:"escondidinho",n:"Escondidinho de carne moída com mandioca",b:["carne","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
  {id:"escond-panela",c:"escondidinho",n:"Escondidinho de carne de panela",b:["panela","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
  {id:"escond-pure",c:"escondidinho",n:"Escondidinho de frango com purê",b:["frango","pure"],ing:[["Queijo muçarela",30,"g"]]},
+ {id:"pf-bife",c:"prato feito",n:"Bife acebolado com arroz, feijão e couve",b:["bife","feijao","couve"],ing:[]},
+ {id:"parmegiana",c:"parmegiana",n:"Bife à parmegiana com arroz",b:["bife","molho","arroz"],ing:[["Queijo muçarela",40,"g"],["Farinha de rosca",15,"g"],["Ovos",.25,"un"]]},
+ {id:"bife-pure",c:"bife com purê",n:"Bife acebolado com purê e legumes",b:["bife","pure","legumes"],ing:[]},
+ {id:"parmegiana-frango",c:"parmegiana",n:"Frango à parmegiana com arroz",b:["frangogr","molho","arroz"],ing:[["Queijo muçarela",40,"g"],["Farinha de rosca",15,"g"],["Ovos",.25,"un"]]},
+ {id:"frangogr-salada",c:"frango grelhado",n:"Frango grelhado com arroz integral e legumes",b:["frangogr","integral","legumes"],ing:[]},
+ {id:"almondega-sugo",c:"almôndegas ao sugo",n:"Almôndegas ao sugo com macarrão",b:["almondega","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"almondega-arroz",c:"almôndegas ao sugo",n:"Almôndegas ao sugo com arroz",b:["almondega","molho","arroz"],ing:[]},
+ {id:"carne-assada",c:"carne assada",n:"Carne assada com purê e legumes",b:["lagarto","pure","legumes"],ing:[]},
+ {id:"carne-assada-mol",c:"carne assada ao molho",n:"Carne assada ao molho com arroz",b:["lagarto","molho","arroz"],ing:[]},
+ {id:"linguica-pf",c:"prato feito",n:"Arroz, feijão, linguiça e couve",b:["linguica","feijao","couve"],ing:[]},
+ {id:"linguica-mand",c:"linguiça com mandioca",n:"Linguiça com mandioca e vinagrete",b:["linguica","mandioca","vinagrete"],ing:[]},
  {id:"bolonhesa",c:"bolonhesa",n:"Macarrão à bolonhesa",b:["carne","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
  {id:"macarrao-frango",c:"macarrão ao sugo",n:"Macarrão com frango ao sugo",b:["frango","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
  {id:"ragu",c:"ragu",n:"Macarrão com ragu de carne de panela",b:["panela","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
@@ -1111,6 +1134,42 @@ const MQ_REC=[
  {id:"lentilha-sugo",c:"lentilha ao sugo",n:"Lentilha ao sugo com purê",b:["lentilha","molho","pure"],ing:[]},
  {id:"lombo-pure",c:"lombo acebolado",n:"Lombo acebolado com purê e couve",b:["lombo","pure","couve"],ing:[]},
  {id:"feijoada-light",c:"prato feito",n:"Arroz, feijão, iscas aceboladas e couve",b:["tiras","feijao","couve"],ing:[]},
+ {id:"salmao-brocolis",c:"salmão com brócolis",n:"Salmão com arroz integral e brócolis",b:["salmao","integral","brocolis"],ing:[["Gergelim",0,""]]},
+ {id:"salmao-batata",c:"salmão com batata-doce",n:"Salmão com batata-doce e vagem",b:["salmao","batatadoce","vagem"],ing:[]},
+ {id:"salmao-pure",c:"salmão com purê",n:"Salmão com purê e molho de iogurte",b:["salmao","pure","iogurte"],ing:[]},
+ {id:"tilapia-pure",c:"peixe com purê",n:"Tilápia com purê e legumes assados",b:["peixe","pure","legumes"],ing:[]},
+ {id:"tilapia-vinagrete",c:"peixe com vinagrete",n:"Tilápia com arroz, feijão e vinagrete",b:["peixe","feijao","vinagrete"],ing:[]},
+ {id:"tilapia-mand",c:"peixe com mandioca",n:"Tilápia com mandioca e vinagrete",b:["peixe","mandioca","vinagrete"],ing:[]},
+ {id:"empanado-pure",c:"peixe empanado",n:"Peixe empanado com purê e brócolis",b:["empanado","pure","brocolis"],ing:[]},
+ {id:"empanado-pf",c:"peixe empanado",n:"Peixe empanado com arroz, feijão e vinagrete",b:["empanado","feijao","vinagrete"],ing:[]},
+ {id:"atum-sugo",c:"macarrão com atum",n:"Macarrão ao sugo com atum",b:["atum","molho","macarrao"],ing:[["Azeitona",15,"g"]]},
+ {id:"atum-quinoa",c:"salada de atum",n:"Salada de quinoa com atum e vagem",b:["atum","quinoa","vagem"],ing:[]},
+ {id:"atum-escond",c:"escondidinho",n:"Escondidinho de atum com purê",b:["atum","pure"],ing:[["Queijo muçarela",30,"g"]]},
+ {id:"tofu-brocolis",c:"tofu com brócolis",n:"Tofu grelhado com arroz integral e brócolis",b:["tofu","integral","brocolis"],ing:[["Gergelim",0,""]]},
+ {id:"yakisoba",c:"yakisoba",n:"Yakisoba de legumes com tofu",b:["tofu","macarrao","legumes"],ing:[["Repolho",80,"g","Feira"],["Shoyu",15,"ml"]]},
+ {id:"grao-batata",c:"grão-de-bico assado",n:"Grão-de-bico assado com batata-doce e molho de iogurte",b:["grao","batatadoce","iogurte"],ing:[]},
+ {id:"grao-rat",c:"ratatouille",n:"Ratatouille com grão-de-bico e cuscuz",b:["grao","ratatouille","cuscuz"],ing:[]},
+ {id:"mujadara",c:"lentilha com arroz",n:"Lentilha com arroz e cebola caramelizada",b:["lentilha","arroz"],ing:[["Cebola",60,"g","Feira"]]},
+ {id:"lentilha-integral",c:"lentilha com legumes",n:"Lentilha com arroz integral e legumes assados",b:["lentilha","integral","legumes"],ing:[]},
+ {id:"burrito-bowl",c:"burrito bowl",n:"Burrito bowl de feijão-preto, arroz e vinagrete",b:["feijaopreto","arroz","vinagrete"],ing:[["Abacate",.25,"un","Feira"],["Milho em lata",30,"g"]]},
+ {id:"feijaopreto-batata",c:"feijão-preto com batata-doce",n:"Feijão-preto com batata-doce e couve",b:["feijaopreto","batatadoce","couve"],ing:[]},
+ {id:"hamburguer-pure",c:"hambúrguer de lentilha",n:"Hambúrguer de lentilha com purê e legumes",b:["hamburguer","pure","legumes"],ing:[]},
+ {id:"hamburguer-arroz",c:"hambúrguer de lentilha",n:"Hambúrguer de lentilha com arroz e vinagrete",b:["hamburguer","arroz","vinagrete"],ing:[]},
+ {id:"pf-ovo",c:"prato feito",n:"Arroz, feijão, ovo e couve",b:["ovo","feijao","couve"],ing:[]},
+ {id:"omelete-rat",c:"omelete",n:"Omelete com ratatouille e arroz integral",b:["ovo","ratatouille","integral"],ing:[]},
+ {id:"lombo-pf",c:"prato feito",n:"Lombo com arroz, feijão e couve",b:["lombo","feijao","couve"],ing:[]},
+ {id:"lombo-mand",c:"lombo com mandioca",n:"Lombo fatiado com mandioca e vinagrete",b:["lombo","mandioca","vinagrete"],ing:[]},
+ {id:"lombo-batata",c:"lombo com batata-doce",n:"Lombo com batata-doce e vagem",b:["lombo","batatadoce","vagem"],ing:[]},
+ {id:"lombo-mostarda",c:"lombo à mostarda",n:"Lombo ao molho de mostarda com arroz e brócolis",b:["lombo","arroz","brocolis"],ing:[["Creme de leite",.25,"cx"],["Mostarda",15,"g"]]},
+ {id:"lombo-sugo",c:"macarrão com lombo",n:"Macarrão com lombo desfiado ao sugo",b:["lombo","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"sobrecoxa-batata",c:"sobrecoxa com batata-doce",n:"Sobrecoxa com batata-doce e brócolis",b:["sobrecoxa","batatadoce","brocolis"],ing:[]},
+ {id:"sobrecoxa-pure",c:"sobrecoxa com purê",n:"Sobrecoxa com purê e legumes assados",b:["sobrecoxa","pure","legumes"],ing:[]},
+ {id:"sobrecoxa-pf",c:"prato feito",n:"Sobrecoxa com arroz, feijão e couve",b:["sobrecoxa","feijao","couve"],ing:[]},
+ {id:"sobrecoxa-sugo",c:"frango ao molho",n:"Sobrecoxa ao molho de tomate com macarrão",b:["sobrecoxa","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"sobrecoxa-mand",c:"sobrecoxa com mandioca",n:"Sobrecoxa com mandioca e vinagrete",b:["sobrecoxa","mandioca","vinagrete"],ing:[]},
+ {id:"sobrecoxa-cuscuz",c:"sobrecoxa marroquina",n:"Sobrecoxa com cuscuz marroquino e molho de iogurte",b:["sobrecoxa","cuscuz","iogurte"],ing:[]},
+ {id:"sobrecoxa-curry",c:"curry",n:"Sobrecoxa ao curry com arroz e brócolis",b:["sobrecoxa","arroz","brocolis"],ing:[["Leite de coco",50,"ml"],["Curry",0,""]]},
+ {id:"sobrecoxa-milho",c:"frango com creme de milho",n:"Sobrecoxa com creme de milho e arroz",b:["sobrecoxa","milho","arroz"],ing:[]},
  {id:"frango-milho",c:"frango com creme de milho",n:"Frango desfiado com creme de milho e arroz",b:["frango","milho","arroz"],ing:[]}
 ];
 const MQ_PROT=["Frango","Carne","Peixe","Ovo","Vegetariano"];
@@ -1138,17 +1197,20 @@ function mqPossiveis(sel){
   const out=MQ_REC.filter(r=>r.b.every(has));
   const prots=of("prot"),carbs=of("carb"),vegs=[...of("veg"),...of("molho").filter(x=>x==="molho")];
   prots.forEach(p=>carbs.forEach(c=>{if(!vegs.length)out.push(mqGen(p,c,null));vegs.forEach(v=>out.push(mqGen(p,c,v)))}));
-  const seen=new Set();return out.filter(r=>{const k=r.n;if(seen.has(k))return false;seen.add(k);return true});
+  const seen=new Set();return out.filter(r=>{const k=[...r.b].sort().join("+");if(seen.has(k)||seen.has(r.n))return false;seen.add(k);seen.add(r.n);return true});
 }
 /* escolhe os pratos: usa todos os preparos escolhidos, varia proteína e acompanhamento, prefere os clássicos */
 function mqMonta(sel,total){
   const cand=mqPossiveis(sel).slice(0,40);if(!cand.length)return [];
-  const k=Math.min(cand.length,Math.max(3,Math.min(5,total>=10?4:3,sel.filter(b=>MQ_BASE[b].t==="prot").length*2)));
+  const FAM={feijao:"arroz",integral:"arroz"};
+  const chave=r=>{const pb=r.b.find(b=>MQ_BASE[b].t==="prot")||"",cb=r.b.find(b=>MQ_BASE[b].t==="carb")||"",mb=r.b.includes("molho")?"m":"";return pb+"|"+(FAM[cb]||cb)+"|"+mb};
+  const nProt=sel.filter(b=>MQ_BASE[b].t==="prot").length;const unicos=new Set(cand.map(chave)).size;
+  let k=Math.max(3,Math.min(5,total>=10?4:3,nProt*2));k=Math.min(cand.length,Math.max(Math.min(nProt,cand.length),Math.min(k,unicos)));
   let best=null;
   const go=(start,pick)=>{if(pick.length===k){const usa=new Set(pick.flatMap(r=>r.b));const cob=sel.filter(b=>usa.has(b)).length;
       const prot=new Set(pick.map(r=>r.b.find(b=>MQ_BASE[b].t==="prot"))).size,carb=new Set(pick.map(r=>r.b.find(b=>MQ_BASE[b].t==="carb"))).size;
-      const pc=new Set(pick.map(r=>r.b.filter(b=>"prot carb".includes(MQ_BASE[b].t)).join("+")));const dup=pick.length-pc.size;
-      const sc=cob*50+prot*20+carb*8+pick.filter(r=>!r.gen).length*6-dup*15;if(!best||sc>best.sc)best={sc,ids:pick.map(r=>r.id)};return}
+      const dup=pick.length-new Set(pick.map(chave)).size,igual=pick.length-new Set(pick.map(r=>r.b.filter(b=>MQ_BASE[b].t!=="prot").sort().join("+"))).size;
+      const sc=cob*50+prot*20+carb*8+pick.filter(r=>!r.gen).length*6-dup*40-igual*12-(()=>{const n={};pick.forEach(r=>{const pb=r.b.find(b=>MQ_BASE[b].t==="prot");if(pb)n[pb]=(n[pb]||0)+1});const v=Object.values(n);return v.length?(Math.max(...v)-Math.min(...v))*15:0})();if(!best||sc>best.sc)best={sc,ids:pick.map(r=>r.id)};return}
     for(let i=start;i<cand.length;i++){pick.push(cand[i]);go(i+1,pick);pick.pop()}};
   go(0,[]);return best?best.ids:[];
 }
@@ -1169,10 +1231,10 @@ function mqSugestoes(hist){
   const sem=mqSemana(),ult=(hist||[]).filter(x=>x.w!==sem).slice(-1)[0],antes=new Set(ult?ult.b:[]);
   const freq={};(hist||[]).forEach(x=>x.b.forEach(b=>freq[b]=(freq[b]||0)+1));
   const rnd=k=>{let x=Math.sin(sem*97+k.split("").reduce((a,c)=>a+c.charCodeAt(0),0))*1e4;return x-Math.floor(x)};
-  const quer={prot:5,carb:4,veg:3,molho:2},out={};
+  const quer={prot:6,carb:4,veg:3,molho:2},out={};
   Object.keys(quer).forEach(t=>{const all=Object.keys(MQ_BASE).filter(b=>MQ_BASE[b].t===t);
     const iguais=all.filter(b=>antes.has(b)).slice(0,Math.ceil(quer[t]/2));
-    const POP=["frango","carne","arroz","feijao","pure","legumes","brocolis","molho","vinagrete"];
+    const POP=["frango","bife","carne","frangogr","arroz","feijao","pure","legumes","brocolis","molho","vinagrete"];
     const sc=b=>(freq[b]||0)*3+(!(hist||[]).length&&POP.includes(b)?5:0)+rnd(b);
     const resto=all.filter(b=>!iguais.includes(b)).sort((a,b)=>sc(b)-sc(a));
     const vagas=quer[t]-iguais.length;let pick=resto.slice(0,vagas);
@@ -1197,12 +1259,13 @@ function marmitaQuiz(irPlano){
     ()=>{const grupos=Object.keys(MQ_GRUPO).map(t=>{const lista=Q.todos?Object.keys(MQ_BASE).filter(b=>MQ_BASE[b].t===t).map(b=>({b,tag:(sug[t].find(x=>x.b===b)||{}).tag||""})):[...sug[t],...Q.bases.filter(b=>MQ_BASE[b].t===t&&!sug[t].some(x=>x.b===b)).map(b=>({b,tag:""}))];
         return `<div class="mq-g"><div class="pl-dh">${MQ_GRUPO[t]}${conta(t)?` · ${conta(t)}`:""}</div><div class="mq-bases">${lista.map(({b,tag})=>{const v=mqVira(b);return `<button type="button" class="mq-base" data-b="${b}" aria-pressed="${Q.bases.includes(b)}">${tag?`<span class="mq-tag ${tag==="novidade"?"nv":""}">${tag}</span>`:""}<b>${h(MQ_BASE[b].n)}</b><span>${v.length?"vira "+h(v.join(", ")):"combina com tudo"}</span></button>`}).join("")}</div></div>`}).join("");
       return `<p class="mq-q">Preparos da semana</p><p class="muted small" style="margin:0">Escolham o que querem cozinhar. Sugestão: 2 proteínas, 1 ou 2 acompanhamentos e 1 ou 2 legumes ou molhos. Algumas opções repetem a semana passada e outras são novidade.</p>
-      ${grupos}<button type="button" class="icon linkbtn" data-mq="todos" style="justify-self:start">${Q.todos?"Ver só as sugestões da semana":"Ver todos os preparos"}</button>`},
+      ${grupos}${conta("prot")===1?(()=>{const so=Q.bases.find(b=>MQ_BASE[b].t==="prot");const outras=[...sug.prot.map(x=>x.b),"bife","carne","peixe","ovo"].filter((b,i,a)=>b!==so&&a.indexOf(b)===i).slice(0,3);
+        return `<div class="mq-alerta"><b>Só ${h(MQ_BASE[so].nm.toLowerCase())} a semana toda?</b><span>Com mais uma proteína, a Iara intercala os pratos. Que tal:</span><div class="mq-ops">${outras.map(b=>`<button type="button" class="mq-op sm" data-b="${b}" aria-pressed="false">+ ${h(MQ_BASE[b].n)}</button>`).join("")}</div></div>`})():""}<button type="button" class="icon linkbtn" data-mq="todos" style="justify-self:start">${Q.todos?"Ver só as sugestões da semana":"Ver todos os preparos"}</button>`},
     ()=>{if(!Q.sel||!Q.sel.length)Q.sel=mqMonta(Q.bases,total());
       const dist=Q.sel.length?mqDistribui(total(),Q.sel):[];const pos=mqPossiveis(Q.bases).filter(r=>!Q.sel.includes(r.id));
       const card=(r,on)=>{const d=dist.find(x=>x.id===r.id);return `<button type="button" class="mq-rec" data-rec="${h(r.id)}" aria-pressed="${on}"><span class="mq-p">${on&&d?`${d.qt} ${d.qt===1?"marmita":"marmitas"}`:"Toque para incluir"}</span><b>${h(r.n)}</b>${r.ing.length?`<span class="mq-n">+ ${h(r.ing.filter(x=>x[2]).map(x=>x[0].toLowerCase()).join(", "))}</span>`:""}</button>`};
       return `<p class="mq-q">Pratos da semana</p>
-      <div class="mq-otm"><b>${Q.sel.length} ${Q.sel.length===1?"prato":"pratos"} com os ${Q.bases.length} preparos</b><span>Montamos com o que vocês escolheram. Toquem para trocar.</span></div>
+      <div class="mq-otm"><b>${Q.sel.length} ${Q.sel.length===1?"prato":"pratos"} com os ${Q.bases.length} preparos</b><span>${(()=>{const m={};dist.forEach(d=>{const pb=(mqR(d.id)||{b:[]}).b.find(b=>MQ_BASE[b].t==="prot");if(pb)m[pb]=(m[pb]||0)+d.qt});return "Na semana: "+Object.entries(m).map(([b,q])=>q+" de "+MQ_BASE[b].nm.toLowerCase()).join(" · ")})()}. Toquem para trocar.</span></div>
       <div class="mq-recs">${Q.sel.map(id=>card(mqR(id),true)).join("")}</div>
       ${pos.length?`<div class="pl-dh" style="margin-top:6px">Outras combinações com os mesmos preparos</div><div class="mq-recs">${pos.slice(0,10).map(r=>card(r,false)).join("")}</div>`:""}
       <button type="button" class="icon linkbtn" data-mq="otm" style="justify-self:start">Montar de novo</button>`},
