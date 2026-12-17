@@ -159,7 +159,7 @@
 
   // ---------- login ----------
   function showLogin(msg) {
-    const sp = document.getElementById("splash"); if (sp && !sp.hidden) setTimeout(() => { sp.classList.add("out"); setTimeout(() => { sp.hidden = true; }, 380); }, Math.max(0, (window.__splT0 || 0) + 3000 - Date.now()));
+    if (window.__splHide) window.__splHide();
     const box = document.getElementById("login"); if (!box) return;
     box.hidden = false;
     const m = document.getElementById("loginMsg"); if (m) { m.textContent = msg || ""; m.hidden = !msg; }
