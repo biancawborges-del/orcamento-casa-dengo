@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171144";</script>
+<script>window.APP_VERSION="202612171154";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -146,9 +146,11 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 /* tables */
 .tbl{overflow-x:auto}
 .prov{list-style:none;margin:0;padding:0}
+.fonte{color:var(--mata);font-weight:600}
 .reserva{display:flex;gap:14px;align-items:flex-start;background:#FFF6D6;border-radius:18px;padding:14px 16px;margin:4px 0}
 .reserva.ok{background:var(--soft)}
-.reserva img{width:56px;height:auto;flex:none}
+.reserva .btn{justify-self:start}
+.reserva img{width:64px;height:auto;flex:none}
 .reserva>div{display:grid;gap:6px;font-size:14px;line-height:1.45}
 .reserva>div>b{font-family:var(--f-display);font-size:16px;color:#1F4D2C}
 @media (max-width:640px){
@@ -460,6 +462,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .hleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#CFE3CB;padding-right:84px;margin-top:6px}.hleg b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .hero img{position:absolute;right:14px;bottom:-6px;width:92px;height:auto;pointer-events:none}
 .qa{display:flex;gap:6px;justify-content:space-between}
+.qa a,.qa button{letter-spacing:-.01em;white-space:nowrap}
+.qa>*:nth-child(3){flex:1.35}
 .qa a,.qa button{flex:1;display:grid;justify-items:center;gap:6px;border:0;background:transparent;color:var(--ink);text-decoration:none;font:inherit;font-size:12.5px;font-weight:500;padding:4px 0;cursor:pointer;min-width:0}
 .qa .qi{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 0 #D3DFCF}
 .qa svg{width:22px;height:22px;fill:none;stroke:var(--mata);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -668,18 +672,33 @@ const uid=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
 const byMonth=(col,mid)=>Object.values(S[col]).filter(x=>x.month===mid);
 function cfg(){return S.config||{categorias:[],potes:[],metaTotal:0,metaData:"",provisao:[],pessoais:[],hist:""}}
 function pessoaTotal(nome){const p=(cfg().pessoais||[]).find(x=>x.nome===nome);return p?r2((p.items||[]).reduce((s,i)=>s+n(i.valor),0)):0}
-function provisaoMes(it){return /provisionar/i.test(it.sit||"")?n(it.ano)/12:0}
-function provisaoTotal(){return (cfg().provisao||[]).reduce((s,i)=>s+provisaoMes(i),0)}
-function billValor(b){if(b.link&&b.auto===false)return n(b.valor);if(b.link==="provisao")return provisaoTotal();if(b.link&&b.link.startsWith("pessoais:"))return pessoaTotal(b.link.slice(9));return n(b.valor)}
+/* item anual pago com o 13º: deixa de entrar na provisão do mês seguinte até o fim do ano seguinte */
+function provDe13(item){return (cfg().provisao||[]).some(x=>deacc(x.item)===deacc(item)&&x.pago13)}
+function provPago(it,mid){const q=it.pago13;return !!(q&&mid&&mid>=q.de&&mid<=q.ate)}
+function provisaoMes(it,mid){return /provisionar/i.test(it.sit||"")&&!provPago(it,mid||S.cur)?n(it.ano)/12:0}
+function provisaoTotal(mid){return (cfg().provisao||[]).reduce((s,i)=>s+provisaoMes(i,mid),0)}
+/* de onde saiu o dinheiro que pagou a conta */
+const FONTE_SAL="Salário do mês";
+function fontes(){return [FONTE_SAL,"13º",...(cfg().potes||[]).map(p=>"Caixinha: "+p.pote)]}
+function foraSalario(b){return !!(b.fonte&&b.fonte!==FONTE_SAL)}
+function fonteLabel(b){return !foraSalario(b)?"":b.fonte==="13º"?"pago com o 13º":"pago com a caixinha "+b.fonte.replace(/^Caixinha: /,"")}
+/* conta (ou gasto da obra) paga com uma caixinha: lança sozinho a retirada daquela caixinha */
+async function syncFonte(key,fonte,pago,valor,obs,data){
+  const cid="pg-"+key;const pote=/^Caixinha: /.test(fonte||"")?fonte.slice(10):null;
+  if(pago&&pote&&valor){await put("caixa",cid,{id:cid,data:data||isoToday(),pote,tipo:"Retirada",valor:-Math.abs(r2(valor)),obs,conta:key})}
+  else if(S.caixa[cid]){await del("caixa",cid)}
+}
+const syncBill=b=>syncFonte(b.id,b.fonte,b.pago&&!b.skip,billValor(b),"Pagou "+b.item+" ("+midLabel(b.month)+")");
+function billValor(b){if(b.link&&b.auto===false)return n(b.valor);if(b.link==="provisao")return provisaoTotal(b.month);if(b.link&&b.link.startsWith("pessoais:"))return pessoaTotal(b.link.slice(9));return n(b.valor)}
 function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;$("toastRoot").replaceChildren(t);setTimeout(()=>{if(t.parentNode)t.remove()},3600)}
 
 /* ---------- month model ---------- */
 function monthModel(mid){
   const m=S.months[mid]||{};
   const income=(m.income||[]).map(i=>({...i,valor:n(i.valor)}));
-  const all=byMonth("bills",mid);const bills=all.filter(b=>!b.skip).map(b=>({...b,v:billValor(b)}));const skipped=all.filter(b=>b.skip);
+  const all=byMonth("bills",mid);const bills=all.filter(b=>!b.skip).map(b=>({...b,v:billValor(b),fora:foraSalario(b)}));const skipped=all.filter(b=>b.skip);
   const dist=byMonth("dist",mid).sort((a,b)=>(a.ord||0)-(b.ord||0));
-  const renda=income.reduce((s,i)=>s+i.valor,0),desp=bills.reduce((s,b)=>s+b.v,0);
+  const renda=income.reduce((s,i)=>s+i.valor,0),desp=bills.filter(b=>!b.fora).reduce((s,b)=>s+b.v,0);
   const futuro=dist.filter(d=>d.grupo==="Futuro").reduce((s,d)=>s+n(d.plan),0),hoje=dist.filter(d=>d.grupo==="Hoje").reduce((s,d)=>s+n(d.plan),0);
   const sobra=renda-desp;
   return {skipped,mid,doc:m,income,bills,dist,check:m.check||[],kpi:{renda,desp,futuro,hoje,livre:r2(sobra-futuro-hoje)},sobra};
@@ -687,7 +706,8 @@ function monthModel(mid){
 function caixaModel(){
   const c=cfg();const entries=Object.values(S.caixa).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   const saldo={};entries.forEach(e=>{saldo[e.pote]=(saldo[e.pote]||0)+n(e.valor)});
-  const potes=(c.potes||[]).map(p=>({pote:p.pote,meta:n(p.meta),saldo:r2(saldo[p.pote]||0)}));
+  const gasto={};entries.forEach(e=>{if(e.tipo==="Retirada"&&n(e.valor)<0)gasto[e.pote]=(gasto[e.pote]||0)-n(e.valor)});
+  const potes=(c.potes||[]).map(p=>({pote:p.pote,meta:n(p.meta),saldo:r2(saldo[p.pote]||0),gasto:r2(gasto[p.pote]||0),data:p.data||"",fim:p.fim||""}));
   Object.keys(saldo).forEach(k=>{if(!potes.find(p=>p.pote===k))potes.push({pote:k,meta:0,saldo:r2(saldo[k])})});
   const total=r2(entries.reduce((s,e)=>s+n(e.valor),0));
   return {entries,potes,total,meta:n(c.metaTotal),metaData:c.metaData||"",hist:c.hist||""};
@@ -697,8 +717,16 @@ function caixaModel(){
 function view(){return location.hash==="#reuniao"?"reuniao":location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":location.hash==="#compras"?"compras":"orcamento"}
 function eyeUI(){HIDE=PRIV!=="real";const b=$("eyeBtn");if(!b)return;b.innerHTML=(PRIV==="oculto"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':PRIV==="ficticio"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+"<span class=\"lg\">"+(PRIV==="oculto"?"Valores ocultos · mostrar":PRIV==="ficticio"?"Valores fictícios · mostrar reais":"Ocultar valores")+"</span><span class=\"sh\">"+(PRIV==="oculto"?"Mostrar":PRIV==="ficticio"?"Ver reais":"")+"</span>";b.setAttribute("aria-pressed",String(HIDE));document.documentElement.classList.toggle("hidevals",HIDE)}
 function setPriv(m){PRIV=m;if(m==="ficticio"){FAKE=Math.round((0.45+Math.random()*0.35)*100)/100;try{localStorage.setItem("orc-fator",String(FAKE))}catch(e){}}try{localStorage.setItem("orc-priv",m)}catch(e){}render();toast(m==="oculto"?"Valores ocultos":m==="ficticio"?"Mostrando valores fictícios":"Mostrando os valores reais")}
+/* ajuste único: viagem internacional (14 mil, 30/04 a 15/05/2027) */
+function migrar(){
+  const c=S.config;if(S.migOk||!c||!canWrite||!DB||c.migViagem)return;S.migOk=true;
+  let potes=[...(c.potes||[])];const i=potes.findIndex(p=>/viag/i.test(p.pote||""));
+  const v={meta:14000,data:"2027-04-30",fim:"2027-05-15"};
+  if(i>=0)potes[i]={...potes[i],...v};else potes.push({pote:"Viagem",...v});
+  saveConfig({potes,migViagem:true}).catch(()=>{S.migOk=false});
+}
 function render(){
-  eyeUI();
+  migrar();eyeUI();
   const v=view();
   document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===(v==="reuniao"?"orcamento":v)?"page":"false"));
   const mids=Object.keys(S.months).sort();
@@ -746,7 +774,7 @@ function metaNudge(c){
   const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(c.metaData||"");if(!c.meta||!dl||!canWrite)return"";
   const dead=new Date(+dl[1],+dl[2]-1,+dl[3]),dias=Math.round((dead-today())/864e5);if(dias>31)return"";
   const ano=dias<0?today().getFullYear():+dl[1]+1;
-  return `<button type="button" class="row banner nudge" data-act="edit-metas"><img src="img/sapo-mala.webp" alt=""><span class="rt"><b>${dias<0?"Meta da caixinha vencida":"Meta da caixinha: "+(dias===0?"vence hoje":"faltam "+dias+(dias===1?" dia":" dias"))}</b><span>Definam a meta de ${ano}</span></span><span class="rv">Definir</span><span class="chev" aria-hidden="true">›</span></button>`;
+  return `<button type="button" class="row banner nudge" data-act="edit-metas"><img src="img/sapo-mala.webp" alt=""><span class="rt"><b>${dias<0?"Meta dos investimentos vencida":"Meta dos investimentos: "+(dias===0?"vence hoje":"faltam "+dias+(dias===1?" dia":" dias"))}</b><span>Definam a meta de ${ano}</span></span><span class="rv">Definir</span><span class="chev" aria-hidden="true">›</span></button>`;
 }
 function pushNudge(){
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!window.ORC_CONFIG||!ORC_CONFIG.vapidPublic)return"";
@@ -756,7 +784,7 @@ function pushNudge(){
 function checkPushState(){if(S.pushChecked)return;S.pushChecked=true;try{navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>{const was=S.pushOn;S.pushOn=!!sub;if(was!==S.pushOn&&view()==="orcamento"&&!detailSub())render()}).catch(()=>{})}catch(e){}}
 function secHome(m){checkPushState();
   const k=m.kpi,t=today();
-  const nP=m.bills.filter(b=>b.pago).length,tot=k.desp,pagoV=m.bills.filter(b=>b.pago).reduce((s,b)=>s+b.v,0);
+  const nP=m.bills.filter(b=>b.pago).length,tot=k.desp,pagoV=m.bills.filter(b=>b.pago&&!b.fora).reduce((s,b)=>s+b.v,0);
   const prox=m.bills.filter(b=>!b.pago&&b.dia).map(b=>({...b,due:billDue(b,m.mid)})).filter(b=>b.due>=t).sort((a,b)=>a.due-b.due)[0];
   const plan=m.dist.reduce((s,d)=>s+n(d.plan),0),real=m.dist.reduce((s,d)=>s+n(d.real),0);
   const c=caixaModel(),cats=catGroups(m),dec=/-12$/.test(m.mid)?decimoModel(m):null;
@@ -765,7 +793,7 @@ function secHome(m){checkPushState();
   const parts=[["Contas",k.desp,"#fff"],["Futuro",k.futuro,"var(--futuro)"],["Hoje",k.hoje,"var(--accent)"]].concat(k.livre>0.5?[["Sem destino",k.livre,"var(--livre)"]]:[]).filter(x=>x[1]>0);
   const bar=(v,c2)=>`<span class="rbar"><i style="width:${clamp(v)*100}%;background:${c2||"var(--mata)"}"></i></span>`;
   const row=(href,img,tit,sub,val,extra)=>`<a class="row" href="${href}"><img src="img/${img}.webp" alt=""><span class="rt"><b>${tit}</b><span>${sub}</span>${extra||""}</span><span class="rv">${val}</span><span class="chev" aria-hidden="true">›</span></a>`;
-  const qa=[[canWrite?`<button type="button" data-act="new-bill">`:"","add","Despesa"],[`<a href="#reuniao" data-act="mt-start">`,"reu","Reunião"],[`<a href="#orcamento/caixinha">`,"cx","Caixinha"],[`<a href="#compras">`,"cp","Compras"]];
+  const qa=[[canWrite?`<button type="button" data-act="new-bill">`:"","add","Despesa"],[`<a href="#reuniao" data-act="mt-start">`,"reu","Reunião"],[`<a href="#orcamento/caixinha">`,"cx","Investimentos"],[`<a href="#compras">`,"cp","Compras"]];
   if(dec)qa.push([`<a href="#orcamento/decimo">`,"dec","13º"]);
   return `<div class="home">
    <section class="hero" aria-label="Resumo do mês">
@@ -777,12 +805,12 @@ function secHome(m){checkPushState();
     <img src="img/sapo-meditando.webp?v=2" alt="">
    </section>
    <nav class="qa" aria-label="Atalhos">${qa.filter(q=>q[0]).map(([o,ic,l])=>`${o}<span class="qi">${qi(ic)}</span><span>${l}</span>${o.startsWith("<a")?"</a>":"</button>"}`).join("")}</nav>
-   ${metaNudge(c)}${pushNudge()}
+   ${metaNudge(c)}${eventNudges(c)}${pushNudge()}
    ${reu?"":`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`}
    <div class="rows">
     ${row("#orcamento/contas","sapo-pago","Contas do mês",prox?`Próxima: ${h(prox.item)} · dia ${prox.dia}`:(nP===m.bills.length&&nP?"Tudo pago 🎉":"Sem vencimentos pela frente"),`${nP} de ${m.bills.length}`,bar(pagoV/(tot||1)))}
     ${row("#orcamento/destinos","sapo-moeda","Destinos do saldo",k.livre>0.5?`${R(k.livre)} ainda sem destino`:`${R(real)} transferidos`,`${P(real/(plan||1))}`,bar(real/(plan||1),"var(--accent)"))}
-    ${row("#orcamento/caixinha","sapo-pote","Caixinha",c.meta?`${P(c.total/c.meta)} da meta de ${R(c.meta)}`:"Sem meta definida",R(c.total),c.meta?bar(c.total/c.meta,"var(--futuro)"):"")}
+    ${row("#orcamento/caixinha","sapo-pote","Investimentos",c.meta?`${P(c.total/c.meta)} da meta de ${R(c.meta)}`:"Sem meta definida",R(c.total),c.meta?bar(c.total/c.meta,"var(--futuro)"):"")}
     ${dec?row("#orcamento/decimo","sapo-festa","13º salário",dec.total?(dec.sobra<0?`Falta ${R(-dec.sobra)} para os débitos`:`Sobra ${R(dec.sobra)} depois dos débitos`):"Lancem quanto cada uma recebeu",dec.total?R(dec.total):"–"):""}
    </div>
    <div class="rows">
@@ -1015,14 +1043,14 @@ function secOnde(m){
 const CHECK='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function billDue(b,mid){if(!b.dia)return null;const [y,mm]=nextMid(mid).split("-").map(Number);return new Date(y,mm-1,+b.dia)}
 function secBills(m){
-  const t=today();const tot=m.kpi.desp,pagoV=m.bills.filter(b=>b.pago).reduce((s,b)=>s+b.v,0),nP=m.bills.filter(b=>b.pago).length;
+  const t=today();const tot=m.kpi.desp,pagoV=m.bills.filter(b=>b.pago&&!b.fora).reduce((s,b)=>s+b.v,0),nP=m.bills.filter(b=>b.pago).length;
   const catsIn=["Todas",...new Set(m.bills.map(b=>b.cat))];if(!catsIn.includes(S.catFilter))S.catFilter="Todas";
   const list=m.bills.filter(b=>S.catFilter==="Todas"||b.cat===S.catFilter).map(b=>({...b,due:billDue(b,m.mid)}))
     .sort((a,b)=>(a.pago-b.pago)||((a.due?+a.due:9e15)-(b.due?+b.due:9e15))||String(a.item).localeCompare(String(b.item)));
   const pm=prevMid(m.mid),prevV={};Object.values(S.bills).filter(x=>x.month===pm&&!x.skip).forEach(x=>{prevV[serieKey(x)]=billValor(x)});
   const cmp=b=>{const pv=prevV[serieKey(b)];if(pv==null||Math.abs(pv-b.v)<0.005)return"";const d=pv?(b.v-pv)/pv:1;return ` · <span class="delta ${b.v>pv?"up":"down"}">${midLabel(pm).slice(0,3).toLowerCase()} ${R(pv)} (${d>0?"+":""}${P(d)})</span>`};
   const row=b=>`<div class="sbill${b.pago?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="toggle-pago" data-id="${h(b.id)}" aria-pressed="${!!b.pago}" aria-label="${b.pago?"Marcar como não paga":"Marcar como paga"}: ${h(b.item)}">${CHECK}</button>`:""}
-    <div class="sn"${canWrite?` data-act="edit-bill" data-id="${h(b.id)}" role="button" tabindex="0"`:""}><b>${h(itemLabel(b))}</b><span>${h(b.cat)}${b.dia?" · dia "+b.dia:""}${cmp(b)}</span></div><b class="sv">${R(b.v)}</b></div>`;
+    <div class="sn"${canWrite?` data-act="edit-bill" data-id="${h(b.id)}" role="button" tabindex="0"`:""}><b>${h(itemLabel(b))}</b><span>${h(b.cat)}${b.dia?" · dia "+b.dia:""}${b.fora?` · <span class="fonte">${h(fonteLabel(b))}</span>`:""}${cmp(b)}</span></div><b class="sv">${R(b.v)}</b></div>`;
   return `<section class="panel" id="sec-contas" aria-label="Contas do mês">
    <div class="ph"><div class="hd"><img class="ill" src="img/sapo-pago.webp?v=2" alt=""><div class="eyebrow">Contas do mês</div><h2>${nP} de ${m.bills.length} pagas</h2></div><div class="acts"><span class="muted small">${R(pagoV)} de ${R(tot)}</span>${E("new-bill",null,"+ Nova despesa","btn solid")}</div></div>
    <div class="meter" style="--c:var(--ok)"><i style="width:${clamp(pagoV/(tot||1))*100}%"></i></div>
@@ -1051,17 +1079,30 @@ function secDist(m){
    </div>
   </section>`;
 }
-const poteImg=nm=>{const t=deacc(nm||"");return /viag|feria|passe|trip/.test(t)?"sapo-mala":/casa|obra|reforma|constru|tijol/.test(t)?"sapo-tijolo":/casam|noiv|festa/.test(t)?"sapo-festa":/emerg|reserva|seguran/.test(t)?"sapo-pote":"sapo-moeda"};
-/* reserva de emergência: regra de bolso = 6 meses do custo de vida (12 se a renda for instável) */
-function reservaBox(c,m){
-  const pote=c.potes.find(p=>/emerg|reserva/i.test(p.pote));const custo=(m.kpi&&m.kpi.desp)||0;if(!pote||!custo)return"";
-  const ideal=custo*6,meses=pote.saldo/custo,falta=Math.max(0,ideal-pote.saldo);
-  const ok=meses>=6;
-  return `<div class="reserva ${ok?"ok":""}"><img src="img/sapo-pote.webp" alt=""><div>
-   <b>Reserva de emergência: ${meses>=0.1?String(Math.floor(meses*10)/10).replace(".",","):"0"} ${meses>=1&&meses<2?"mês":"meses"} guardados</b>
-   <span>O recomendado é ter <b>6 meses</b> do custo de vida de vocês. Com ${R(custo)} por mês, isso dá <b>${R(ideal)}</b>.${ok?" Vocês já chegaram lá. O que entrar a mais pode ir para os outros potes.":` Faltam ${R(falta)}.`}</span>
-   <span class="muted small">Ela serve para imprevistos (perda de renda, saúde, conserto urgente) e fica num lugar seguro e de resgate rápido, como Tesouro Selic ou CDB com liquidez diária. Se a renda de uma de vocês for variável (autônoma ou PJ), mirem 12 meses.</span>
-   ${pote.meta&&Math.abs(pote.meta-ideal)>custo&&canWrite?`<span class="small">A meta do pote hoje é ${R(pote.meta)}. <button type="button" class="icon linkbtn" data-act="edit-metas">Ajustar meta</button></span>`:""}
+/* caixinha com data (viagem, casamento...): contagem e quanto guardar por mês */
+function evInfo(p){
+  const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p.data||"");if(!dl||!p.meta)return null;
+  const dia=new Date(+dl[1],+dl[2]-1,+dl[3]),dias=Math.round((dia-today())/864e5);if(dias<0)return null;
+  const t=today(),meses=Math.max(1,(+dl[1]-t.getFullYear())*12+(+dl[2]-1-t.getMonth()));
+  const tem=p.saldo+p.gasto,falta=Math.max(0,p.meta-tem);
+  const quando=fmtDate(p.data).slice(0,5)+(p.fim?" a "+fmtDate(p.fim):"/"+dl[1]);
+  return {dias,meses,tem,falta,porMes:falta/meses,quando};
+}
+function eventNudges(c){
+  return c.potes.map(p=>{const e=evInfo(p);if(!e||e.dias>400)return"";
+    return `<a class="row banner nudge" href="#orcamento/caixinha"><img src="img/${poteImg(p.pote)}.webp" alt=""><span class="rt"><b>${h(p.pote)}: faltam ${e.dias} ${e.dias===1?"dia":"dias"}</b><span>${e.falta>0.5?`Guardem ${R(e.porMes)} por mês para chegar a ${R(p.meta)}`:"Dinheiro da viagem garantido"}</span></span><span class="chev" aria-hidden="true">›</span></a>`}).join("");
+}
+const poteImg=nm=>{const t=deacc(nm||"");return /viag|feria|passe|trip/.test(t)?"sapo-mala":/casam|noiv|festa/.test(t)?"sapo-veu":/casa|obra|reforma|constru|tijol/.test(t)?"sapo-tijolo":/emerg|reserva|seguran/.test(t)?"sapo-pote":"sapo-moeda"};
+/* reserva de emergência: casal CLT com duas rendas → 3 a 6 meses do custo de vida; a meta usa 6 */
+function custoMedio(){const ms=Object.keys(S.months).filter(x=>x<=S.cur).sort().slice(-3);const v=ms.map(x=>monthModel(x).kpi.desp).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+function reservaBox(c){
+  const pote=c.potes.find(p=>/emerg|reserva/i.test(p.pote));const custo=custoMedio();if(!pote||!custo)return"";
+  const ideal=Math.round(custo*6/100)*100,meses=pote.saldo/custo,ok=meses>=6;
+  const mz=meses<0.1?"0":String(Math.floor(meses*10)/10).replace(".",",");
+  return `<div class="reserva ${ok?"ok":""}"><img src="img/sapo-anotando.webp" alt=""><div>
+   <b>Reserva de emergência: ${mz} ${mz==="1"?"mês":"meses"} guardados</b>
+   <span>Para casal CLT, o ideal é 6 meses do custo de vida: <b>${R(ideal)}</b>.${ok?" Meta batida.":` Faltam ${R(Math.max(0,ideal-pote.saldo))}.`}</span>
+   ${canWrite&&Math.abs(pote.meta-ideal)>=100?`<button type="button" class="btn ghost" data-act="reserva-meta" data-id="${ideal}">Ajustar a meta para ${R(ideal)}</button>`:""}
   </div></div>`;
 }
 function secMetas(m){
@@ -1072,7 +1113,7 @@ function secMetas(m){
   const proj=c.total+futPlan;
   const metaPotes=c.potes.filter(p=>p.pote!=="A distribuir");const distrib=c.potes.find(p=>p.pote==="A distribuir");
   return `<section class="panel" id="sec-metas" aria-label="Metas da Caixinha">
-   <div class="ph"><div class="hd"><img class="ill" src="img/sapo-pote.webp" alt=""><div class="eyebrow">Metas · Caixinha</div><h2>Meta total${dead?" até "+h(fmtDate(c.metaData)):""}</h2></div><div class="acts">${dias!=null?`<span class="pill ${dias<15?"warn":""}">${dias} dias restantes</span>`:""}${E("edit-metas",null,"Editar metas")}${E("new-caixa",null,"+ Lançamento","btn solid")}</div></div>
+   <div class="ph"><div class="hd"><img class="ill" src="img/sapo-pote.webp" alt=""><div class="eyebrow">Investimentos</div><h2>Meta total${dead?" até "+h(fmtDate(c.metaData)):""}</h2></div><div class="acts">${dias!=null?`<span class="pill ${dias<15?"warn":""}">${dias} dias restantes</span>`:""}${E("edit-metas",null,"Editar metas")}${E("new-caixa",null,"+ Lançamento","btn solid")}</div></div>
    <div class="goal">
      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline"><span class="big">${R(c.total)}</span><span class="muted">de ${R(c.meta)} · ${P(c.total/meta)}</span></div>
      ${trail(c.total/meta,futPlan>0?proj/meta:null,c,dias)}
@@ -1081,10 +1122,11 @@ function secMetas(m){
      ${previsaoMeta(c,m)}
      ${futPlan>0&&proj<c.meta?`<p class="small" style="margin:0">Mesmo transferindo os ${R(futPlan)} que faltam do Futuro, ficam faltando <b>${R(c.meta-proj)}</b> para bater a meta.</p>`:futPlan>0?`<p class="small" style="margin:0">Transferindo o que falta do Futuro, a meta é batida.</p>`:""}
    </div>
-   <div class="potes">${c.potes.filter(p=>p.saldo||p.meta).map(p=>{const pr=p.meta?p.saldo/p.meta:null;return `<div class="pote"><img class="pote-ill" src="img/${p.pote==="A distribuir"?"sapo-moeda":poteImg(p.pote)}.webp" alt=""><span class="eyebrow">${h(p.pote)}</span><span class="v">${R(p.saldo)}</span>${p.meta?`<div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(pr)*100}%"></i></div><span class="muted small">Meta ${R(p.meta)} · ${P(pr)}</span>`:`<span class="muted small">${p.pote==="A distribuir"?"Distribuam nos potes":"Sem meta definida"}</span>`}</div>`}).join("")}</div>
-   ${reservaBox(c,m)}
-   ${c.potes.some(p=>!p.saldo&&!p.meta)?`<div class="empties"><span class="muted">Ainda vazios:</span>${c.potes.filter(p=>!p.saldo&&!p.meta).map(p=>`<span class="chip">${h(p.pote)}</span>`).join("")}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Transferir para um pote</button>`:""}</div>`:""}
-   ${distrib&&distrib.saldo>0.5&&metaPotes.every(p=>!p.saldo)?`<div class="alert">Todo o saldo está em “A distribuir”. ${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Lançar uma transferência entre potes</button>`:""}</div>`:""}
+   <div class="potes">${c.potes.filter(p=>p.saldo||p.meta||p.gasto).map(p=>{const pr=p.meta?p.saldo/p.meta:null;return `<div class="pote"><img class="pote-ill" src="img/${p.pote==="A distribuir"?"sapo-moeda":poteImg(p.pote)}.webp" alt=""><span class="eyebrow">${h(p.pote)}</span><span class="v">${R(p.saldo)}</span>${(()=>{const ev=evInfo(p);if(ev){const q=(p.saldo+p.gasto)/p.meta;return `<span class="small"><b>${h(ev.quando)}</b> · faltam ${ev.dias} dias</span><div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(q)*100}%"></i></div><span class="muted small">${p.gasto?`Já pago ${R(p.gasto)} · `:""}${R(p.saldo+p.gasto)} de ${R(p.meta)} · ${P(q)}</span>${ev.falta>0.5?`<span class="small">Guardem <b>${R(ev.porMes)} por mês</b> até lá</span>`:""}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="gasto:${h(p.pote)}">+ Gasto ${/viag/i.test(p.pote)?"da viagem":"desta caixinha"}</button>`:""}`}
+  return p.meta?`<div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(pr)*100}%"></i></div><span class="muted small">Meta ${R(p.meta)} · ${P(pr)}</span>`:`<span class="muted small">${p.pote==="A distribuir"?"Distribuam nas caixinhas":"Sem meta definida"}</span>`})()}</div>`}).join("")}</div>
+   ${reservaBox(c)}
+   ${c.potes.some(p=>!p.saldo&&!p.meta)?`<div class="empties"><span class="muted">Ainda vazios:</span>${c.potes.filter(p=>!p.saldo&&!p.meta).map(p=>`<span class="chip">${h(p.pote)}</span>`).join("")}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Transferir para uma caixinha</button>`:""}</div>`:""}
+   ${distrib&&distrib.saldo>0.5&&metaPotes.every(p=>!p.saldo)?`<div class="alert">Todo o saldo está em “A distribuir”. ${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Lançar uma transferência entre caixinhas</button>`:""}</div>`:""}
    <div><h3 style="margin-bottom:6px">Lançamentos</h3><div class="ledger">${c.entries.map(e=>`<div class="${canWrite?"clickrow":""}" ${canWrite?`data-act="edit-caixa" data-id="${h(e.id)}" role="button" tabindex="0"`:""}><span class="muted">${h(fmtDate(e.data))}</span><span>${h(e.tipo)} · ${h(e.pote)}${e.obs?`<br><span class="muted small">${h(e.obs)}</span>`:""}</span><b style="color:${n(e.valor)<0?"var(--bad)":"inherit"}">${R(e.valor)}</b></div>`).join("")||'<p class="empty">Nenhum lançamento.</p>'}</div>
    ${c.hist&&!HIDE?`<p class="muted small" style="margin:8px 0 0">${h(c.hist)}</p>`:""}</div>
   </section>`;
@@ -1119,7 +1161,7 @@ function decDestOpts(){return ["A definir",...(cfg().potes||[]).map(p=>"Caixinha
 function secDecimo(m){
   if(!/-12$/.test(m.mid))return"";
   const D=decimoModel(m);
-  const rowDeb=(i,ix)=>`<div class="sbill${i.pago?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="dec-pago" data-id="${ix}" aria-pressed="${!!i.pago}" aria-label="${i.pago?"Desmarcar":"Marcar como pago"}: ${h(i.item)}">${CHECK}</button>`:""}<div class="sn"><b>${h(i.item)}</b><span>${h(i.quando||"")}</span></div><b class="sv">${R(i.v)}</b></div>`;
+  const rowDeb=(i,ix)=>`<div class="sbill${i.pago?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="dec-pago" data-id="${ix}" aria-pressed="${!!i.pago}" aria-label="${i.pago?"Desmarcar":"Marcar como pago"}: ${h(i.item)}">${CHECK}</button>`:""}<div class="sn"><b>${h(i.item)}</b><span>${i.pago?`<span class="fonte">pago com o 13º</span>${provDe13(i.item)?" · sai da provisão a partir de "+midLabel(nextMid(m.mid)).toLowerCase():""}`:h(i.quando||"")}</span></div><b class="sv">${R(i.v)}</b></div>`;
   const rowDst=(x,ix)=>`<div class="sbill${x.feito?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="dec-feito" data-id="${ix}" aria-pressed="${!!x.feito}" aria-label="${x.feito?"Desmarcar":"Marcar como transferido"}: ${h(x.destino)}">${CHECK}</button>`:""}<div class="sn"><b style="display:inline-flex;align-items:center;gap:6px">${av(x.destino)}${h(x.destino)}</b><span>${h(x.obs||"")}</span></div><b class="sv">${R(x.v)}</b></div>`;
   return `<section class="panel" id="sec-decimo" aria-label="13º salário">
    <div class="ph"><div class="hd"><img class="ill" src="img/sapo-festa.webp" alt=""><div class="eyebrow">13º salário · dezembro</div><h2>${D.total?R(D.total)+" de 13º":"Lancem o 13º"}</h2></div></div>
@@ -1133,7 +1175,7 @@ function secDecimo(m){
 
    <div class="dstep"><div class="ph"><h3><span class="dn">3</span>Para onde vai o que sobra</h3>${E("edit-decdst",null,D.destinos.length?"Editar destinos":"+ Destino","btn ghost")}</div>
     <div class="list"><div><span>13º recebido</span><b>${R(D.total)}</b></div><div><span>Débitos</span><b>− ${R(D.deb)}</b></div><div class="tot"><span>${D.sobra<0?"Falta para cobrir os débitos":"Sobra para destinar"}</span><b style="color:${D.sobra<0?"var(--bad)":"inherit"}">${R(Math.abs(D.sobra))}</b></div></div>
-    ${D.destinos.length?`<div class="bills">${D.destinos.map(rowDst).join("")}</div>`:`<p class="empty">Ainda sem destino. Pode ir para os potes da Caixinha, mesadas, pessoal… decidam juntas e lancem aqui.</p>`}
+    ${D.destinos.length?`<div class="bills">${D.destinos.map(rowDst).join("")}</div>`:`<p class="empty">Ainda sem destino. Pode ir para as caixinhas, mesadas, pessoal… decidam juntas e lancem aqui.</p>`}
     ${D.sobra>0&&D.destinos.length?`<div class="alert${Math.abs(D.semDestino)<0.005?" ok":""}">${Math.abs(D.semDestino)<0.005?"Tudo destinado. 🎉":D.semDestino>0?R(D.semDestino)+" ainda sem destino.":"Os destinos passaram da sobra em "+R(-D.semDestino)+"."}</div>`:""}</div>
   </section>`;
 }
@@ -1212,7 +1254,7 @@ function secProv(){
   const p=cfg().provisao||[];const tot=provisaoTotal();
   return `<section class="panel" aria-label="Provisão anual">
    <div class="ph"><div><div class="eyebrow">Provisão anual</div><h2>${R(tot)} por mês</h2></div>${E("edit-prov",null,"Editar")}</div>
-   <ul class="prov">${p.map(i=>{const pm=provisaoMes(i);return `<li><div><b>${h(i.item)}</b><span class="muted small">${[i.quando,i.sit].filter(Boolean).map(h).join(" · ")}</span></div><div class="num"><b>${pm?R(pm)+"<small>/mês</small>":"–"}</b><span class="muted small">${R(i.ano)} por ano</span></div></li>`}).join("")||'<li><span class="muted small">Nenhum item.</span></li>'}</ul><p class="note">Itens “Provisionar” guardam 1/12 do valor por mês. Esse total entra sozinho na despesa “Provisão p/ gastos anuais”.</p>
+   <ul class="prov">${p.map(i=>{const pm=provisaoMes(i);return `<li><div><b>${h(i.item)}</b><span class="muted small">${[i.quando,i.sit].filter(Boolean).map(h).join(" · ")}</span>${i.pago13?`<span class="small fonte">Pago com o ${h(i.pago13.com||"13º")} · fora da provisão até ${h(midLabel(i.pago13.ate).toLowerCase())}</span>`:""}</div><div class="num"><b>${pm?R(pm)+"<small>/mês</small>":"–"}</b><span class="muted small">${R(i.ano)} por ano</span></div></li>`}).join("")||'<li><span class="muted small">Nenhum item.</span></li>'}</ul><p class="note">Itens “Provisionar” guardam 1/12 do valor por mês. Esse total entra sozinho na despesa “Provisão p/ gastos anuais”.</p>
   </section>`;
 }
 function secPess(){
@@ -1366,32 +1408,32 @@ function billForm(b){
   const mid=b.month||S.cur;const linked=!!b.link;const key=serieKey(b);
   const futureSame=isNew?[]:Object.values(S.bills).filter(x=>x.month>mid&&serieKey(x)===key);
   const recVal=isNew?REC.rec:(b.rec==="pontual"?REC.pon:b.rec==="parcelado"?REC.par:REC.rec);
-  const val={...b,recSel:recVal,parcTotal:b.parcTotal||12,parc:b.parc||1,auto:linked?b.auto!==false:false,valor:linked&&b.auto!==false?r2(billValor(b)):b.valor,prop:b.tipo!=="Variável"};
+  const val={...b,fonte:b.fonte||FONTE_SAL,recSel:recVal,parcTotal:b.parcTotal||12,parc:b.parc||1,auto:linked?b.auto!==false:false,valor:linked&&b.auto!==false?r2(billValor(b)):b.valor,prop:b.tipo!=="Variável"};
   const fields=[{k:"item",label:"Item",req:true,full:true},
     {k:"recSel",label:"Essa despesa é…",type:"select",options:[REC.rec,REC.par,REC.pon],full:true,hint:isNew?"Recorrente e parcelada já entram nos próximos meses.":""},
     {k:"parcTotal",label:"Em quantas vezes?",type:"count",showIf:{k:"recSel",v:REC.par}},{k:"parc",label:"Parcela deste mês",type:"count",showIf:{k:"recSel",v:REC.par},hint:"1 se começa agora"},
     {k:"cat",label:"Categoria",type:"select",options:catOptions(b.cat)},{k:"tipo",label:"Tipo",type:"select",options:TIPOS},
     ...(linked?[{k:"auto",label:"Usar valor automático ("+(b.link==="provisao"?"Provisão anual":"Contas pessoais")+")",type:"bool",full:true},{k:"valor",label:"Valor deste mês (R$)",type:"money",showIf:{k:"auto",v:"false"}}]:[{k:"valor",label:"Valor (R$)",type:"money"}]),
     {k:"dia",label:"Dia do vencimento",type:"int",hint:"Vence no mês seguinte ("+vencLabel(mid)+")"},
-    {k:"como",label:"Como paga",list:["Pix","Boleto","Boleto/Pix","Inter","Cartão","Saldo compartilhado","Caixinha • Provisão"]},{k:"pago",label:"Já foi pago",type:"bool"},
+    {k:"como",label:"Como paga",list:["Pix","Boleto","Boleto/Pix","Inter","Cartão","Saldo compartilhado","Caixinha • Provisão"]},{k:"pago",label:"Já foi pago",type:"bool"},{k:"fonte",label:"Pago com",type:"select",options:fontes().includes(b.fonte||FONTE_SAL)?fontes():[...fontes(),b.fonte],hint:"Com o 13º ou uma caixinha, não sai do salário do mês"},
     ...(futureSame.length?[{k:"prop",label:`Aplicar as mudanças também em ${futureSame.map(x=>midLabel(x.month)).join(", ")}`,type:"bool",full:true}]:[])];
   openForm({title:isNew?"Nova despesa · "+midLabel(mid):"Editar despesa · "+midLabel(mid),fields,value:val,
     onSave:async v=>{
       const rec=v.recSel===REC.par?"parcelado":v.recSel===REC.pon?"pontual":"recorrente";
       const parcTotal=rec==="parcelado"?(v.parcTotal||1):null,parc=rec==="parcelado"?Math.min(v.parc||1,parcTotal):null;
       const id=b.id||uid("b");const serie=b.serie||(isNew?uid("s"):key);
-      const base={...b,item:v.item.replace(/\s*\(\d+\/\d+\)\s*$/,""),cat:v.cat,tipo:rec==="parcelado"?"Parcela":v.tipo,dia:v.dia,como:v.como,rec,serie,parc,parcTotal};
+      const base={...b,item:v.item.replace(/\s*\(\d+\/\d+\)\s*$/,""),cat:v.cat,tipo:rec==="parcelado"?"Parcela":v.tipo,dia:v.dia,como:v.como,rec,serie,parc,parcTotal,fonte:v.fonte===FONTE_SAL?null:v.fonte};
       if(linked){base.auto=!!v.auto;if(!v.auto)base.valor=v.valor}else base.valor=v.valor;
       delete base.v;delete base.due;delete base.recSel;delete base.prop;
-      await put("bills",id,{...base,id,month:mid,pago:!!v.pago,skip:false});
+      await put("bills",id,{...base,id,month:mid,pago:!!v.pago,skip:false});await syncBill({...base,id,month:mid,pago:!!v.pago});
       const later=laterMids(mid);
-      if(isNew&&rec!=="pontual"){let k=1;for(const m2 of later){if(rec==="parcelado"&&parc+k>parcTotal)break;const id2=uid("b");await put("bills",id2,{...base,id:id2,month:m2,pago:false,skip:false,parc:rec==="parcelado"?parc+k:null});k++}}
+      if(isNew&&rec!=="pontual"){let k=1;for(const m2 of later){if(rec==="parcelado"&&parc+k>parcTotal)break;const id2=uid("b");await put("bills",id2,{...base,fonte:null,id:id2,month:m2,pago:false,skip:false,parc:rec==="parcelado"?parc+k:null});k++}}
       if(!isNew&&v.prop&&futureSame.length){for(const x of futureSame){const k=later.indexOf(x.month)+1;const upd={...x,item:base.item,cat:base.cat,tipo:base.tipo,dia:base.dia,como:base.como,rec,serie,parcTotal};
         if(linked){upd.auto=base.auto;if(!base.auto)upd.valor=base.valor}else upd.valor=base.valor;if(rec==="parcelado")upd.parc=parc+k;if(rec==="parcelado"&&upd.parc>parcTotal){await del("bills",x.id);continue}await put("bills",x.id,upd)}}
       toast(isNew?(rec==="pontual"?"Despesa lançada só em "+midLabel(mid):rec==="parcelado"?`Parcelado em ${parcTotal}x lançado`:"Despesa recorrente lançada"):"Despesa salva")},
     deleteChoices:isNew?null:{q:`Remover “${b.item}” só de ${midLabel(mid)} ou também dos próximos meses?`,opts:[
-      {label:"Só de "+midLabel(mid),fn:async()=>{await DB.doc("bills/"+b.id).update({skip:true});toast("Removida só de "+midLabel(mid))}},
-      {label:`De ${midLabel(mid)} em diante`,fn:async()=>{await del("bills",b.id);for(const x of futureSame)await del("bills",x.id);await (async()=>{})();toast("Removida de "+midLabel(mid)+" em diante")}}]}});
+      {label:"Só de "+midLabel(mid),fn:async()=>{await DB.doc("bills/"+b.id).update({skip:true});await syncFonte(b.id,"",false);toast("Removida só de "+midLabel(mid))}},
+      {label:`De ${midLabel(mid)} em diante`,fn:async()=>{await del("bills",b.id);await syncFonte(b.id,"",false);for(const x of futureSame)await del("bills",x.id);await (async()=>{})();toast("Removida de "+midLabel(mid)+" em diante")}}]}});
 }
 function distForm(d){
   const isNew=!d;d=d||{month:S.cur,grupo:"Futuro",destino:"",plan:0,real:0,ord:Date.now()};
@@ -1402,18 +1444,19 @@ function distForm(d){
 }
 function caixaForm(e,preset){
   const isNew=!e;const potes=(cfg().potes||[]).map(p=>p.pote);
-  e=e||{data:isoToday(),pote:potes[0]||"A distribuir",tipo:preset==="transf"?"Transferência":"Aporte",valor:0,obs:""};
-  const val={...e,valor:Math.abs(n(e.valor)),sinal:n(e.valor)<0?"Sai do pote":"Entra no pote"};
-  const fields=[{k:"data",label:"Data",type:"date",req:true},{k:"tipo",label:"Tipo",type:"select",options:CAIXA_TIPOS},{k:"pote",label:"Pote",type:"select",options:potes.length?potes:["A distribuir"]},{k:"valor",label:"Valor (R$)",type:"money",req:true},
-    {k:"sinal",label:"Movimento",type:"select",options:["Entra no pote","Sai do pote"],hint:"Retirada sempre sai do pote do objetivo"},{k:"obs",label:"Observação",full:true}];
+  const gp=/^gasto:/.test(preset||"")?preset.slice(6):null;
+  e=e||{data:isoToday(),pote:gp||potes[0]||"A distribuir",tipo:preset==="transf"?"Transferência":gp?"Retirada":"Aporte",valor:0,obs:""};
+  const val={...e,valor:Math.abs(n(e.valor)),sinal:n(e.valor)<0?"Sai da caixinha":"Entra na caixinha"};
+  const fields=[{k:"data",label:"Data",type:"date",req:true},{k:"tipo",label:"Tipo",type:"select",options:CAIXA_TIPOS},{k:"pote",label:"Caixinha",type:"select",options:potes.length?potes:["A distribuir"]},{k:"valor",label:"Valor (R$)",type:"money",req:true},
+    {k:"sinal",label:"Movimento",type:"select",options:["Entra na caixinha","Sai da caixinha"],hint:"Retirada e gasto sempre saem da caixinha"},{k:"obs",label:"Observação",full:true}];
   if(isNew&&preset==="transf"){
-    fields.splice(2,1,{k:"de",label:"Sai do pote",type:"select",options:potes},{k:"para",label:"Vai para o pote",type:"select",options:potes});fields.splice(fields.findIndex(f=>f.k==="sinal"),1);
+    fields.splice(2,1,{k:"de",label:"Sai da caixinha",type:"select",options:potes},{k:"para",label:"Vai para a caixinha",type:"select",options:potes});fields.splice(fields.findIndex(f=>f.k==="sinal"),1);
     val.de="A distribuir";val.para=potes.find(p=>p!=="A distribuir")||potes[0];
   }
-  openForm({title:isNew?(preset==="transf"?"Transferência entre potes":"Novo lançamento na Caixinha"):"Editar lançamento",fields,value:val,
+  openForm({title:isNew?(preset==="transf"?"Transferência entre caixinhas":gp?"Gasto · "+gp:"Novo lançamento"):"Editar lançamento",fields,value:val,
     onSave:async v=>{
       if(v.de!==undefined){if(v.de===v.para)throw{code:"same"};const a=uid("c"),b=uid("c");await put("caixa",a,{id:a,data:v.data,pote:v.de,tipo:"Transferência",valor:-Math.abs(v.valor),obs:v.obs||("Para "+v.para)});await put("caixa",b,{id:b,data:v.data,pote:v.para,tipo:"Transferência",valor:Math.abs(v.valor),obs:v.obs||("De "+v.de)});toast("Transferência lançada");return}
-      const neg=v.tipo==="Retirada"||v.sinal==="Sai do pote";const id=e.id||uid("c");const d={id,data:v.data,pote:v.pote,tipo:v.tipo,valor:neg?-Math.abs(v.valor):Math.abs(v.valor),obs:v.obs};await put("caixa",id,d);toast("Lançamento salvo")},
+      const neg=v.tipo==="Retirada"||v.sinal==="Sai da caixinha";const id=e.id||uid("c");const d={id,data:v.data,pote:v.pote,tipo:v.tipo,valor:neg?-Math.abs(v.valor):Math.abs(v.valor),obs:v.obs};await put("caixa",id,d);toast("Lançamento salvo")},
     onDelete:isNew?null:async()=>{await del("caixa",e.id);toast("Lançamento excluído")}});
 }
 function casaForm(r){
@@ -1421,12 +1464,12 @@ function casaForm(r){
   const rows=Object.values(S.casa);
   openForm({title:isNew?"Novo gasto · Casa Dengo":"Editar gasto da obra",value:r,
     fields:[{k:"item",label:"Item",req:true,full:true},{k:"data",label:"Data",type:"date"},{k:"etapa",label:"Etapa",list:[...new Set(rows.map(x=>x.etapa).filter(Boolean).concat(["Preliminar","Fundação","Estrutura","Alvenaria","Cobertura","Instalações","Acabamento"]))]},
-      {k:"valor",label:"Valor (R$)",type:"money"},{k:"forn",label:"Fornecedor",list:[...new Set(rows.map(x=>x.forn).filter(Boolean))]},{k:"origem",label:"De onde saiu",list:[...new Set(rows.map(x=>x.origem).filter(Boolean).concat(["Caixinha Bia","Caixinha Thais","Inter Thais"]))]},{k:"pago",label:"Já foi pago",type:"bool"},
+      {k:"valor",label:"Valor (R$)",type:"money"},{k:"forn",label:"Fornecedor",list:[...new Set(rows.map(x=>x.forn).filter(Boolean))]},{k:"origem",label:"Pago com",list:[...new Set((cfg().potes||[]).map(p=>"Caixinha: "+p.pote).concat(rows.map(x=>x.origem).filter(Boolean),["Caixinha Bia","Caixinha Thais","Inter Thais"]))],hint:"Escolhendo uma caixinha do app, a retirada é lançada nela sozinha"},{k:"pago",label:"Já foi pago",type:"bool"},
       {k:"arquivo",label:"Anexar comprovante (foto ou PDF)",type:"file",full:true,hint:(r.anexos||[]).length?(r.anexos.length+" comprovante(s) já anexado(s)"):""}],
     onSave:async v=>{const id=r.id||uid("h");const file=v.arquivo;delete v.arquivo;const anexos=[...(r.anexos||[])];
       if(file){if(!FILES)throw{code:"upload"};if(file.size>15*1024*1024)throw{code:"bigfile"};const path=await FILES.upload(file,"casa/"+id);anexos.push({path,nome:file.name,tipo:file.type||""})}
-      await put("casa",id,{...r,...v,id,anexos});toast(isNew?"Gasto lançado":"Gasto salvo")},
-    onDelete:isNew?null:async()=>{await del("casa",r.id);toast("Gasto excluído")}});
+      await put("casa",id,{...r,...v,id,anexos});await syncFonte(id,v.origem,v.pago,n(v.valor),"Obra: "+v.item,v.data);toast(isNew?"Gasto lançado":"Gasto salvo")},
+    onDelete:isNew?null:async()=>{await del("casa",r.id);await syncFonte(r.id,"",false);toast("Gasto excluído")}});
 }
 async function saveConfig(patch){if(!DB)throw{code:"unavailable"};await DB.doc("config/main").set({...cfg(),...patch})}
 async function saveMonth(mid,patch){await DB.doc("months/"+mid).set({...(S.months[mid]||{}),...patch})}
@@ -1436,7 +1479,7 @@ async function createMonth(mid,from){
   const src=from?S.months[from]:null;
   await DB.doc("months/"+mid).set({id:mid,income:src?(src.income||[]):[{quem:"Bianca",obs:"Renda líquida",valor:0},{quem:"Thais",obs:"Renda líquida",valor:0}],check:src?(src.check||[]):[]});
   if(from){
-    for(const b of byMonth("bills",from)){if(b.rec==="pontual")continue;if(b.rec==="parcelado"&&(b.parc||0)>=(b.parcTotal||0))continue;const id=uid("b");await put("bills",id,{...b,id,month:mid,pago:false,skip:false,serie:serieKey(b),parc:b.rec==="parcelado"?(b.parc||0)+1:(b.parc??null)})}
+    for(const b of byMonth("bills",from)){if(b.rec==="pontual")continue;if(b.rec==="parcelado"&&(b.parc||0)>=(b.parcTotal||0))continue;const id=uid("b");await put("bills",id,{...b,fonte:null,id,month:mid,pago:false,skip:false,serie:serieKey(b),parc:b.rec==="parcelado"?(b.parc||0)+1:(b.parc??null)})}
     for(const d of byMonth("dist",from)){const id=uid("d");await put("dist",id,{...d,id,month:mid,real:0})}
   }
   S.cur=mid;S.keepCur=mid;toast(midLabel(mid)+" criado"+(from?" a partir de "+midLabel(from):""));render();
@@ -1548,14 +1591,14 @@ document.addEventListener("click",async e=>{
   const a=e.target.closest("[data-act]");if(!a)return;
   const act=a.dataset.act,id=a.dataset.id;
   try{
-    if(act==="toggle-pago"){const b=S.bills[id];if(!b)return;const nv=!b.pago;a.setAttribute("aria-pressed",String(nv));await DB.doc("bills/"+id).update({pago:nv});if(nv)aviso("pagou "+(b.item||"uma conta"));return}
+    if(act==="toggle-pago"){const b=S.bills[id];if(!b)return;const nv=!b.pago;a.setAttribute("aria-pressed",String(nv));await DB.doc("bills/"+id).update({pago:nv});await syncBill({...b,pago:nv});if(nv)aviso("pagou "+(b.item||"uma conta"));return}
     if(act==="new-bill")return billForm(null);
     if(act==="edit-bill")return billForm(S.bills[id]);
     if(act==="add-dist")return distForm(null);
     if(act==="edit-dist")return distForm(S.dist[id]);
     if(act==="transferir"){const d=S.dist[id];if(!d)return;const falta=r2(n(d.plan)-n(d.real));await DB.doc("dist/"+id).update({real:n(d.plan)});aviso("fez a transferência para "+(d.destino||"um destino"));
       const pote=(cfg().potes||[]).find(p=>p.pote===d.destino);
-      if(d.grupo==="Futuro"&&pote&&falta>0){const cid=uid("c");await put("caixa",cid,{id:cid,data:isoToday(),pote:d.destino,tipo:"Aporte",valor:falta,obs:"Futuro de "+midLabel(d.month)});toast(R(falta)+" transferidos e lançados no pote "+d.destino)}else toast("Marcado como transferido");return}
+      if(d.grupo==="Futuro"&&pote&&falta>0){const cid=uid("c");await put("caixa",cid,{id:cid,data:isoToday(),pote:d.destino,tipo:"Aporte",valor:falta,obs:"Futuro de "+midLabel(d.month)});toast(R(falta)+" transferidos e lançados na caixinha "+d.destino)}else toast("Marcado como transferido");return}
     if(act==="new-caixa")return caixaForm(null,id);
     if(act==="edit-caixa")return caixaForm(S.caixa[id]);
     if(act==="new-casa")return casaForm(null);
@@ -1572,7 +1615,11 @@ document.addEventListener("click",async e=>{
       const mid=S.cur;const D=decimoModel(monthModel(mid));const cur=(S.months[mid]||{}).decimo||{};
       const save=patch=>saveMonth(mid,{decimo:{...cur,...patch}});
       const plain=a=>a.map(({v,...x})=>x);
-      if(act==="dec-pago"){const l=plain(D.debitos);const i=+id;if(l[i]){l[i].pago=!l[i].pago;await save({debitos:l})}return}
+      if(act==="dec-pago"){const l=plain(D.debitos);const i=+id;if(l[i]){l[i].pago=!l[i].pago;await save({debitos:l});
+        /* o item anual pago com o 13º sai da provisão dos próximos meses (até o fim do ano seguinte) */
+        const prov=cfg().provisao||[];const k=prov.findIndex(x=>deacc(x.item)===deacc(l[i].item));
+        if(k>=0){const y=+mid.slice(0,4);const np=prov.map((x,j)=>{if(j!==k)return x;const c={...x};if(l[i].pago)c.pago13={de:nextMid(mid),ate:(y+1)+"-12",com:"13º de "+y};else delete c.pago13;return c});await saveConfig({provisao:np})}
+        aviso((l[i].pago?"marcou como pago com o 13º: ":"desmarcou do 13º: ")+l[i].item)}return}
       if(act==="dec-feito"){const l=plain(D.destinos);const i=+id;if(l[i]){l[i].feito=!l[i].feito;await save({destinos:l})}return}
       if(act==="edit-decimo")return openList({title:"13º · quanto cada uma recebeu",cols:[{k:"quem",label:"Quem"},{k:"valor",label:"Valor líquido",type:"money"}],rows:D.quem,onSave:async rows=>{await save({quem:rows});toast("13º salvo")}});
       if(act==="edit-decdeb")return openList({title:"13º · débitos que vamos pagar",note:"Começa com o plano anual (sem o que já está parcelado). Podem incluir, tirar ou mudar valores.",cols:[{k:"item",label:"Débito"},{k:"valor",label:"Valor",type:"money"},{k:"quando",label:"Quando"}],rows:plain(D.debitos),onSave:async rows=>{const old=D.debitos;await save({debitos:rows.map(r=>({...r,pago:!!(old.find(o=>o.item===r.item)||{}).pago}))});toast("Débitos salvos")}});
@@ -1581,9 +1628,9 @@ document.addEventListener("click",async e=>{
     if(act==="edit-prov")return openList({title:"Provisão anual",cols:[{k:"item",label:"Item"},{k:"ano",label:"Valor por ano",type:"money"},{k:"quando",label:"Quando vence"},{k:"sit",label:"Situação",type:"select",options:["Provisionar","Já parcelado","Pago"]}],rows:cfg().provisao||[],onSave:async rows=>{await saveConfig({provisao:rows});toast("Provisão salva")}});
     if(act==="edit-pess"){const ix=+id;const p=(cfg().pessoais||[])[ix];if(!p)return;return openList({title:"Contas pessoais · "+p.nome,cols:[{k:"item",label:"Item"},{k:"valor",label:"Valor",type:"money"},{k:"freq",label:"Frequência",type:"select",options:["Mensal","Anual"]}],rows:p.items||[],onSave:async rows=>{const ps=(cfg().pessoais||[]).map((x,i)=>i===ix?{...x,items:rows}:x);await saveConfig({pessoais:ps});toast("Contas de "+p.nome+" salvas")}})}
     if(act==="edit-metas"){const c=cfg();modalClose=document.activeElement;
-      return openList({title:"Potes e metas da Caixinha",note:`Cada pote pode ter a sua meta. A meta total e o prazo ficam no último cartão, “Meta total”.`,cols:[{k:"pote",label:"Pote"},{k:"meta",label:"Meta (R$)",type:"money"},{k:"data",label:"Prazo",type:"date",only:r=>r.pote==="Meta total"}],
-        rows:[...(c.potes||[]).map(p=>({pote:p.pote,meta:p.meta||"",data:""})),{pote:"Meta total",meta:c.metaTotal||"",data:c.metaData||""}],
-        onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta)})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
+      return openList({title:"Caixinhas e metas",note:`Cada caixinha pode ter meta e data (viagem, casamento…). A meta total e o prazo ficam no último cartão, “Meta total”.`,cols:[{k:"pote",label:"Caixinha"},{k:"meta",label:"Meta (R$)",type:"money"},{k:"data",label:"Data (opcional)",type:"date"},{k:"fim",label:"Até (viagem)",type:"date",only:r=>/viag/i.test(r.pote||"")}],
+        rows:[...(c.potes||[]).map(p=>({pote:p.pote,meta:p.meta||"",data:p.data||"",fim:p.fim||""})),{pote:"Meta total",meta:c.metaTotal||"",data:c.metaData||""}],
+        onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta),...(r.data?{data:r.data}:{}),...(r.fim?{fim:r.fim}:{})})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
     if(act==="fechar")return openFechar();
     if(act==="exp"){OPEN[id]=!OPEN[id];try{localStorage.setItem("orc-open",JSON.stringify(OPEN))}catch(err){}render();return}
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
@@ -1607,6 +1654,7 @@ document.addEventListener("click",async e=>{
     if(act==="mt-next"){marcarReuniao(S.cur);await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
     if(act==="lock-on"){try{await lockEnable()}catch(err){toast("Não deu para ligar o Face ID neste aparelho.")}return}
     if(act==="lock-off"){lockDisable();return}
+    if(act==="reserva-meta"){const v=+id;const np=(cfg().potes||[]).map(p=>/emerg|reserva/i.test(p.pote)?{...p,meta:v}:p);await saveConfig({potes:np});toast("Meta da reserva ajustada para "+R(v));return}
     if(act==="pushnudge-off"){try{localStorage.setItem("orc-pushnudge","off")}catch(e){}render();return}
     if(act==="push-on"){try{await pushOn()}catch(err){toast("Não deu para ativar: "+(err&&err.message||err))}return}
     if(act==="push-off"){try{await pushOff()}catch(err){toast("Não deu para desativar")}return}
