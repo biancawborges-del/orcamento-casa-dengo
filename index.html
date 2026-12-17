@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171249";</script>
+<script>window.APP_VERSION="202612171255";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -414,10 +414,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .cph{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink);padding:14px 0 4px}
 .cph span:last-child{color:var(--muted);font-weight:500}
 .cph .sdot{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.mvgrid{display:flex;flex-wrap:wrap;gap:8px}
+.mvb{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;background:var(--soft);color:var(--ink);cursor:pointer;box-shadow:inset 3px 0 0 var(--sc)}
+.mvb.on{background:var(--mata);color:#fff}
 .cpsub{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:10px 0 2px 34px}
-.cpi{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;border-bottom:1px solid var(--line)}
+.cpi{display:grid;grid-template-columns:46px minmax(0,1fr) 36px;align-items:center;border-bottom:1px solid var(--line)}
 .cpg .cpi:last-child{border-bottom:0}
-.cpck{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center;border:0;background:transparent;text-align:left;padding:11px 0;font:inherit;font-size:15.5px;color:var(--ink);cursor:pointer;min-height:46px}
+.cpnb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;border:0;background:transparent;text-align:left;padding:11px 0;font:inherit;font-size:15.5px;color:var(--ink);cursor:pointer;min-height:46px;min-width:0}
+.cpck{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;justify-items:start;align-items:center;border:0;background:transparent;text-align:left;padding:11px 0;font:inherit;font-size:15.5px;color:var(--ink);cursor:pointer;min-height:46px}
 .cpc{width:22px;height:22px;border-radius:50%;border:2px solid #B9C7B6;display:grid;place-items:center;color:transparent}
 .cpc svg{width:13px;height:13px}
 .cpi.done .cpc{background:var(--mata);border-color:var(--mata);color:#fff}
@@ -735,11 +739,14 @@ function setPriv(m){PRIV=m;if(m==="ficticio"){FAKE=Math.round((0.45+Math.random(
 /* ajuste único: a viagem sai das caixinhas e vira um planejamento (30/04 a 15/05/2027) */
 function migrar(){
   const c=S.config;if(c&&!S.migOk&&canWrite&&DB&&!c.migPlanos&&S.ready.planos&&S.ready.caixa){S.migOk=true;
-    const potes=(c.potes||[]).filter(p=>{if(!/viag/i.test(p.pote||""))return true;return Object.values(S.caixa).some(e=>e.pote===p.pote)});
+    const potes=(c.potes||[]).filter(p=>{if(!/viag/i.test(p.pote||""))return true;return Object.values(S.caixa).some(e=>e.pote===p.pote)}).map(semViagem);
     const tem=Object.values(S.planos).some(p=>/viag/i.test(p.nome||"")||p.tipo==="Viagem");
     (async()=>{try{if(!tem)await put("planos","pl-viagem-2027",{id:"pl-viagem-2027",nome:"Viagem internacional",tipo:"Viagem",inicio:"2027-04-30",fim:"2027-05-15",nota:"R$ 14 mil já guardados fora do app",tarefas:PL_CHECK_VIAGEM.map(t=>({t,ok:false})),reservas:[{t:"Passagens aéreas",info:"Compradas",link:""}],notas:""});
-      await saveConfig({potes,migPlanos:true,migViagem:true,migViagem2:true})}catch(e){S.migOk=false}})();return}
+      await saveConfig({potes,migPlanos:true,migPlanos2:true,migViagem:true,migViagem2:true})}catch(e){S.migOk=false}})();return}
+  /* a caixinha Viagens fica só como caixinha: sem a data da viagem e sem a nota do dinheiro de fora */
+  if(c&&!S.migOk2&&canWrite&&DB&&c.migPlanos&&!c.migPlanos2){S.migOk2=true;saveConfig({potes:(c.potes||[]).map(semViagem),migPlanos2:true}).catch(()=>{S.migOk2=false})}
 }
+function semViagem(p){if(!/viag/i.test(p.pote||""))return p;const {data,fim,nota,...r}=p;return r}
 function render(){
   migrar();eyeUI();
   const v=view();
@@ -868,7 +875,10 @@ const SECAUTO=[
  ["Limpeza",/\b(detergente|sabao|sabão|amaciante|desinfetante|agua sanitaria|água sanitária|candida|cândida|kiboa|qboa|veja\b|mr musculo|mr\.? musculo|lysoform|semorim|sapolio|sapólio|bucha|esponja|saco de lixo|vassoura|rodo|pano de chao|pano de chão|flanela|limpa vidro|multiuso|alcool|álcool|lustra|cera|tira manchas|vanish|alvejante|limpador|luva|papel toalha|guardanapo|inseticida|baygon|pastilha sanitaria|pato)/],
  ["Higiene",/\b(sabonete|shampoo|xampu|condicionador|creme de cabelo|pasta de dente|creme dental|escova de dente|fio dental|enxaguante|desodorante|desodoras|absorvente|papel higienico|papel higiênico|cotonete|algodao|algodão|lenco umedecido|lenço umedecido|hidratante|protetor solar|barbeador|gilete|lamina|lâmina|perfume|demaquilante|sabonete liquido|sabonete líquido)/]
 ];
-function secOf(c){const o=c.onde||"Mercado";if(o!=="Mercado")return o;const t=deacc(c.item);for(const [nm,re] of SECAUTO){if(re.test(t))return nm}return "Mercado"}
+/* seção escolhida à mão vale para o item e fica lembrada para a próxima vez */
+const secMemo=c=>((cfg().secMemo||{})[deacc(c.item)])||null;
+function subOf(c){if(c.fixo&&c.sub)return c.sub;const mm=!c.fixo&&secMemo(c);if(mm&&mm.sub)return mm.sub;return c.sub||subMercado(c.item)}
+function secOf(c){if(c.fixo)return c.onde||"Mercado";const mm=secMemo(c);if(mm)return mm.onde;const o=c.onde||"Mercado";if(o!=="Mercado")return o;const t=deacc(c.item);for(const [nm,re] of SECAUTO){if(re.test(t))return nm}return "Mercado"}
 function subMercado(item){const t=deacc(item);for(const [nm,re] of SUBMERC){if(re.test(t))return nm}return "Outros"}
 const SUBORD=["Hortifrúti","Carnes e ovos","Laticínios e frios","Padaria","Mercearia","Molhos e temperos","Doces e lanches","Bebidas","Congelados","Outros"];
 const SECOR={Mercado:"#2E6B3F",Feira:"#8CC084",Limpeza:"#4F9A94",Higiene:"#E08AA2",Farmácia:"#D2493A",Pet:"#E8A33D",Casa:"#7A8F3C",Outro:"#8A968D"};
@@ -898,8 +908,20 @@ const monthsBetween=(a,b)=>{const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.spl
 const prevMid=mid=>{let [y,m]=mid.split("-").map(Number);m--;if(m<1){m=12;y--}return y+"-"+String(m).padStart(2,"0")};
 function editCompra(id){const c=S.compras[id];if(!c)return;
   openForm({title:"Editar item",fields:[{k:"item",label:"Item",req:true},{k:"onde",label:"Seção",type:"select",options:ONDE}],value:{item:cap(c.item),onde:secOf(c)},
-    onSave:async v=>{await DB.doc("compras/"+id).update({item:v.item,onde:v.onde,sub:null});toast("Item atualizado")},
+    onSave:async v=>{await DB.doc("compras/"+id).update({item:v.item,onde:v.onde,sub:null,fixo:v.onde!==secOf(c)||!!c.fixo});toast("Item atualizado")},
     onDelete:async()=>{await del("compras",id);toast("Item removido")}})}
+function moverCompra(id){
+  const c=S.compras[id];if(!c)return;modalClose=document.activeElement;
+  const cur=secOf(c),curSub=cur==="Mercado"?subOf(c):null;
+  const ops=[...SUBORD.filter(x=>x!=="Outros").map(sb=>({onde:"Mercado",sub:sb,label:sb})),{onde:"Mercado",sub:"Outros",label:"Mercado (outros)"},...ONDE.filter(o=>o!=="Mercado").map(o=>({onde:o,sub:null,label:o}))];
+  $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mvt">
+   <h2 id="mvt">${h(cap(c.item))}</h2><p class="note">Em qual seção fica? A escolha vale para as próximas vezes também.</p>
+   <div class="mvgrid">${ops.map((o,i)=>{const on=o.onde===cur&&(o.onde!=="Mercado"||o.sub===curSub);return `<button type="button" class="mvb${on?" on":""}" data-mv="${i}" style="--sc:${SECOR[o.onde==="Mercado"?"Mercado":o.onde]||"#8A968D"}">${h(o.label)}</button>`}).join("")}</div>
+   <div class="acts" style="justify-content:space-between"><button type="button" class="btn ghost" id="mvEdit">Editar nome</button><button type="button" class="btn ghost" data-close="1">Fechar</button></div></div></div>`;
+  $("modalRoot").querySelectorAll("[data-mv]").forEach(b=>b.addEventListener("click",async()=>{const o=ops[+b.dataset.mv];closeModal();
+    try{await DB.doc("compras/"+id).update({onde:o.onde,sub:o.sub,fixo:true});const memo={...(cfg().secMemo||{})};memo[deacc(c.item)]={onde:o.onde,sub:o.sub};await saveConfig({secMemo:memo});toast(cap(c.item)+" → "+o.label)}catch(err){toast(errMsg(err))}}));
+  $("mvEdit").addEventListener("click",()=>{closeModal();editCompra(id)});
+}
 function renderCompras(){
   const mid=S.cur;
   const all=Object.values(S.compras).filter(c=>c.month===mid);
@@ -908,7 +930,7 @@ function renderCompras(){
   const prevTodo=Object.values(S.compras).filter(c=>c.month===prevMid(mid)&&!c.done);
   const key=t=>deacc(t);
   const W=canWrite;
-  const row=c=>`<div class="cpi${c.done?" done":""}">${W?`<button type="button" class="cpck" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}"><span class="cpc">${CHECK}</span><span class="cpn">${h(cap(c.item))}${c.origem==="email"?' <small>por e-mail</small>':""}</span></button><button type="button" class="cpx" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:`<span class="cpn">${h(cap(c.item))}</span>`}</div>`;
+  const row=c=>`<div class="cpi${c.done?" done":""}">${W?`<button type="button" class="cpck" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Tirar do carrinho":"Pôr no carrinho"}: ${h(cap(c.item))}"><span class="cpc">${CHECK}</span></button><button type="button" class="cpnb" data-act="cp-move" data-id="${h(c.id)}" aria-label="Trocar a seção de ${h(cap(c.item))}"><span class="cpn">${h(cap(c.item))}${c.origem==="email"?' <small>por e-mail</small>':""}</span></button><button type="button" class="cpx" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:`<span class="cpn">${h(cap(c.item))}</span>`}</div>`;
   const byName=l=>l.sort((a,b)=>String(a.item).localeCompare(String(b.item)));
   const ondes=[...ONDE,...new Set(todo.map(secOf).filter(o=>!ONDE.includes(o)))];
   const groups=ondes.map(o=>[o,todo.filter(c=>secOf(c)===o)]).filter(g=>g[1].length);
@@ -935,7 +957,7 @@ function renderCompras(){
     ${allSempre.length>1?`<button type="button" class="btn solid cpall" data-act="cp-addrec" data-items="${h(JSON.stringify(allSempre))}">Adicionar os ${allSempre.length} de sempre</button>`:""}
     <div class="quick">${sugAll.join("")}</div></details>`:""}
   ${prevTodo.length&&W?`<div class="cpnote"><span>${prevTodo.length} ${prevTodo.length===1?"item ficou":"itens ficaram"} de ${h(midLabel(prevMid(mid)))}</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer</button></div>`:""}
-  ${groups.length?`<section class="cplist" aria-label="Para comprar"><div class="cptop"><img src="img/sapo-cesta.webp" alt=""><div><b>Para comprar</b><span>${todo.length} ${todo.length===1?"item":"itens"}${done.length?` · ${done.length} no carrinho`:""}</span></div></div>${groups.map(([o,list])=>`<div class="cpg" style="--sc:${SECOR[o]||"#8A968D"}"><div class="cph"><span class="sdot"></span>${h(o)}<span>${list.length}</span></div>${o==="Mercado"&&list.length>5?SUBORD.map(sn=>[sn,list.filter(c=>(c.sub||subMercado(c.item))===sn)]).filter(x=>x[1].length).map(([sn,l])=>`<div class="cpsub">${h(sn)}</div>${byName(l).map(row).join("")}`).join(""):byName(list).map(row).join("")}</div>`).join("")}</section>`
+  ${groups.length?`<section class="cplist" aria-label="Para comprar"><div class="cptop"><img src="img/sapo-cesta.webp" alt=""><div><b>Para comprar</b><span>${todo.length} ${todo.length===1?"item":"itens"}${done.length?` · ${done.length} no carrinho`:""}</span></div></div>${groups.map(([o,list])=>`<div class="cpg" style="--sc:${SECOR[o]||"#8A968D"}"><div class="cph"><span class="sdot"></span>${h(o)}<span>${list.length}</span></div>${o==="Mercado"&&list.length>5?SUBORD.map(sn=>[sn,list.filter(c=>subOf(c)===sn)]).filter(x=>x[1].length).map(([sn,l])=>`<div class="cpsub">${h(sn)}</div>${byName(l).map(row).join("")}`).join(""):byName(list).map(row).join("")}</div>`).join("")}</section>`
    :`<div class="cpempty"><img src="img/sapo-cesta.webp" alt=""><b>${done.length?"Tudo no carrinho!":"Lista vazia"}</b><span>${done.length?"Bom trabalho, meninas.":"Digite acima ou toque numa sugestão. Dá para colar a lista do WhatsApp inteira."}</span></div>`}
   ${done.length?`<details class="cpbox cpdone"${S.showDone?" open":""}><summary><span>No carrinho</span><span class="cpbadge">${done.length}</span></summary>${byName(done).map(row).join("")}${W?`<button type="button" class="icon linkbtn" data-act="cp-clear">Limpar os comprados</button>`:""}</details>`:""}
   ${W?`<details class="cpmore"><summary>Mais opções</summary>
@@ -944,7 +966,7 @@ function renderCompras(){
   </details>`:""}
   </div>`;
   document.querySelectorAll(".cpdone").forEach(d=>d.addEventListener("toggle",()=>{S.showDone=d.open}));
-  if(W)document.querySelectorAll(".cpck").forEach(b=>{let t=null,sx=0,sy=0;const stop=()=>{clearTimeout(t);t=null};
+  if(W)document.querySelectorAll(".cpnb").forEach(b=>{let t=null,sx=0,sy=0;const stop=()=>{clearTimeout(t);t=null};
     b.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;t=setTimeout(()=>{t=null;b.dataset.lp="1";if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}editCompra(b.dataset.id)},480)});
     b.addEventListener("pointermove",e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)stop()});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,stop));
     b.addEventListener("contextmenu",e=>e.preventDefault())});
@@ -1722,7 +1744,8 @@ document.addEventListener("click",async e=>{
     if(act==="fechar")return openFechar();
     if(act==="exp"){OPEN[id]=!OPEN[id];try{localStorage.setItem("orc-open",JSON.stringify(OPEN))}catch(err){}render();return}
     if(act==="toggle-paid"){S.showPaid=!S.showPaid;render();return}
-    if(act==="cp-toggle"&&a.dataset.lp){delete a.dataset.lp;return}
+    if(act==="cp-move"&&a.dataset.lp){delete a.dataset.lp;return}
+    if(act==="cp-move"){return moverCompra(id)}
     if(act==="cp-toggle"){const c=S.compras[id];if(!c)return;await DB.doc("compras/"+id).update({done:!c.done});
       if(!c.done){const per=cfg().periodicas||[];const k=deacc(c.item);const i=per.findIndex(x=>deacc(x.item)===k);if(i>=0){const ult=(c.month===isoToday().slice(0,7)?isoToday():c.month+"-15");if((per[i].ultimo||"")<ult){const np=per.map((x,j)=>j===i?{...x,ultimo:ult}:x);await saveConfig({periodicas:np});toast(cap(c.item)+": próxima compra em "+(per[i].freq||"").toLowerCase())}}}return}
     if(act==="cp-per"){return openList({title:"Compras periódicas",note:"Itens que vocês compram de tempos em tempos. “Última compra” é atualizada sozinha quando marcam o item como comprado na lista.",cols:[{k:"item",label:"Item"},{k:"onde",label:"Onde",type:"select",options:ONDE},{k:"freq",label:"Frequência",type:"select",options:FREQ.map(f=>f[0])},{k:"ultimo",label:"Última compra",type:"date"}],rows:(cfg().periodicas||[]).length?cfg().periodicas:[{item:"Ração do cachorro",onde:"Pet",freq:"A cada 3 meses",ultimo:""}],onSave:async r=>{await saveConfig({periodicas:r.map(x=>({...x,item:cap(x.item)}))});toast("Compras periódicas salvas")}})}
