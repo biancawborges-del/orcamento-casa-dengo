@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171042";</script>
+<script>window.APP_VERSION="202612171050";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -338,6 +338,44 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 @media (max-width:640px){.sbill .sn span{white-space:normal}.stepper button{padding:5px 10px 5px 5px;font-size:12.5px}}
 .secgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
 .cpsec{border-top:4px solid var(--sc)}
+.cp{display:grid;gap:14px;max-width:720px;width:100%}
+.cpadd{position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:end;background:#fff;border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 1px 0 #D3DFCF,0 6px 18px rgba(20,34,26,.06)}
+.cpadd textarea{border:0;background:transparent;resize:none;min-height:0;padding:10px 0;font-size:16px;line-height:1.4;outline:none;box-shadow:none}
+.cpplus{width:48px;height:44px;border:0;border-radius:14px;background:var(--mata);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.cptype{padding:0 2px}
+.cpbox{background:#fff;border-radius:18px;padding:4px 16px;box-shadow:0 1px 0 #D3DFCF}
+.cpbox>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:600;cursor:pointer}
+.cpbox>summary::-webkit-details-marker{display:none}
+.cpbox>summary::after{content:"›";margin-left:auto;color:#9AAA9C;font-size:20px;transition:transform .2s}
+.cpbox[open]>summary::after{transform:rotate(90deg)}
+.cpbox[open]{padding-bottom:14px}
+.cpbox .quick{gap:6px}
+.cpbox .qchip{min-height:34px;padding:6px 12px;font-weight:600;font-size:13px;background:var(--soft);border-color:transparent}
+.qchip small{color:var(--livre);font-weight:600}
+.cpbadge{font-size:12px;font-weight:600;color:var(--mata);background:var(--soft);border-radius:999px;padding:2px 8px}
+.cpall{margin:0 0 12px}
+.cplist{background:#fff;border-radius:18px;padding:4px 16px 8px;box-shadow:0 1px 0 #D3DFCF}
+.cph{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink);padding:14px 0 4px}
+.cph span:last-child{color:var(--muted);font-weight:500}
+.cph .sdot{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.cpsub{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:10px 0 2px 34px}
+.cpi{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;border-bottom:1px solid var(--line)}
+.cpg .cpi:last-child{border-bottom:0}
+.cpck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center;border:0;background:transparent;text-align:left;padding:11px 0;font:inherit;font-size:15.5px;color:var(--ink);cursor:pointer;min-height:46px}
+.cpc{width:22px;height:22px;border-radius:50%;border:2px solid #B9C7B6;display:grid;place-items:center;color:transparent}
+.cpc svg{width:13px;height:13px}
+.cpi.done .cpc{background:var(--mata);border-color:var(--mata);color:#fff}
+.cpi.done .cpn{color:var(--muted);text-decoration:line-through}
+.cpn small{color:var(--muted);font-size:11.5px}
+.cpx{border:0;background:transparent;color:#AAB6AC;font-size:14px;height:36px;cursor:pointer}
+.cpnote{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF5CC;border-radius:14px;padding:10px 14px;font-size:13.5px}
+.cpempty{display:grid;justify-items:center;text-align:center;gap:4px;padding:28px 16px;color:var(--muted);font-size:13.5px}
+.cpempty img{width:64px;height:auto;margin-bottom:6px}.cpempty b{color:var(--ink);font-size:15.5px}
+.cpmore{padding:0 4px}
+.cpmore>summary{list-style:none;color:var(--muted);font-size:13.5px;cursor:pointer;padding:6px 0}
+.cpmore>summary::-webkit-details-marker{display:none}
+.cpopt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.cpopt>div{display:grid;gap:2px;min-width:0}.cpopt span{font-size:12.5px;color:var(--muted)}
 .cpsec h3{display:flex;align-items:center;gap:8px;font-size:18px}
 .sdot{width:10px;height:10px;border-radius:50%;background:var(--sc)}
 .cpsec .linkbtn{justify-self:start}
@@ -728,50 +766,55 @@ const freqN=l=>(FREQ.find(f=>f[0]===l)||[0,3])[1];
 const monthsBetween=(a,b)=>{const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number);return (y2-y1)*12+(m2-m1)};
 const prevMid=mid=>{let [y,m]=mid.split("-").map(Number);m--;if(m<1){m=12;y--}return y+"-"+String(m).padStart(2,"0")};
 function renderCompras(){
-  const mid=S.cur;$("mTitle").textContent="Lista de compras";$("mSub").textContent=midLong(mid);
+  const mid=S.cur;
   const all=Object.values(S.compras).filter(c=>c.month===mid);
   const todo=all.filter(c=>!c.done),done=all.filter(c=>c.done);
+  $("mTitle").textContent="Lista de compras";$("mSub").textContent=all.length?`${todo.length} para comprar${done.length?` · ${done.length} no carrinho`:""}`:midLong(mid);
   const prevTodo=Object.values(S.compras).filter(c=>c.month===prevMid(mid)&&!c.done);
-  const row=c=>`<div class="sbill${c.done?" done":""}">${canWrite?`<button type="button" class="chk sm" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}" aria-label="${c.done?"Desmarcar":"Marcar como comprado"}: ${h(cap(c.item))}">${CHECK}</button>`:""}
-    <div class="sn"><b>${h(cap(c.item))}</b><span>${c.origem==="email"?"por e-mail":""}</span></div>${canWrite?`<button type="button" class="icon" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:""}</div>`;
-  const ondes=[...ONDE,...new Set(todo.map(secOf).filter(o=>!ONDE.includes(o)))];
   const key=t=>deacc(t);
-  const inMonth=new Set(all.map(c=>key(c.item)));
+  const W=canWrite;
+  const row=c=>`<div class="cpi${c.done?" done":""}">${W?`<button type="button" class="cpck" data-act="cp-toggle" data-id="${h(c.id)}" aria-pressed="${!!c.done}"><span class="cpc">${CHECK}</span><span class="cpn">${h(cap(c.item))}${c.origem==="email"?' <small>por e-mail</small>':""}</span></button><button type="button" class="cpx" data-act="cp-del" data-id="${h(c.id)}" aria-label="Remover ${h(c.item)}">✕</button>`:`<span class="cpn">${h(cap(c.item))}</span>`}</div>`;
+  const byName=l=>l.sort((a,b)=>String(a.item).localeCompare(String(b.item)));
+  const ondes=[...ONDE,...new Set(todo.map(secOf).filter(o=>!ONDE.includes(o)))];
+  const groups=ondes.map(o=>[o,todo.filter(c=>secOf(c)===o)]).filter(g=>g[1].length);
+  const inMonth=new Set(all.map(c=>key(c.item))),inList=new Set(todo.map(c=>key(c.item)));
   const past=[prevMid(mid),prevMid(prevMid(mid)),prevMid(prevMid(prevMid(mid)))];const seen={};
   Object.values(S.compras).filter(c=>past.includes(c.month)).forEach(c=>{const k=key(c.item);if(!k)return;seen[k]=seen[k]||{ms:new Set(),item:c.item,onde:c.onde||"Mercado"};seen[k].ms.add(c.month)});
   const per=(cfg().periodicas||[]).filter(x=>x.item);const perKeys=new Set(per.map(x=>key(x.item)));
-  const due=per.filter(x=>!inMonth.has(key(x.item))).map(x=>{const last=(x.ultimo||"").slice(0,7);const gap=last?monthsBetween(last,mid):999;const N=freqN(x.freq);return {...x,gap,N,isDue:gap>=N}}).filter(x=>x.isDue);
+  const due=per.filter(x=>!inMonth.has(key(x.item))).map(x=>{const last=(x.ultimo||"").slice(0,7);const gap=last?monthsBetween(last,mid):999;return {...x,gap,isDue:gap>=freqN(x.freq)}}).filter(x=>x.isDue);
   const recs=Object.entries(seen).filter(([k,v])=>v.ms.size>=2&&!inMonth.has(k)&&!perKeys.has(k)).map(([k,v])=>({item:cap(v.item),onde:v.onde})).sort((a,b)=>a.item.localeCompare(b.item));
-  const groups=ondes.map(o=>[o,todo.filter(c=>secOf(c)===o)]).filter(g=>g[1].length);
-  const inList=new Set(todo.map(c=>key(c.item)));
   const cnt={};Object.values(S.compras).forEach(c=>{const k=key(c.item);if(!k)return;cnt[k]=cnt[k]||{n:0,item:c.item,onde:{}};cnt[k].n++;cnt[k].onde[c.onde||"Mercado"]=(cnt[k].onde[c.onde||"Mercado"]||0)+1});
-  let freq=Object.entries(cnt).filter(([k])=>!inList.has(k)).sort((a,b)=>b[1].n-a[1].n).slice(0,14).map(([k,v])=>[k,v.item,Object.entries(v.onde).sort((a,b)=>b[1]-a[1])[0][0]]);
-  if(freq.length<6)["Leite","Café","Pão","Ovos","Frutas","Papel higiênico","Detergente","Arroz"].forEach(x=>{if(freq.length<10&&!inList.has(key(x))&&!freq.some(f=>f[0]===key(x)))freq.push([key(x),x,"Mercado"])});
+  const hist=Object.entries(cnt).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[k,cap(v.item),Object.entries(v.onde).sort((a,b)=>b[1]-a[1])[0][0]]);
+  window.__cpHist=hist.filter(([k])=>!inList.has(k));
+  const chip=(it,onde,extra)=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(it)}" data-onde="${h(onde||"Mercado")}">+ ${h(it)}${extra||""}</button>`;
+  const sugs=[...due.map(d=>chip(cap(d.item),d.onde,` <small>· está na hora</small>`)),...recs.map(r=>chip(r.item,r.onde))];
+  const freq=window.__cpHist.filter(([k])=>!recs.some(r=>key(r.item)===k)&&!due.some(d=>key(d.item)===k)).slice(0,10);
+  if(freq.length<6)["Leite","Café","Pão","Ovos","Frutas","Papel higiênico","Detergente","Arroz"].forEach(x=>{if(freq.length<8&&!inList.has(key(x))&&!freq.some(f=>f[0]===key(x)))freq.push([key(x),x,"Mercado"])});
+  const sugAll=[...sugs,...freq.map(([k,it,o])=>chip(it,o))];
+  const allSempre=[...due.map(d=>({item:d.item,onde:d.onde})),...recs];
   const hadFocus=document.activeElement&&document.activeElement.id==="cpItem";
-  $("main").innerHTML=`
-  <section class="panel" aria-label="Adicionar itens">
-   <div class="ph"><div><div class="eyebrow">Adicionar</div><h2>${todo.length} ${todo.length===1?"item":"itens"} para comprar</h2></div>${done.length?`<span class="muted small">${done.length} já comprado(s)</span>`:""}</div>
-   ${canWrite?`<form id="cpForm" class="cpform" novalidate>
-     <label class="sr" for="cpItem">Itens</label><textarea id="cpItem" rows="2" enterkeyhint="done" placeholder="Ex.: leite, café, papel toalha. Também dá para colar a lista do WhatsApp inteira, com os títulos _Limpeza_, _Higiene_…"></textarea>
-     <div class="acts"><label class="catsel"><span class="muted small">Seção</span><select id="cpOnde">${ONDE.map(o=>`<option ${o===(S.cpOnde||"Mercado")?"selected":""}>${o}</option>`).join("")}</select></label><button class="btn solid" type="submit">Adicionar</button></div>
-   </form>`:""}
-   ${canWrite?`<div class="quick"><span class="muted small">${freq.length?"Toque para adicionar:":""}</span>${freq.map(([k,it,onde])=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(it)}" data-onde="${h(onde)}">+ ${h(cap(it))}</button>`).join("")}</div>`:""}
-  </section>
-  ${recs.length&&canWrite?`<section class="panel" aria-label="Itens recorrentes"><div class="ph"><div><div class="eyebrow">Vocês sempre compram</div><h3>${recs.length} ${recs.length===1?"item aparece":"itens aparecem"} todo mês e ainda não ${recs.length===1?"está":"estão"} na lista</h3></div><button type="button" class="btn solid" data-act="cp-addrec" data-items="${h(JSON.stringify(recs))}">Adicionar todos</button></div>
-   <div class="quick">${recs.map(r=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(r.item)}" data-onde="${h(r.onde)}">+ ${h(r.item)}</button>`).join("")}</div><p class="note">Itens que entraram na lista em pelo menos 2 dos últimos 3 meses.</p></section>`:""}
-  ${canWrite?`<section class="panel" aria-label="Compras periódicas"><div class="ph"><div><div class="eyebrow">Compras periódicas</div><h3>${due.length?`Está na hora de comprar ${due.length} ${due.length===1?"item":"itens"}`:per.length?"Nada vencendo este mês":"Ração, filtro, remédio do pet…"}</h3></div><div class="acts">${due.length?`<button type="button" class="btn solid" data-act="cp-addrec" data-items="${h(JSON.stringify(due.map(d=>({item:d.item,onde:d.onde}))))}">Adicionar ${due.length===1?"":"todos"}</button>`:""}<button type="button" class="btn ghost" data-act="cp-per">${per.length?"Editar":"Cadastrar"}</button></div></div>
-   ${due.length?`<div class="quick">${due.map(d=>`<button type="button" class="qchip" data-act="cp-quick" data-id="${h(cap(d.item))}" data-onde="${h(d.onde||"Mercado")}">+ ${h(cap(d.item))} <span class="muted small" style="font-weight:600">· ${d.gap>=999?"sem registro":d.gap+" meses"}</span></button>`).join("")}</div>`:""}
-   <p class="note">${per.length?per.map(x=>h(cap(x.item))+" ("+h(String(x.freq||"").toLowerCase())+(x.ultimo?", última em "+h(midLabel(x.ultimo.slice(0,7))):"")+")").join(" · "):"Cadastrem o que vocês compram de tempos em tempos (trimestral, semestral…). O item aparece aqui quando chegar a hora, e ao marcar como comprado a data é atualizada sozinha."}</p></section>`:""}
-  ${groups.length?`<div class="secgrid">${groups.map(([o,list])=>`<section class="panel cpsec" style="--sc:${SECOR[o]||"#8B786A"}" aria-label="Seção ${h(o)}"><div class="ph"><h3><span class="sdot"></span>${h(o)}</h3><span class="muted small">${list.length} ${list.length===1?"item":"itens"}</span></div>${o==="Mercado"?SUBORD.map(sn=>[sn,list.filter(c=>(c.sub||subMercado(c.item))===sn)]).filter(x=>x[1].length).map(([sn,l])=>`<div class="subsec"><div class="subh">${h(sn)} <span>${l.length}</span></div><div class="bills">${l.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div></div>`).join(""):`<div class="bills">${list.sort((a,b)=>String(a.item).localeCompare(String(b.item))).map(row).join("")}</div>`}${canWrite?`<button type="button" class="icon linkbtn" data-act="cp-addsec" data-id="${h(o)}">+ Adicionar em ${h(o)}</button>`:""}</section>`).join("")}</div>`:""}
-  <section class="panel" aria-label="Lista">
-   ${groups.length?"":'<p class="empty">Lista vazia. Adicione itens acima ou cole a lista do WhatsApp.</p>'}
-   ${prevTodo.length&&canWrite?`<div class="empties"><span class="muted">${prevTodo.length} item(ns) não comprado(s) em ${h(midLabel(prevMid(mid)))}.</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer para este mês</button></div>`:""}
-   ${all.length&&canWrite?`<div class="empties"><button type="button" class="icon linkbtn" data-act="cp-wipe">${S.wipeArm?"Confirmar: apagar os "+all.length+" itens de "+h(midLabel(mid)):"Apagar a lista inteira de "+h(midLabel(mid))}</button>${S.wipeArm?`<button type="button" class="icon" data-act="cp-wipe-cancel">Cancelar</button>`:""}</div>`:""}
-   ${done.length?`<div><button type="button" class="btn ghost paidtoggle" data-act="cp-showdone">${S.showDone?"Esconder":"Ver"} ${done.length} comprado(s)</button>${S.showDone?`<div class="bills">${done.map(row).join("")}</div>${canWrite?`<button type="button" class="icon linkbtn" data-act="cp-clear">Apagar os comprados</button>`:""}`:""}</div>`:""}
-  </section>`;
-  const ta=$("cpItem");if(ta){ta.value=S.cpDraft||"";ta.addEventListener("input",()=>{S.cpDraft=ta.value});$("cpOnde").addEventListener("change",e=>{S.cpOnde=e.target.value});if(hadFocus)ta.focus({preventScroll:true});else if(!S.cpFocused){S.cpFocused=true;setTimeout(()=>{try{ta.focus({preventScroll:true})}catch(e){}},50)}
+  $("main").innerHTML=`<div class="cp">
+  ${W?`<form id="cpForm" class="cpadd" novalidate><label class="sr" for="cpItem">Adicionar item</label><textarea id="cpItem" rows="1" enterkeyhint="done" autocomplete="off" placeholder="Adicionar item"></textarea><button class="cpplus" type="submit" aria-label="Adicionar">+</button></form>
+  <div id="cpSug" class="quick cptype" hidden></div>`:""}
+  ${W&&sugAll.length?`<details class="cpbox"${todo.length?"":" open"}><summary><span>Sugestões</span>${sugs.length?`<span class="cpbadge">${sugs.length} de sempre</span>`:""}</summary>
+    ${allSempre.length>1?`<button type="button" class="btn solid cpall" data-act="cp-addrec" data-items="${h(JSON.stringify(allSempre))}">Adicionar os ${allSempre.length} de sempre</button>`:""}
+    <div class="quick">${sugAll.join("")}</div></details>`:""}
+  ${prevTodo.length&&W?`<div class="cpnote"><span>${prevTodo.length} ${prevTodo.length===1?"item ficou":"itens ficaram"} de ${h(midLabel(prevMid(mid)))}</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer</button></div>`:""}
+  ${groups.length?`<section class="cplist" aria-label="Para comprar">${groups.map(([o,list])=>`<div class="cpg" style="--sc:${SECOR[o]||"#8A968D"}"><div class="cph"><span class="sdot"></span>${h(o)}<span>${list.length}</span></div>${o==="Mercado"&&list.length>5?SUBORD.map(sn=>[sn,list.filter(c=>(c.sub||subMercado(c.item))===sn)]).filter(x=>x[1].length).map(([sn,l])=>`<div class="cpsub">${h(sn)}</div>${byName(l).map(row).join("")}`).join(""):byName(list).map(row).join("")}</div>`).join("")}</section>`
+   :`<div class="cpempty"><img src="img/sapo-pote.webp" alt=""><b>${done.length?"Tudo no carrinho!":"Lista vazia"}</b><span>${done.length?"Bom trabalho, meninas.":"Digite acima ou toque numa sugestão. Dá para colar a lista do WhatsApp inteira."}</span></div>`}
+  ${done.length?`<details class="cpbox cpdone"${S.showDone?" open":""}><summary><span>No carrinho</span><span class="cpbadge">${done.length}</span></summary>${byName(done).map(row).join("")}${W?`<button type="button" class="icon linkbtn" data-act="cp-clear">Limpar os comprados</button>`:""}</details>`:""}
+  ${W?`<details class="cpmore"><summary>Mais opções</summary>
+    <div class="cpopt"><div><b>Compras periódicas</b><span>${per.length?per.map(x=>h(cap(x.item))+" ("+h(String(x.freq||"").toLowerCase())+")").join(" · "):"Ração, filtro, remédio… aparecem nas sugestões quando chega a hora."}</span></div><button type="button" class="btn ghost" data-act="cp-per">${per.length?"Editar":"Cadastrar"}</button></div>
+    ${all.length?`<div class="cpopt"><div><b>Apagar a lista de ${h(midLabel(mid))}</b><span>${all.length} ${all.length===1?"item":"itens"}, incluindo os comprados.</span></div><span style="display:flex;gap:6px"><button type="button" class="btn ghost" data-act="cp-wipe">${S.wipeArm?"Confirmar":"Apagar"}</button>${S.wipeArm?`<button type="button" class="icon" data-act="cp-wipe-cancel">Cancelar</button>`:""}</span></div>`:""}
+  </details>`:""}
+  </div>`;
+  document.querySelectorAll(".cpdone").forEach(d=>d.addEventListener("toggle",()=>{S.showDone=d.open}));
+  const ta=$("cpItem");if(ta){ta.value=S.cpDraft||"";const grow=()=>{ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,160)+"px"};
+    const sug=()=>{const q=key(ta.value.trim());const box=$("cpSug");if(!box)return;if(!q||/[\n,]/.test(ta.value)){box.hidden=true;return}
+      const m=(window.__cpHist||[]).filter(([k])=>k.startsWith(q)||k.includes(" "+q)).slice(0,6);box.hidden=!m.length;box.innerHTML=m.map(([k,it,o])=>chip(it,o)).join("")};
+    ta.addEventListener("input",()=>{S.cpDraft=ta.value;grow();sug()});grow();sug();if(hadFocus)ta.focus({preventScroll:true});
     ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cpForm").requestSubmit()}})}
-  const f=$("cpForm");if(f)f.addEventListener("submit",async e=>{e.preventDefault();const raw=$("cpItem").value;S.cpDraft="";const items=parseLista(raw,$("cpOnde").value,mid);if(!items.length)return;
+  const f=$("cpForm");if(f)f.addEventListener("submit",async e=>{e.preventDefault();const raw=$("cpItem").value;S.cpDraft="";const items=parseLista(raw,"Mercado",mid);if(!items.length)return;
     try{for(const it of items){const id=uid("p");await put("compras",id,{id,month:it.month,item:it.item,onde:it.onde,done:false,origem:"site",criado:new Date().toISOString()})}
       const ms=[...new Set(items.map(i=>i.month))];if(ms.length===1&&ms[0]!==S.cur){S.cur=ms[0]}
       toast(items.length+" item(ns) adicionado(s)"+(ms.length===1?" em "+midLabel(ms[0]):""));render()}catch(err){toast(errMsg(err))}
@@ -1396,7 +1439,7 @@ document.addEventListener("click",async e=>{
     if(act==="cp-toggle"){const c=S.compras[id];if(!c)return;await DB.doc("compras/"+id).update({done:!c.done});
       if(!c.done){const per=cfg().periodicas||[];const k=deacc(c.item);const i=per.findIndex(x=>deacc(x.item)===k);if(i>=0){const ult=(c.month===isoToday().slice(0,7)?isoToday():c.month+"-15");if((per[i].ultimo||"")<ult){const np=per.map((x,j)=>j===i?{...x,ultimo:ult}:x);await saveConfig({periodicas:np});toast(cap(c.item)+": próxima compra em "+(per[i].freq||"").toLowerCase())}}}return}
     if(act==="cp-per"){return openList({title:"Compras periódicas",note:"Itens que vocês compram de tempos em tempos. “Última compra” é atualizada sozinha quando marcam o item como comprado na lista.",cols:[{k:"item",label:"Item"},{k:"onde",label:"Onde",type:"select",options:ONDE},{k:"freq",label:"Frequência",type:"select",options:FREQ.map(f=>f[0])},{k:"ultimo",label:"Última compra",type:"date"}],rows:(cfg().periodicas||[]).length?cfg().periodicas:[{item:"Ração do cachorro",onde:"Pet",freq:"A cada 3 meses",ultimo:""}],onSave:async r=>{await saveConfig({periodicas:r.map(x=>({...x,item:cap(x.item)}))});toast("Compras periódicas salvas")}})}
-    if(act==="cp-quick"){const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(id),onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
+    if(act==="cp-quick"){S.cpDraft="";const pid=uid("p");await put("compras",pid,{id:pid,month:S.cur,item:cap(id),onde:a.dataset.onde||"Mercado",done:false,origem:"site",criado:new Date().toISOString()});toast(id+" adicionado");return}
     if(act==="cp-wipe"){if(!S.wipeArm){S.wipeArm=true;render();return}S.wipeArm=false;const d=Object.values(S.compras).filter(c=>c.month===S.cur);for(const c of d)await del("compras",c.id);toast(d.length+" item(ns) apagado(s)");render();return}
     if(act==="cp-wipe-cancel"){S.wipeArm=false;render();return}
     if(act==="cp-addsec"){S.cpOnde=id;const sel=$("cpOnde");if(sel)sel.value=id;const ta=$("cpItem");if(ta){ta.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>ta.focus(),300)}return}
