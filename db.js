@@ -196,6 +196,22 @@
       if (error) { showLogin(/invalid/i.test(error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar agora. Tente de novo."); return; }
       start(data.session);
     });
+    // Quando o iPhone (Senhas do iCloud / Face ID) preenche e-mail e senha sozinho, entra direto.
+    {
+      let typed = 0, timer = 0, sent = false;
+      const em = document.getElementById("loginEmail"), pw = document.getElementById("loginPass");
+      form.addEventListener("keydown", () => { typed = Date.now(); });
+      const auto = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const recentKey = Date.now() - typed < 600;
+          if (!sent && !recentKey && em.value.trim() && pw.value.length >= 1 && !document.getElementById("loginBtn").disabled) {
+            sent = true; form.requestSubmit(); setTimeout(() => { sent = false; }, 4000);
+          }
+        }, 350);
+      };
+      pw.addEventListener("input", auto); pw.addEventListener("change", auto);
+    }
     document.getElementById("forgot").addEventListener("click", async () => {
       const email = document.getElementById("loginEmail").value.trim();
       if (!email) { showLogin("Digite seu e-mail acima e toque de novo em “Esqueci a senha”."); return; }

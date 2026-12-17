@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171139";</script>
+<script>window.APP_VERSION="202612171144";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -146,6 +146,23 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 /* tables */
 .tbl{overflow-x:auto}
 .prov{list-style:none;margin:0;padding:0}
+.reserva{display:flex;gap:14px;align-items:flex-start;background:#FFF6D6;border-radius:18px;padding:14px 16px;margin:4px 0}
+.reserva.ok{background:var(--soft)}
+.reserva img{width:56px;height:auto;flex:none}
+.reserva>div{display:grid;gap:6px;font-size:14px;line-height:1.45}
+.reserva>div>b{font-family:var(--f-display);font-size:16px;color:#1F4D2C}
+@media (max-width:640px){
+ table.ed,table.ed tbody{display:block;width:100%}
+ table.ed thead{display:none}
+ table.ed tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;position:relative;background:var(--soft);border-radius:14px;padding:12px 12px 12px;margin-bottom:10px}
+ table.ed td{display:grid;gap:3px;padding:0;border:0;min-width:0}
+ table.ed td::before{content:attr(data-l);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+ table.ed td:first-child{grid-column:1/-1;padding-right:36px}
+ table.ed td:last-child{position:absolute;top:6px;right:6px;display:block}
+ table.ed td:last-child::before{content:none}
+ table.ed input,table.ed select{width:100%;min-width:0;box-sizing:border-box;background:#fff}
+ table.ed td.nil{display:none}
+}
 .prov li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .prov li:last-child{border-bottom:0}
 .prov li>div{display:grid;gap:2px;min-width:0}
@@ -1035,6 +1052,18 @@ function secDist(m){
   </section>`;
 }
 const poteImg=nm=>{const t=deacc(nm||"");return /viag|feria|passe|trip/.test(t)?"sapo-mala":/casa|obra|reforma|constru|tijol/.test(t)?"sapo-tijolo":/casam|noiv|festa/.test(t)?"sapo-festa":/emerg|reserva|seguran/.test(t)?"sapo-pote":"sapo-moeda"};
+/* reserva de emergência: regra de bolso = 6 meses do custo de vida (12 se a renda for instável) */
+function reservaBox(c,m){
+  const pote=c.potes.find(p=>/emerg|reserva/i.test(p.pote));const custo=(m.kpi&&m.kpi.desp)||0;if(!pote||!custo)return"";
+  const ideal=custo*6,meses=pote.saldo/custo,falta=Math.max(0,ideal-pote.saldo);
+  const ok=meses>=6;
+  return `<div class="reserva ${ok?"ok":""}"><img src="img/sapo-pote.webp" alt=""><div>
+   <b>Reserva de emergência: ${meses>=0.1?String(Math.floor(meses*10)/10).replace(".",","):"0"} ${meses>=1&&meses<2?"mês":"meses"} guardados</b>
+   <span>O recomendado é ter <b>6 meses</b> do custo de vida de vocês. Com ${R(custo)} por mês, isso dá <b>${R(ideal)}</b>.${ok?" Vocês já chegaram lá. O que entrar a mais pode ir para os outros potes.":` Faltam ${R(falta)}.`}</span>
+   <span class="muted small">Ela serve para imprevistos (perda de renda, saúde, conserto urgente) e fica num lugar seguro e de resgate rápido, como Tesouro Selic ou CDB com liquidez diária. Se a renda de uma de vocês for variável (autônoma ou PJ), mirem 12 meses.</span>
+   ${pote.meta&&Math.abs(pote.meta-ideal)>custo&&canWrite?`<span class="small">A meta do pote hoje é ${R(pote.meta)}. <button type="button" class="icon linkbtn" data-act="edit-metas">Ajustar meta</button></span>`:""}
+  </div></div>`;
+}
 function secMetas(m){
   const c=caixaModel();const meta=c.meta||1;
   const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(c.metaData||"");const dead=dl?new Date(+dl[1],+dl[2]-1,+dl[3]):null;
@@ -1053,6 +1082,7 @@ function secMetas(m){
      ${futPlan>0&&proj<c.meta?`<p class="small" style="margin:0">Mesmo transferindo os ${R(futPlan)} que faltam do Futuro, ficam faltando <b>${R(c.meta-proj)}</b> para bater a meta.</p>`:futPlan>0?`<p class="small" style="margin:0">Transferindo o que falta do Futuro, a meta é batida.</p>`:""}
    </div>
    <div class="potes">${c.potes.filter(p=>p.saldo||p.meta).map(p=>{const pr=p.meta?p.saldo/p.meta:null;return `<div class="pote"><img class="pote-ill" src="img/${p.pote==="A distribuir"?"sapo-moeda":poteImg(p.pote)}.webp" alt=""><span class="eyebrow">${h(p.pote)}</span><span class="v">${R(p.saldo)}</span>${p.meta?`<div class="meter" style="--c:var(--futuro)"><i style="width:${clamp(pr)*100}%"></i></div><span class="muted small">Meta ${R(p.meta)} · ${P(pr)}</span>`:`<span class="muted small">${p.pote==="A distribuir"?"Distribuam nos potes":"Sem meta definida"}</span>`}</div>`}).join("")}</div>
+   ${reservaBox(c,m)}
    ${c.potes.some(p=>!p.saldo&&!p.meta)?`<div class="empties"><span class="muted">Ainda vazios:</span>${c.potes.filter(p=>!p.saldo&&!p.meta).map(p=>`<span class="chip">${h(p.pote)}</span>`).join("")}${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Transferir para um pote</button>`:""}</div>`:""}
    ${distrib&&distrib.saldo>0.5&&metaPotes.every(p=>!p.saldo)?`<div class="alert">Todo o saldo está em “A distribuir”. ${canWrite?`<button type="button" class="icon linkbtn" data-act="new-caixa" data-id="transf">Lançar uma transferência entre potes</button>`:""}</div>`:""}
    <div><h3 style="margin-bottom:6px">Lançamentos</h3><div class="ledger">${c.entries.map(e=>`<div class="${canWrite?"clickrow":""}" ${canWrite?`data-act="edit-caixa" data-id="${h(e.id)}" role="button" tabindex="0"`:""}><span class="muted">${h(fmtDate(e.data))}</span><span>${h(e.tipo)} · ${h(e.pote)}${e.obs?`<br><span class="muted small">${h(e.obs)}</span>`:""}</span><b style="color:${n(e.valor)<0?"var(--bad)":"inherit"}">${R(e.valor)}</b></div>`).join("")||'<p class="empty">Nenhum lançamento.</p>'}</div>
@@ -1121,16 +1151,21 @@ async function lockEnable(){
   localStorage.setItem("orc-lock",toB64u(cred.rawId));toast("Face ID ativado neste aparelho");render();
 }
 function lockDisable(){try{localStorage.removeItem("orc-lock")}catch(e){}toast("Trava desligada neste aparelho");render()}
-async function lockUnlock(){
+let lockBusy=false;
+async function lockUnlock(auto){
   const id=lockId();if(!id){$("lock").hidden=true;return}
+  if(lockBusy)return;lockBusy=true;
   try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:b64u(id)}],userVerification:"required",timeout:60000}});$("lock").hidden=true}
-  catch(e){toast("Não deu para confirmar. Tente de novo.")}
+  catch(e){if(!auto)toast("Não deu para confirmar. Tente de novo.")}
+  finally{lockBusy=false}
 }
 function lockSetup(){
   const L=$("lock");if(!L)return;
-  $("lockBtn").addEventListener("click",lockUnlock);
+  $("lockBtn").addEventListener("click",()=>lockUnlock(false));
+  /* tenta o Face ID sozinho assim que o app abre; se o iPhone exigir um toque, o botão fica de reserva */
+  if(!L.hidden&&lockId())setTimeout(()=>lockUnlock(true),250);
   $("lockOut").addEventListener("click",async()=>{try{localStorage.removeItem("orc-lock")}catch(e){}L.hidden=true;const o=document.getElementById("logout");if(o)o.click();else location.reload()});
-  let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now()}else if(lockId()&&hid&&Date.now()-hid>3*60*1000){L.hidden=false}});
+  let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now()}else if(lockId()&&hid&&Date.now()-hid>3*60*1000){L.hidden=false;setTimeout(()=>lockUnlock(true),300)}});
 }
 function secTrava(){
   if(!lockOk())return"";const on=!!lockId();
@@ -1296,7 +1331,7 @@ function openForm({title,fields,value,onSave,onDelete,note,deleteChoices}){
 function openList({title,cols,rows,onSave,note}){
   modalClose=document.activeElement;
   let data=rows.map(r=>({...r}));
-  const draw=()=>{$("lbody").innerHTML=data.map((r,i)=>`<tr>${cols.map(c=>`<td>${c.type==="select"?`<select data-i="${i}" data-k="${c.k}" aria-label="${h(c.label)}">${c.options.map(o=>`<option ${String(o)===String(r[c.k])?"selected":""}>${h(o)}</option>`).join("")}</select>`:`<input data-i="${i}" data-k="${c.k}" aria-label="${h(c.label)}" ${c.type==="money"?'inputmode="decimal"':""} ${c.type==="date"?'type="date"':""} value="${h(c.type==="money"?(r[c.k]===""||r[c.k]==null?"":String(r2(n(r[c.k]))).replace(".",",")):(r[c.k]==null?"":r[c.k]))}">`}</td>`).join("")}<td><button type="button" class="icon" data-del="${i}" aria-label="Remover linha">✕</button></td></tr>`).join("")};
+  const draw=()=>{$("lbody").innerHTML=data.map((r,i)=>`<tr>${cols.map(c=>c.only&&!c.only(r)?`<td class="nil"></td>`:`<td data-l="${h(c.label)}">${c.type==="select"?`<select data-i="${i}" data-k="${c.k}" aria-label="${h(c.label)}">${c.options.map(o=>`<option ${String(o)===String(r[c.k])?"selected":""}>${h(o)}</option>`).join("")}</select>`:`<input data-i="${i}" data-k="${c.k}" aria-label="${h(c.label)}" ${c.type==="money"?'inputmode="decimal"':""} ${c.type==="date"?'type="date"':""} value="${h(c.type==="money"?(r[c.k]===""||r[c.k]==null?"":String(r2(n(r[c.k]))).replace(".",",")):(r[c.k]==null?"":r[c.k]))}">`}</td>`).join("")}<td><button type="button" class="icon" data-del="${i}" aria-label="Remover linha">✕</button></td></tr>`).join("")};
   $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><form class="modal wide" id="lform" role="dialog" aria-modal="true" aria-labelledby="ltitle" novalidate>
    <h2 id="ltitle">${h(title)}</h2>${note?`<p class="note">${note}</p>`:""}
    <div class="tbl"><table class="ed"><thead><tr>${cols.map(c=>`<th>${h(c.label)}</th>`).join("")}<th></th></tr></thead><tbody id="lbody"></tbody></table></div>
@@ -1546,7 +1581,7 @@ document.addEventListener("click",async e=>{
     if(act==="edit-prov")return openList({title:"Provisão anual",cols:[{k:"item",label:"Item"},{k:"ano",label:"Valor por ano",type:"money"},{k:"quando",label:"Quando vence"},{k:"sit",label:"Situação",type:"select",options:["Provisionar","Já parcelado","Pago"]}],rows:cfg().provisao||[],onSave:async rows=>{await saveConfig({provisao:rows});toast("Provisão salva")}});
     if(act==="edit-pess"){const ix=+id;const p=(cfg().pessoais||[])[ix];if(!p)return;return openList({title:"Contas pessoais · "+p.nome,cols:[{k:"item",label:"Item"},{k:"valor",label:"Valor",type:"money"},{k:"freq",label:"Frequência",type:"select",options:["Mensal","Anual"]}],rows:p.items||[],onSave:async rows=>{const ps=(cfg().pessoais||[]).map((x,i)=>i===ix?{...x,items:rows}:x);await saveConfig({pessoais:ps});toast("Contas de "+p.nome+" salvas")}})}
     if(act==="edit-metas"){const c=cfg();modalClose=document.activeElement;
-      return openList({title:"Potes e metas da Caixinha",note:`Meta total e prazo ficam no fim da lista, na linha “Meta total”.`,cols:[{k:"pote",label:"Pote"},{k:"meta",label:"Meta (R$)",type:"money"},{k:"data",label:"Prazo (só na Meta total)",type:"date"}],
+      return openList({title:"Potes e metas da Caixinha",note:`Cada pote pode ter a sua meta. A meta total e o prazo ficam no último cartão, “Meta total”.`,cols:[{k:"pote",label:"Pote"},{k:"meta",label:"Meta (R$)",type:"money"},{k:"data",label:"Prazo",type:"date",only:r=>r.pote==="Meta total"}],
         rows:[...(c.potes||[]).map(p=>({pote:p.pote,meta:p.meta||"",data:""})),{pote:"Meta total",meta:c.metaTotal||"",data:c.metaData||""}],
         onSave:async rows=>{const mt=rows.find(r=>r.pote==="Meta total");await saveConfig({potes:rows.filter(r=>r.pote!=="Meta total").map(r=>({pote:r.pote,meta:n(r.meta)})),metaTotal:mt?n(mt.meta):c.metaTotal,metaData:mt?mt.data:c.metaData});toast("Metas salvas")}})}
     if(act==="fechar")return openFechar();
