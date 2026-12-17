@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171133";</script>
+<script>window.APP_VERSION="202612171136";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -333,6 +333,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .delta.down{color:#2E6B3F}
 .chart svg{width:100%;height:auto;display:block}
 .chart .ax{font-size:12px;fill:var(--muted);font-weight:700}
+.lock{position:fixed;inset:0;z-index:84;background:var(--paper);display:grid;place-items:center;padding:24px}
+.lock-in{display:grid;justify-items:center;gap:8px;text-align:center;width:min(320px,100%)}
+.lock-in img{width:150px;height:auto;margin-bottom:8px}
+.lock-in b{font-family:var(--f-display);font-size:22px;color:#1F4D2C}
+.lock-in span{color:var(--muted);font-size:14px;margin-bottom:12px}
+.lock-in .btn{justify-self:stretch;min-height:50px;font-size:16px;border-radius:14px}
 .cele{position:fixed;inset:0;z-index:62;display:grid;place-items:center;background:rgba(20,34,26,.28);padding:24px;animation:celeIn .3s ease both}
 .cele.out{opacity:0;transition:opacity .3s}
 @keyframes celeIn{from{opacity:0}}
@@ -559,6 +565,8 @@ window.__splHide=function(){want=true;if(ready)out()}})();
   <main id="main" style="display:grid;grid-template-columns:minmax(0,1fr);gap:28px"><div class="panel"><p class="empty">Carregando os dados do orçamento…</p></div></main>
   <footer>Um passo de cada vez, juntas.</footer>
 </div>
+<div id="lock" class="lock" hidden><div class="lock-in"><img src="img/sapo-dormindo.webp" alt=""><b>brejinho está trancado</b><span>Use o Face ID para abrir.</span><button type="button" class="btn solid" id="lockBtn">Desbloquear</button><button type="button" class="icon" id="lockOut">Entrar com e-mail e senha</button></div></div>
+<script>try{if(localStorage.getItem("orc-lock"))document.getElementById("lock").hidden=false}catch(e){}</script>
 <div id="modalRoot"></div>
 <div id="newver" class="newver" hidden><span>Tem uma versão nova do site.</span><button type="button" class="btn solid" onclick="location.reload()">Atualizar</button></div>
 <script>
@@ -683,7 +691,7 @@ function render(){
   $("mSub").textContent="Vencimentos em "+vencLabel(S.cur);
   if(v==="compras"){renderCompras();return}
   if(v==="reuniao"){renderReuniao(m);return}
-  if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Lembretes, provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[secLembretes(),`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");pushUI();return}
+  if(v==="ajustes"){$("mTitle").textContent="Ajustes";$("mSub").textContent="Lembretes, provisão anual, contas pessoais e itens a conferir de "+midLabel(S.cur);$("main").innerHTML=[secLembretes(),secTrava(),`<div class="grid2">${secProv()}${secPess()}</div>`,secCheck(m)].join("");pushUI();return}
   const sub=detailSub(),DET={renda:[secMes],onde:[secOnde],contas:[secBills],destinos:[secAlerts,secDist],caixinha:[secMetas],decimo:[secDecimo],fechar:[secFechar]}[sub];
   if(DET){$("main").innerHTML=`<div class="home"><a class="back" href="#orcamento">‹ Início</a>${DET.map(f=>f(m)).join("")}</div>`;checkCelebrate();return}
   const nome=who(($("whoami")||{}).textContent);if(nome){$("mTitle").textContent="Oi, "+(nome==="bianca"?"Bianca":"Thais");$("mSub").textContent=midLong(S.cur)+" · vencimentos em "+vencLabel(S.cur)}
@@ -1093,6 +1101,35 @@ function secDecimo(m){
 }
 /* ---------- lembretes no celular (notificações) ---------- */
 function lemPref(){return {contas:true,reuniao:true,semanal:true,diaReuniao:5,...(cfg().lembretes||{})}}
+/* ---------- trava com Face ID (WebAuthn, só neste aparelho) ---------- */
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const toB64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const lockId=()=>{try{return localStorage.getItem("orc-lock")||""}catch(e){return""}};
+const lockOk=()=>!!(window.PublicKeyCredential&&navigator.credentials&&location.protocol==="https:");
+async function lockEnable(){
+  const email=($("whoami")||{}).textContent||"brejinho";
+  const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"brejinho",id:location.hostname},user:{id:rnd(16),name:email,displayName:"brejinho"},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
+  localStorage.setItem("orc-lock",toB64u(cred.rawId));toast("Face ID ativado neste aparelho");render();
+}
+function lockDisable(){try{localStorage.removeItem("orc-lock")}catch(e){}toast("Trava desligada neste aparelho");render()}
+async function lockUnlock(){
+  const id=lockId();if(!id){$("lock").hidden=true;return}
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:b64u(id)}],userVerification:"required",timeout:60000}});$("lock").hidden=true}
+  catch(e){toast("Não deu para confirmar. Tente de novo.")}
+}
+function lockSetup(){
+  const L=$("lock");if(!L)return;
+  $("lockBtn").addEventListener("click",lockUnlock);
+  $("lockOut").addEventListener("click",async()=>{try{localStorage.removeItem("orc-lock")}catch(e){}L.hidden=true;const o=document.getElementById("logout");if(o)o.click();else location.reload()});
+  let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now()}else if(lockId()&&hid&&Date.now()-hid>3*60*1000){L.hidden=false}});
+}
+function secTrava(){
+  if(!lockOk())return"";const on=!!lockId();
+  return `<section class="panel" aria-label="Trava com Face ID"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-dormindo.webp" alt=""><div class="eyebrow">Privacidade</div><h2>Trava com Face ID</h2></div></div>
+   <div class="meetbar done" style="padding:14px 18px"><div><b style="font-size:16px">${on?"Ligada neste aparelho":"Desligada neste aparelho"}</b><span class="muted small">${on?"O app pede o Face ID ao abrir e quando volta depois de 3 minutos fora.":"Peça o Face ID para abrir o brejinho neste celular. Cada uma liga no seu."}</span></div>
+   <span>${on?`<button type="button" class="btn ghost" data-act="lock-off">Desligar</button>`:`<button type="button" class="btn solid" data-act="lock-on">Ligar</button>`}</span></div></section>`;
+}
 function secLembretes(){
   const L=lemPref();
   return `<section class="panel" aria-label="Lembretes no celular"><div class="ph"><div class="hd"><img class="ill" src="img/sapo-acena.webp" alt=""><div class="eyebrow">Lembretes no celular</div><h2>Notificações do brejinho</h2></div></div>
@@ -1448,6 +1485,7 @@ function openFechar(){
 }
 
 /* ---------- events ---------- */
+lockSetup();
 document.addEventListener("click",async e=>{
   if(e.target.closest("[data-close]")&&(e.target.dataset.close||e.target.closest("button[data-close]"))){if(e.target.classList.contains("modal-bg")||e.target.closest("button[data-close]")){closeModal();return}}
   const mb=e.target.closest("[data-m]");if(mb){S.cur=mb.dataset.m;render();return}
@@ -1523,6 +1561,8 @@ document.addEventListener("click",async e=>{
       return openList({title:"Orçamento da obra por etapa",note:"Quanto vocês preveem gastar em cada etapa. Os gastos lançados entram sozinhos na etapa com o mesmo nome.",cols:[{k:"etapa",label:"Etapa"},{k:"previsto",label:"Previsto (R$)",type:"money"}],rows,onSave:async r=>{await saveConfig({casaOrc:r});toast("Orçamento da obra salvo")}})}
     if(act==="anexo"){const w=window.open("","_blank");try{const u=await FILES.url(id);if(w)w.location=u;else location.href=u}catch(err){if(w)w.close();toast("Não foi possível abrir o comprovante.")}return}
     if(act==="mt-next"){marcarReuniao(S.cur);await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
+    if(act==="lock-on"){try{await lockEnable()}catch(err){toast("Não deu para ligar o Face ID neste aparelho.")}return}
+    if(act==="lock-off"){lockDisable();return}
     if(act==="pushnudge-off"){try{localStorage.setItem("orc-pushnudge","off")}catch(e){}render();return}
     if(act==="push-on"){try{await pushOn()}catch(err){toast("Não deu para ativar: "+(err&&err.message||err))}return}
     if(act==="push-off"){try{await pushOff()}catch(err){toast("Não deu para desativar")}return}
