@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171116";</script>
+<script>window.APP_VERSION="202612171118";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -387,20 +387,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .splash{position:fixed;inset:0;z-index:85;background:var(--paper);display:grid;place-items:center;transition:opacity .35s ease}
 .splash.out{opacity:0;pointer-events:none}
 .splash{background:#F6F0DC;overflow:hidden}
-.spl-water{position:absolute;left:-10%;right:-10%;bottom:0;height:125%;background:var(--paper);border-top:6px solid #DCE6D7;border-radius:50% 50% 0 0/44px 44px 0 0;transform:translateY(102%);animation:splW .85s cubic-bezier(.6,0,.3,1) .95s forwards}
-@keyframes splW{to{transform:translateY(0)}}
-.spl-lock{position:relative;display:grid;justify-items:center;gap:22px}
-.spl-pile{position:relative;width:92px;height:70px}
-.spl-c{position:absolute;left:0;width:92px;height:26px;border-radius:50%;background:#FFD23F;box-shadow:0 6px 0 #D99A12,inset 0 0 0 3px #E0A21A;transform:translateY(-70vh);animation:splC .35s cubic-bezier(.5,0,.8,.6) forwards}
-.spl-c.c1{bottom:6px;animation-delay:.05s}.spl-c.c2{bottom:22px;animation-delay:.3s}.spl-c.c3{bottom:38px;animation-delay:.55s}
-@keyframes splC{80%{transform:translateY(0) scale(1.06,.9)}100%{transform:none}}
-.spl-iara{position:absolute;width:140px;height:140px;left:-122px;bottom:-9px;background:url(img/iara-chega.webp) 0 0/1120px 140px no-repeat;opacity:0;animation:splIo .01s linear 1.45s forwards,splIf 1.12s steps(7,end) 1.45s forwards}
+.spl-lock{position:relative;display:grid;justify-items:center;margin-top:-40px}
+.spl-me{position:relative;width:180px;height:180px}
+.spl-iara{position:absolute;inset:0;background:url(img/iara-chega.webp) 0 0/1440px 180px no-repeat;opacity:0;animation:splIo .01s linear .15s forwards,splIf 1.12s steps(7,end) .15s forwards}
 @keyframes splIo{to{opacity:1}}
-@keyframes splIf{to{background-position:-980px 0}}
-.spl-word{display:flex;font-family:var(--f-display);font-weight:800;font-size:52px;line-height:1;letter-spacing:-.035em;color:#1F4D2C}
-.spl-word span{display:inline-block;opacity:0;transform:translateY(.35em);animation:splL .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(1.35s + var(--i)*35ms)}
-@keyframes splL{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.splash{background:var(--paper)}.spl-water{display:none}.spl-c,.spl-iara,.spl-word span{animation:none;opacity:1;transform:none}.spl-iara{background-position:-980px 0}}
+@keyframes splIf{to{background-position:-1260px 0}}
+.spl-coin{position:absolute;top:121px;width:19px;height:19px;margin-left:-9.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE27A 0 25%,#F7C843 26%);border:2px solid #6B4A22;box-sizing:border-box;transform:scale(0);animation:splCo .45s cubic-bezier(.3,1.8,.5,1) forwards}
+.spl-coin.l{left:47px;animation-delay:1.3s}.spl-coin.r{left:132px;animation-delay:1.48s}
+@keyframes splCo{to{transform:none}}
+.spl-coin b{position:absolute;left:12px;top:-20px;width:22px;height:22px;opacity:0;background:linear-gradient(#E8A900,#E8A900) center/3px 100% no-repeat,linear-gradient(#E8A900,#E8A900) center/100% 3px no-repeat;border-radius:2px;animation:splPl .55s ease-out forwards;animation-delay:inherit}
+.spl-coin.l b{left:-16px;animation-delay:1.36s}.spl-coin.r b{animation-delay:1.54s}
+@keyframes splPl{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.15) rotate(45deg)}100%{opacity:0;transform:scale(.5) rotate(90deg)}}
+.spl-name{position:relative;display:grid;place-items:center;height:76px;margin-top:8px}
+.spl-circ{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:var(--paper);z-index:-1;transform:scale(0);animation:splCi .8s cubic-bezier(.5,0,.2,1) 1.85s forwards}
+@keyframes splCi{to{transform:scale(45)}}
+.spl-ring{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid #CFDDC9;z-index:-1;opacity:0;animation:splRi .9s ease-out 1.85s forwards}
+@keyframes splRi{0%{opacity:1;transform:scale(0)}100%{opacity:0;transform:scale(9)}}
+.spl-word{display:flex;font-family:var(--f-display);font-weight:800;font-size:52px;line-height:1;letter-spacing:-.035em;color:#1F4D2C;opacity:0;transform:scale(.4);filter:blur(6px);animation:splWo .6s cubic-bezier(.2,.9,.25,1.15) 2s forwards}
+@keyframes splWo{to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.splash{background:var(--paper)}.spl-circ,.spl-ring{display:none}.spl-iara,.spl-coin,.spl-word{animation:none;opacity:1;transform:none;filter:none}.spl-iara{background-position:-1260px 0}.spl-coin b{display:none}}
 .splash p{font-family:var(--f-display);font-weight:700;font-size:22px;margin:8px 0 0;color:var(--ink)}
 @keyframes spl{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
 .expand{justify-self:start}
@@ -516,7 +521,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 </head>
 <body>
 
-<div id="splash" class="splash" role="status" aria-label="Abrindo o brejinho"><i class="spl-water"></i><div class="spl-lock" aria-hidden="true"><div class="spl-pile"><i class="spl-c c1"></i><i class="spl-c c2"></i><i class="spl-c c3"></i><i class="spl-iara"></i></div><div class="spl-word"><span style="--i:0">b</span><span style="--i:1">r</span><span style="--i:2">e</span><span style="--i:3">j</span><span style="--i:4">i</span><span style="--i:5">n</span><span style="--i:6">h</span><span style="--i:7">o</span></div></div></div>
+<div id="splash" class="splash" role="status" aria-label="Abrindo o brejinho"><div class="spl-lock" aria-hidden="true"><div class="spl-me"><i class="spl-iara"></i><i class="spl-coin l"><b></b></i><i class="spl-coin r"><b></b></i></div><div class="spl-name"><i class="spl-circ"></i><i class="spl-ring"></i><div class="spl-word"><span>b</span><span>r</span><span>e</span><span>j</span><span>i</span><span>n</span><span>h</span><span>o</span></div></div></div></div>
 <script>
 /* a abertura aparece sempre e fica pelo menos uma volta inteira do gif (3,15 s) */
 window.__splT0=Date.now();
