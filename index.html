@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171450";</script>
+<script>window.APP_VERSION="202612171459";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -180,6 +180,11 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .mq-p{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.mq-n{font-size:13px;font-weight:700;color:var(--mata)}
 .mq-u{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mq-u i{font-style:normal;font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}.mq-u i.novo{border-color:#E2B93B;background:#FFF6D6;color:#7A5B00}
 .mq-rec[aria-pressed="true"] .mq-u i{background:var(--card)}
+.mq-bases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mq-base{position:relative;display:grid;gap:3px;align-content:start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.mq-base b{font-size:14.5px;line-height:1.25}.mq-base>span:last-child{font-size:12.5px;color:var(--muted);line-height:1.3}
+.mq-base[aria-pressed="true"]{border-color:var(--mata);background:var(--soft);box-shadow:inset 0 0 0 1px var(--mata)}
+.mq-tag{justify-self:start;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--soft);color:var(--mata);border-radius:999px;padding:1px 7px}.mq-tag.nv{background:#FFF1C9;color:#7A5B00}
 .mq-fam{display:grid;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.mq-fam b{font-size:14.5px}
 .mq-op.sm{padding:7px 13px;font-size:14px}
 .mq-novo{display:grid;gap:8px;background:var(--soft);border-radius:14px;padding:10px 14px}.mq-novo>summary{cursor:pointer;font-weight:700;color:var(--mata);list-style:none}.mq-novo>summary::-webkit-details-marker{display:none}.mq-novo[open]{gap:8px}
@@ -1047,53 +1052,70 @@ function moverCompra(id){
   $("mvEdit").addEventListener("click",()=>{closeModal();editCompra(id)});
 }
 /* ---------- quiz das marmitas (fica atrás de um botão nas Compras) ----------
-   Método de componentes: cozinhar poucos preparos-base no dia de preparo e combiná-los em pratos diferentes
-   (ideia do "Cook Once, Eat All Week", de Cassy Joy Garcia, e das "sobras planejadas" da Rita Lobo).
+   Cozinhar em componentes: vocês escolhem os preparos-base da semana (proteína, acompanhamento, legumes e molhos)
+   e o app monta os pratos combinando. Fórmula proteína + acompanhamento + legume/molho, como nos guias de
+   "component cooking" e no "Cook Once, Eat All Week"; reaproveitamento no espírito das "sobras planejadas" da Rita Lobo.
    Quantidades por marmita; u: g, ml, un, cx ou "" (só lembrar de ter em casa). */
 const MQ_BASE={
- frango:{n:"Frango cozido e desfiado",t:"prot",ing:[["Peito de frango",150,"g"],["Cebola",20,"g","Feira"]],como:"Cozinhe com cebola, alho e louro, desfie e guarde em potes."},
- carne:{n:"Carne moída refogada",t:"prot",ing:[["Carne moída",140,"g"],["Cebola",20,"g","Feira"]],como:"Refogue com cebola e alho, com tempero simples para servir a vários pratos."},
- tiras:{n:"Carne em tiras acebolada",t:"prot",ing:[["Patinho em tiras",150,"g"],["Cebola",30,"g","Feira"]],como:"Doure as tiras aos poucos em fogo alto e finalize com a cebola."},
- peixe:{n:"Tilápia assada",t:"prot",ing:[["Filé de tilápia",160,"g"],["Limão",.5,"un","Feira"]],como:"Tempere com limão e sal e asse por 15 a 20 minutos."},
- ovo:{n:"Ovos",t:"prot",ing:[["Ovos",2,"un"]],como:"Os pratos com ovo vão ao forno ou à frigideira no dia do preparo."},
- grao:{n:"Grão-de-bico cozido",t:"prot",ing:[["Grão-de-bico",80,"g"]],como:"Deixe de molho na véspera e cozinhe na pressão por uns 25 minutos."},
- lentilha:{n:"Lentilha cozida",t:"prot",ing:[["Lentilha",70,"g"]],como:"Cozinhe por uns 20 minutos, até ficar macia mas inteira."},
- arroz:{n:"Arroz branco",t:"carb",ing:[["Arroz",60,"g"]],como:"Uma panela grande serve para a semana toda."},
- pure:{n:"Purê de batata",t:"carb",ing:[["Batata",200,"g","Feira"],["Leite",40,"ml"]],como:"Cozinhe as batatas, amasse com leite e manteiga."},
- mandioca:{n:"Mandioca cozida",t:"carb",ing:[["Mandioca",200,"g","Feira"]],como:"Cozinhe na pressão; metade vira creme para escondidinho."},
- legumes:{n:"Legumes assados",t:"veg",ing:[["Abobrinha",80,"g","Feira"],["Cenoura",60,"g","Feira"],["Abóbora",80,"g","Feira"]],como:"Corte em cubos e asse tudo numa assadeira só, com azeite e sal."},
- brocolis:{n:"Brócolis no vapor",t:"veg",ing:[["Brócolis",100,"g","Feira"]],como:"Cozinhe no vapor por 5 minutos para continuar verdinho."},
- molho:{n:"Molho de tomate caseiro",t:"veg",ing:[["Polpa de tomate",100,"g"]],como:"Uma panela de molho com cebola e alho serve de base para vários pratos."}
+ frango:{n:"Frango cozido e desfiado",nm:"Frango desfiado",t:"prot",ing:[["Peito de frango",150,"g"],["Cebola",20,"g","Feira"]],como:"Cozinhe com cebola, alho e louro, desfie e guarde em potes."},
+ sobrecoxa:{n:"Sobrecoxa assada",nm:"Sobrecoxa assada",t:"prot",ing:[["Sobrecoxa de frango sem osso",170,"g"],["Limão",.25,"un","Feira"]],como:"Tempere com limão, alho e páprica e asse por uns 35 minutos."},
+ carne:{n:"Carne moída refogada",nm:"Carne moída",t:"prot",ing:[["Carne moída",140,"g"],["Cebola",20,"g","Feira"]],como:"Refogue com cebola e alho, com tempero simples para servir a vários pratos."},
+ tiras:{n:"Carne em tiras acebolada",nm:"Iscas de carne",t:"prot",ing:[["Patinho em tiras",150,"g"],["Cebola",30,"g","Feira"]],como:"Doure as tiras aos poucos em fogo alto e finalize com a cebola."},
+ panela:{n:"Carne de panela desfiada",nm:"Carne de panela",t:"prot",ing:[["Acém ou músculo",160,"g"],["Cebola",30,"g","Feira"],["Tomate",40,"g","Feira"]],como:"Cozinhe na pressão por uns 40 minutos com cebola e tomate e desfie no caldo."},
+ lombo:{n:"Lombo assado",nm:"Lombo assado",t:"prot",ing:[["Lombo suíno",150,"g"],["Laranja",.25,"un","Feira"]],como:"Marine com laranja e alho e asse coberto por 40 minutos; fatie fino."},
+ peixe:{n:"Tilápia assada",nm:"Tilápia",t:"prot",ing:[["Filé de tilápia",160,"g"],["Limão",.5,"un","Feira"]],como:"Tempere com limão e sal e asse por 15 a 20 minutos."},
+ ovo:{n:"Ovos",nm:"Ovos",t:"prot",ing:[["Ovos",2,"un"]],como:"Os pratos com ovo vão ao forno ou à frigideira no dia do preparo."},
+ grao:{n:"Grão-de-bico cozido",nm:"Grão-de-bico",t:"prot",ing:[["Grão-de-bico",80,"g"]],como:"Deixe de molho na véspera e cozinhe na pressão por uns 25 minutos."},
+ lentilha:{n:"Lentilha cozida",nm:"Lentilha",t:"prot",ing:[["Lentilha",70,"g"]],como:"Cozinhe por uns 20 minutos, até ficar macia mas inteira."},
+ arroz:{n:"Arroz branco",nm:"arroz",t:"carb",ing:[["Arroz",60,"g"]],como:"Uma panela grande serve para a semana toda."},
+ integral:{n:"Arroz integral",nm:"arroz integral",t:"carb",ing:[["Arroz integral",60,"g"]],como:"Cozinhe com o dobro e meio de água, por uns 40 minutos."},
+ feijao:{n:"Feijão temperado",nm:"arroz e feijão",t:"carb",ing:[["Feijão carioca",50,"g"],["Arroz",50,"g"]],como:"Cozinhe na pressão e tempere com alho e louro. Vai junto com arroz."},
+ pure:{n:"Purê de batata",nm:"purê de batata",t:"carb",ing:[["Batata",200,"g","Feira"],["Leite",40,"ml"]],como:"Cozinhe as batatas, amasse com leite e manteiga."},
+ mandioca:{n:"Mandioca cozida",nm:"mandioca",t:"carb",ing:[["Mandioca",200,"g","Feira"]],como:"Cozinhe na pressão; metade vira creme para escondidinho."},
+ batatadoce:{n:"Batata-doce assada",nm:"batata-doce assada",t:"carb",ing:[["Batata-doce",200,"g","Feira"]],como:"Corte em rodelas grossas e asse com azeite por 30 minutos."},
+ macarrao:{n:"Macarrão al dente",nm:"macarrão",t:"carb",ing:[["Macarrão",90,"g"]],como:"Cozinhe 2 minutos a menos que o pacote pede e regue com azeite."},
+ quinoa:{n:"Quinoa cozida",nm:"quinoa",t:"carb",ing:[["Quinoa",60,"g"]],como:"Lave bem e cozinhe por 15 minutos com o dobro de água."},
+ cuscuz:{n:"Cuscuz marroquino",nm:"cuscuz marroquino",t:"carb",ing:[["Cuscuz marroquino",60,"g"]],como:"Hidrate com água fervente e sal por 5 minutos e solte com garfo."},
+ legumes:{n:"Legumes assados",nm:"legumes assados",t:"veg",ing:[["Abobrinha",80,"g","Feira"],["Cenoura",60,"g","Feira"],["Abóbora",80,"g","Feira"]],como:"Corte em cubos e asse tudo numa assadeira só, com azeite e sal."},
+ brocolis:{n:"Brócolis no vapor",nm:"brócolis",t:"veg",ing:[["Brócolis",100,"g","Feira"]],como:"Cozinhe no vapor por 5 minutos para continuar verdinho."},
+ couve:{n:"Couve refogada",nm:"couve refogada",t:"veg",ing:[["Couve",60,"g","Feira"]],como:"Corte fininho e refogue no alho só na hora de guardar."},
+ vagem:{n:"Vagem com cenoura",nm:"vagem com cenoura",t:"veg",ing:[["Vagem",70,"g","Feira"],["Cenoura",40,"g","Feira"]],como:"Cozinhe por 4 minutos e passe na água gelada."},
+ ratatouille:{n:"Ratatouille",nm:"ratatouille",t:"veg",ing:[["Berinjela",70,"g","Feira"],["Abobrinha",60,"g","Feira"],["Pimentão",40,"g","Feira"],["Tomate",60,"g","Feira"]],como:"Refogue os legumes em cubos com tomate até ficarem macios."},
+ molho:{n:"Molho de tomate caseiro",nm:"ao molho de tomate",t:"molho",ing:[["Polpa de tomate",100,"g"]],como:"Uma panela de molho com cebola e alho serve de base para vários pratos."},
+ vinagrete:{n:"Vinagrete",nm:"vinagrete",t:"molho",ing:[["Tomate",60,"g","Feira"],["Cebola",20,"g","Feira"],["Pimentão",20,"g","Feira"]],como:"Pique tudo miudinho com vinagre e azeite; dura 3 dias na geladeira."},
+ iogurte:{n:"Molho de iogurte com limão",nm:"molho de iogurte",t:"molho",ing:[["Iogurte natural",50,"g"],["Limão",.15,"un","Feira"]],como:"Misture iogurte, limão, sal e hortelã. Leve num potinho separado."},
+ milho:{n:"Creme de milho",nm:"creme de milho",t:"molho",ing:[["Milho em lata",60,"g"],["Leite",50,"ml"]],como:"Bata metade do milho com leite e cozinhe até engrossar."}
 };
+/* pratos clássicos que nascem de combinações de preparos (b) mais alguns ingredientes (ing) */
 const MQ_REC=[
- {id:"strogonoff",f:"Strogonoff",v:"de frango",n:"Strogonoff de frango com arroz",p:"Frango",b:["frango","arroz","molho"],ing:[["Creme de leite",.25,"cx"],["Champignon",40,"g"],["Batata palha",20,"g"]]},
- {id:"strog-carne",f:"Strogonoff",v:"de carne",n:"Strogonoff de carne com arroz",p:"Carne",b:["tiras","arroz","molho"],ing:[["Creme de leite",.25,"cx"],["Champignon",40,"g"],["Batata palha",20,"g"]]},
- {id:"escond-frango",f:"Escondidinho",v:"de frango",n:"Escondidinho de frango com mandioca",p:"Frango",b:["frango","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
- {id:"escond-carne",f:"Escondidinho",v:"de carne moída",n:"Escondidinho de carne com mandioca",p:"Carne",b:["carne","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
- {id:"frango-pure",f:"Com purê e brócolis",v:"frango desfiado",n:"Frango desfiado com purê e brócolis",p:"Frango",b:["frango","pure","brocolis"],ing:[]},
- {id:"carne-pure",f:"Com purê e brócolis",v:"carne moída",n:"Carne moída com purê e brócolis",p:"Carne",b:["carne","pure","brocolis"],ing:[]},
- {id:"iscas-pure",f:"Com purê e brócolis",v:"iscas de carne",n:"Iscas de carne aceboladas com purê e brócolis",p:"Carne",b:["tiras","pure","brocolis"],ing:[]},
- {id:"tilapia-pure",f:"Com purê e brócolis",v:"tilápia",n:"Tilápia com purê e brócolis",p:"Peixe",b:["peixe","pure","brocolis"],ing:[]},
- {id:"lentilha-pure",f:"Com purê e brócolis",v:"lentilha ao sugo",n:"Lentilha ao sugo com purê",p:"Vegetariano",b:["lentilha","molho","pure"],ing:[]},
- {id:"frango-legumes",f:"Arroz com legumes assados",v:"frango",n:"Frango com arroz e legumes assados",p:"Frango",b:["frango","arroz","legumes"],ing:[]},
- {id:"carne-legumes",f:"Arroz com legumes assados",v:"carne moída",n:"Carne moída com arroz e legumes assados",p:"Carne",b:["carne","arroz","legumes"],ing:[]},
- {id:"picadinho",f:"Arroz com legumes assados",v:"picadinho de carne",n:"Picadinho de carne com arroz e legumes",p:"Carne",b:["tiras","arroz","legumes"],ing:[]},
- {id:"tilapia-legumes",f:"Arroz com legumes assados",v:"tilápia",n:"Tilápia com arroz e legumes assados",p:"Peixe",b:["peixe","arroz","legumes"],ing:[]},
- {id:"lentilha",f:"Arroz com legumes assados",v:"lentilha",n:"Lentilha com arroz e legumes assados",p:"Vegetariano",b:["lentilha","arroz","legumes"],ing:[]},
- {id:"bolonhesa",f:"Macarrão",v:"à bolonhesa",n:"Macarrão à bolonhesa",p:"Carne",b:["carne","molho"],ing:[["Macarrão",90,"g"],["Queijo parmesão ralado",10,"g"]]},
- {id:"macarrao-frango",f:"Macarrão",v:"com frango ao sugo",n:"Macarrão com frango desfiado ao sugo",p:"Frango",b:["frango","molho"],ing:[["Macarrão",90,"g"],["Queijo parmesão ralado",10,"g"]]},
- {id:"moqueca",f:"Ao molho de tomate",v:"tilápia com coco",n:"Tilápia ao molho de tomate e coco com arroz",p:"Peixe",b:["peixe","molho","arroz"],ing:[["Leite de coco",50,"ml"],["Pimentão",50,"g","Feira"]]},
- {id:"shakshuka",f:"Ao molho de tomate",v:"ovos",n:"Ovos ao molho de tomate com arroz",p:"Ovo",b:["ovo","molho","arroz"],ing:[]},
- {id:"fritada",f:"Fritada de forno",v:"com legumes assados",n:"Fritada de forno com legumes assados",p:"Ovo",b:["ovo","legumes"],ing:[["Queijo muçarela",20,"g"]]},
- {id:"curry",f:"Grão-de-bico",v:"ao curry com arroz",n:"Grão-de-bico ao curry com arroz",p:"Vegetariano",b:["grao","arroz"],ing:[["Leite de coco",50,"ml"],["Espinafre",50,"g","Feira"],["Curry",0,""]]},
- {id:"grao-legumes",f:"Grão-de-bico",v:"com legumes assados",n:"Grão-de-bico com legumes assados",p:"Vegetariano",b:["grao","legumes"],ing:[["Limão",.25,"un","Feira"]]}
+ {id:"strogonoff",c:"strogonoff",n:"Strogonoff de frango com arroz",b:["frango","molho","arroz"],ing:[["Creme de leite",.25,"cx"],["Champignon",40,"g"],["Batata palha",20,"g"]]},
+ {id:"strog-carne",c:"strogonoff",n:"Strogonoff de carne com arroz",b:["tiras","molho","arroz"],ing:[["Creme de leite",.25,"cx"],["Champignon",40,"g"],["Batata palha",20,"g"]]},
+ {id:"escond-frango",c:"escondidinho",n:"Escondidinho de frango com mandioca",b:["frango","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
+ {id:"escond-carne",c:"escondidinho",n:"Escondidinho de carne moída com mandioca",b:["carne","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
+ {id:"escond-panela",c:"escondidinho",n:"Escondidinho de carne de panela",b:["panela","mandioca"],ing:[["Queijo muçarela",30,"g"]]},
+ {id:"escond-pure",c:"escondidinho",n:"Escondidinho de frango com purê",b:["frango","pure"],ing:[["Queijo muçarela",30,"g"]]},
+ {id:"bolonhesa",c:"bolonhesa",n:"Macarrão à bolonhesa",b:["carne","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"macarrao-frango",c:"macarrão ao sugo",n:"Macarrão com frango ao sugo",b:["frango","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"ragu",c:"ragu",n:"Macarrão com ragu de carne de panela",b:["panela","molho","macarrao"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"arroz-forno",c:"arroz de forno",n:"Arroz de forno com frango",b:["frango","molho","arroz"],ing:[["Queijo muçarela",30,"g"],["Milho em lata",30,"g"]]},
+ {id:"galinhada",c:"galinhada",n:"Galinhada de sobrecoxa",b:["sobrecoxa","arroz"],ing:[["Açafrão-da-terra",0,""],["Cheiro-verde",.1,"un","Feira"]]},
+ {id:"bowl-mex",c:"bowl mexicano",n:"Bowl de carne moída com arroz, feijão e vinagrete",b:["carne","feijao","vinagrete"],ing:[]},
+ {id:"wrap",c:"wrap",n:"Wrap de frango com vinagrete",b:["frango","vinagrete"],ing:[["Pão folha ou tortilha",2,"un"],["Alface",.1,"un","Feira"]]},
+ {id:"moqueca",c:"moqueca",n:"Tilápia ao molho de tomate e coco com arroz",b:["peixe","molho","arroz"],ing:[["Leite de coco",50,"ml"]]},
+ {id:"shakshuka",c:"shakshuka",n:"Ovos ao molho de tomate com arroz",b:["ovo","molho","arroz"],ing:[]},
+ {id:"fritada",c:"fritada",n:"Fritada de forno com legumes assados",b:["ovo","legumes"],ing:[["Queijo muçarela",20,"g"]]},
+ {id:"fritada-rat",c:"fritada",n:"Fritada de ratatouille",b:["ovo","ratatouille"],ing:[["Queijo parmesão ralado",10,"g"]]},
+ {id:"curry",c:"curry",n:"Grão-de-bico ao curry com arroz",b:["grao","arroz"],ing:[["Leite de coco",50,"ml"],["Espinafre",50,"g","Feira"],["Curry",0,""]]},
+ {id:"salada-quinoa",c:"salada morna",n:"Salada morna de quinoa, grão-de-bico e legumes",b:["grao","quinoa","legumes"],ing:[]},
+ {id:"cuscuz-grao",c:"cuscuz marroquino",n:"Cuscuz marroquino com grão-de-bico e molho de iogurte",b:["grao","cuscuz","iogurte"],ing:[]},
+ {id:"lentilha-sugo",c:"lentilha ao sugo",n:"Lentilha ao sugo com purê",b:["lentilha","molho","pure"],ing:[]},
+ {id:"lombo-pure",c:"lombo acebolado",n:"Lombo acebolado com purê e couve",b:["lombo","pure","couve"],ing:[]},
+ {id:"feijoada-light",c:"prato feito",n:"Arroz, feijão, iscas aceboladas e couve",b:["tiras","feijao","couve"],ing:[]},
+ {id:"frango-milho",c:"frango com creme de milho",n:"Frango desfiado com creme de milho e arroz",b:["frango","milho","arroz"],ing:[]}
 ];
-const MQ_PPROT={frango:"Frango",carne:"Carne",tiras:"Carne",peixe:"Peixe",ovo:"Ovo",grao:"Vegetariano",lentilha:"Vegetariano"};
-const mqMeus=()=>(cfg().marmitasPratos||[]).filter(r=>r&&r.id&&Array.isArray(r.b));
-const mqAll=()=>[...MQ_REC,...mqMeus()];
-const mqR=id=>mqAll().find(r=>r.id===id);
 const MQ_PROT=["Frango","Carne","Peixe","Ovo","Vegetariano"];
 const MQ_CASA="Sal, azeite, alho, louro e manteiga";
+const MQ_GRUPO={prot:"Proteínas",carb:"Acompanhamentos",veg:"Legumes",molho:"Molhos"};
 function mqLoad(){try{return JSON.parse(localStorage.getItem("orc-marmita")||"null")}catch(e){return null}}
 function mqSave(q){try{localStorage.setItem("orc-marmita",JSON.stringify(q))}catch(e){}}
 function mqQtd(q,u){
@@ -1104,18 +1126,31 @@ function mqQtd(q,u){
   if(q>=1000)return String(Math.ceil(q/100)/10).replace(".",",")+" "+big;
   return String(Math.max(50,Math.ceil(q/50)*50))+" "+u;
 }
+/* prato montado: proteína + acompanhamento + legume ou molho */
+function mqGen(p,c,v){const P=MQ_BASE[p],C=MQ_BASE[c],V=v?MQ_BASE[v]:null;
+  const n=P.nm+(V&&v==="molho"?" ao molho de tomate com "+C.nm:" com "+(V?(c==="feijao"?"arroz, feijão":C.nm)+" e "+V.nm:C.nm));
+  return {id:"g:"+[p,c,v||""].join(":"),n,b:[p,c,...(v?[v]:[])],ing:[],gen:true}}
+function mqR(id){if(!id)return null;if(id.startsWith("g:")){const [,p,c,v]=id.split(":");return MQ_BASE[p]&&MQ_BASE[c]?mqGen(p,c,v||null):null}return MQ_REC.find(r=>r.id===id)||null}
 function mqBases(ids){return [...new Set(ids.flatMap(id=>(mqR(id)||{b:[]}).b))]}
-/* escolhe os pratos que cobrem as proteínas pedidas usando o menor número de preparos-base */
-/* parte dos pratos que vocês escolheram e completa com os que aproveitam os mesmos preparos */
-function mqOtimiza(prot,total,fixos){
-  fixos=(fixos||[]).filter(mqR);const rs=mqAll().filter(r=>prot.includes(r.p)&&!fixos.includes(r.id));
-  const alvo=Math.min(5,Math.max(fixos.length,prot.length,total>=10?4:3));const k=Math.min(rs.length,Math.max(0,alvo-fixos.length));
+/* pratos possíveis com os preparos escolhidos */
+function mqPossiveis(sel){
+  const has=b=>sel.includes(b),of=t=>sel.filter(b=>MQ_BASE[b]&&MQ_BASE[b].t===t);
+  const out=MQ_REC.filter(r=>r.b.every(has));
+  const prots=of("prot"),carbs=of("carb"),vegs=[...of("veg"),...of("molho").filter(x=>x==="molho")];
+  prots.forEach(p=>carbs.forEach(c=>{if(!vegs.length)out.push(mqGen(p,c,null));vegs.forEach(v=>out.push(mqGen(p,c,v)))}));
+  const seen=new Set();return out.filter(r=>{const k=r.n;if(seen.has(k))return false;seen.add(k);return true});
+}
+/* escolhe os pratos: usa todos os preparos escolhidos, varia proteína e acompanhamento, prefere os clássicos */
+function mqMonta(sel,total){
+  const cand=mqPossiveis(sel).slice(0,40);if(!cand.length)return [];
+  const k=Math.min(cand.length,Math.max(3,Math.min(5,total>=10?4:3,sel.filter(b=>MQ_BASE[b].t==="prot").length*2)));
   let best=null;
-  const go=(start,pick)=>{if(pick.length===k){const ids=[...fixos,...pick.map(r=>r.id)];const all=ids.map(mqR);const ps=new Set(all.map(r=>r.p));const cobre=prot.filter(x=>ps.has(x)).length;
-      const nb=mqBases(ids).length;const fam=new Set(all.map(r=>r.f||r.id)).size;const carbs=new Set(all.flatMap(r=>r.b.filter(x=>MQ_BASE[x]&&MQ_BASE[x].t==="carb"))).size;
-      const sc=cobre*100-nb*10+fam*12+Math.min(carbs,2)*3;if(!best||sc>best.sc)best={sc,ids};return}
-    for(let i=start;i<rs.length;i++){pick.push(rs[i]);go(i+1,pick);pick.pop()}};
-  go(0,[]);return best?best.ids:fixos;
+  const go=(start,pick)=>{if(pick.length===k){const usa=new Set(pick.flatMap(r=>r.b));const cob=sel.filter(b=>usa.has(b)).length;
+      const prot=new Set(pick.map(r=>r.b.find(b=>MQ_BASE[b].t==="prot"))).size,carb=new Set(pick.map(r=>r.b.find(b=>MQ_BASE[b].t==="carb"))).size;
+      const pc=new Set(pick.map(r=>r.b.filter(b=>"prot carb".includes(MQ_BASE[b].t)).join("+")));const dup=pick.length-pc.size;
+      const sc=cob*50+prot*20+carb*8+pick.filter(r=>!r.gen).length*6-dup*15;if(!best||sc>best.sc)best={sc,ids:pick.map(r=>r.id)};return}
+    for(let i=start;i<cand.length;i++){pick.push(cand[i]);go(i+1,pick);pick.pop()}};
+  go(0,[]);return best?best.ids:[];
 }
 function mqLista(dist){
   const m={},add=(nm,q,u,onde,qt)=>{const k=deacc(nm);m[k]=m[k]||{nm,q:0,u,onde:onde||"Mercado"};m[k].q+=q*qt};
@@ -1125,84 +1160,87 @@ function mqLista(dist){
 }
 function mqPreparo(dist){
   return mqBases(dist.map(d=>d.id)).map(b=>{const B=MQ_BASE[b];const us=dist.filter(d=>(mqR(d.id)||{b:[]}).b.includes(b));const qt=us.reduce((a,d)=>a+d.qt,0);
-    return {b,n:B.n,t:B.t,como:B.como,qt,principal:B.ing[0][0]+" "+mqQtd(B.ing[0][1]*qt,B.ing[0][2]),pratos:us.map(d=>mqR(d.id).n)}}).sort((a,b)=>"prot carb veg".indexOf(a.t)-"prot carb veg".indexOf(b.t));
+    return {b,n:B.n,t:B.t,como:B.como,qt,principal:B.ing[0][0]+" "+mqQtd(B.ing[0][1]*qt,B.ing[0][2]),pratos:us.map(d=>mqR(d.id).n)}}).sort((a,b)=>"prot carb veg molho".indexOf(a.t)-"prot carb veg molho".indexOf(b.t));
 }
 function mqDistribui(total,ids){const out=ids.map(id=>({id,qt:Math.floor(total/ids.length)}));for(let i=0;i<total%ids.length;i++)out[i].qt++;return out}
+/* sugestões da semana: parte repete o que vocês escolheram antes, parte é novidade (gira a cada semana) */
+function mqSemana(){const d=today();const j=new Date(d.getFullYear(),0,1);return d.getFullYear()*100+Math.ceil(((d-j)/864e5+j.getDay()+1)/7)}
+function mqSugestoes(hist){
+  const sem=mqSemana(),ult=(hist||[]).filter(x=>x.w!==sem).slice(-1)[0],antes=new Set(ult?ult.b:[]);
+  const freq={};(hist||[]).forEach(x=>x.b.forEach(b=>freq[b]=(freq[b]||0)+1));
+  const rnd=k=>{let x=Math.sin(sem*97+k.split("").reduce((a,c)=>a+c.charCodeAt(0),0))*1e4;return x-Math.floor(x)};
+  const quer={prot:5,carb:4,veg:3,molho:2},out={};
+  Object.keys(quer).forEach(t=>{const all=Object.keys(MQ_BASE).filter(b=>MQ_BASE[b].t===t);
+    const iguais=all.filter(b=>antes.has(b)).slice(0,Math.ceil(quer[t]/2));
+    const POP=["frango","carne","arroz","feijao","pure","legumes","brocolis","molho","vinagrete"];
+    const sc=b=>(freq[b]||0)*3+(!(hist||[]).length&&POP.includes(b)?5:0)+rnd(b);
+    const resto=all.filter(b=>!iguais.includes(b)).sort((a,b)=>sc(b)-sc(a));
+    const vagas=quer[t]-iguais.length;let pick=resto.slice(0,vagas);
+    /* sempre pelo menos uma novidade que vocês ainda não escolheram */
+    if((hist||[]).length&&!pick.some(b=>!freq[b])){const nv=resto.filter(b=>!freq[b]).sort((a,b)=>rnd(a)-rnd(b))[0];if(nv)pick=[...pick.slice(0,vagas-1),nv]}
+    out[t]=[...iguais,...pick].map(b=>({b,tag:antes.has(b)?"de novo":(!(hist||[]).length||freq[b]?"":"novidade")}))});
+  return out;
+}
+function mqVira(b){return [...new Set(MQ_REC.filter(r=>r.b.includes(b)).map(r=>r.c))].slice(0,3)}
 function marmitaQuiz(irPlano){
   modalClose=document.activeElement;
-  const prev=mqLoad()||{};
-  const Q={st:0,pessoas:prev.pessoas||2,ref:prev.ref||["Almoço"],dias:prev.dias||5,prot:prev.prot||["Frango","Carne"],fixos:(prev.fixos||[]).filter(mqR),sel:prev.sel?prev.sel.filter(mqR):null,marc:{},nv:{n:"",b:[]}};
+  const prev=mqLoad()||{};const hist=prev.hist||[];
+  const Q={st:0,pessoas:prev.pessoas||2,ref:prev.ref||["Almoço"],dias:prev.dias||5,bases:prev.w===mqSemana()&&prev.bases?prev.bases:[],sel:prev.w===mqSemana()&&prev.sel?prev.sel.filter(mqR):null,marc:{},todos:false};
   const total=()=>Q.pessoas*Q.ref.length*Q.dias;
   const chips=(k,ops,multi)=>`<div class="mq-ops">${ops.map(o=>{const on=multi?Q[k].includes(o):String(Q[k])===String(o);return `<button type="button" class="mq-op" data-k="${k}" data-v="${h(o)}" data-multi="${multi?1:""}" aria-pressed="${on}">${h(o)}</button>`}).join("")}</div>`;
-  const bn=b=>MQ_BASE[b]?MQ_BASE[b].n:b;
+  const sug=mqSugestoes(hist);
+  const conta=t=>Q.bases.filter(b=>MQ_BASE[b].t===t).length;
+  const PREP=4;
   const passos=[
-    ()=>`<p class="mq-q">Para quantas pessoas?</p>${chips("pessoas",[1,2,3,4,5])}${prev.sel?`<button type="button" class="icon linkbtn" data-mq="plano" style="justify-self:start">Ver o plano da última vez</button>`:""}`,
+    ()=>`<p class="mq-q">Para quantas pessoas?</p>${chips("pessoas",[1,2,3,4,5])}${prev.sel&&prev.sel.length?`<button type="button" class="icon linkbtn" data-mq="plano" style="justify-self:start">Ver o plano da última vez</button>`:""}`,
     ()=>`<p class="mq-q">Quais refeições vão de marmita?</p>${chips("ref",["Almoço","Jantar"],true)}<p class="mq-q">Quantos dias?</p>${chips("dias",[3,5,7])}<p class="muted small" style="margin:0">Dá <b>${total()} marmitas</b> na semana.</p>`,
-    ()=>`<p class="mq-q">O que vocês querem comer nesta semana?</p>${chips("prot",MQ_PROT,true)}`,
-    ()=>{const rs=mqAll().filter(r=>Q.prot.includes(r.p)||r.meu);const fams=[...new Set(rs.filter(r=>!r.meu).map(r=>r.f))];const meus=mqMeus();
-      return `<p class="mq-q">Quais pratos não podem faltar?</p><p class="muted small" style="margin:0">Escolham um ou mais. A Iara completa o cardápio com pratos que aproveitam os mesmos preparos.</p>
-      ${fams.map(f=>`<div class="mq-fam"><b>${h(f)}</b><div class="mq-ops">${rs.filter(r=>r.f===f).map(r=>`<button type="button" class="mq-op sm" data-fix="${r.id}" aria-pressed="${Q.fixos.includes(r.id)}">${h(r.v)}</button>`).join("")}</div></div>`).join("")}
-      ${meus.length?`<div class="mq-fam"><b>Pratos de vocês</b><div class="mq-ops">${meus.map(r=>`<button type="button" class="mq-op sm" data-fix="${r.id}" aria-pressed="${Q.fixos.includes(r.id)}">${h(r.n)}</button>`).join("")}</div></div>`:""}
-      ${canWrite?`<details class="mq-novo"${Q.nv.n||Q.nv.b.length?" open":""}><summary>+ Outro prato que vocês querem</summary>
-        <input id="mqNome" placeholder="Nome do prato (ex.: lasanha de frango)" value="${h(Q.nv.n)}" autocomplete="off">
-        <span class="muted small">Que preparos ele usa?</span>
-        <div class="mq-ops">${Object.keys(MQ_BASE).map(b=>`<button type="button" class="mq-op sm" data-nb="${b}" aria-pressed="${Q.nv.b.includes(b)}">${h(bn(b))}</button>`).join("")}</div>
-        <button type="button" class="btn ghost" data-mq="novo" ${Q.nv.b.some(b=>MQ_PPROT[b])?"":"disabled"} style="justify-self:start">Adicionar prato</button>
-        <span class="muted small">Escolham pelo menos uma proteína. Ingredientes extras vocês põem na lista à mão.</span></details>`:""}
-      <p class="mq-cnt">${Q.fixos.length?`${Q.fixos.length} ${Q.fixos.length===1?"prato escolhido":"pratos escolhidos"}`:"Nenhum escolhido: a Iara monta tudo"}</p>`},
-    ()=>{if(!Q.sel||!Q.sel.length)Q.sel=mqOtimiza(Q.prot,total(),Q.fixos);
-      const dist=Q.sel.length?mqDistribui(total(),Q.sel):[];const nb=mqBases(Q.sel).length;const usadas=mqBases(Q.sel);
-      const rs=mqAll().filter(r=>Q.prot.includes(r.p)||Q.sel.includes(r.id));
-      const ART={frango:"o frango",carne:"a carne moída",tiras:"a carne em tiras",peixe:"a tilápia",ovo:"os ovos",grao:"o grão-de-bico",lentilha:"a lentilha",molho:"o molho de tomate",pure:"o purê",legumes:"os legumes assados",mandioca:"a mandioca",brocolis:"o brócolis",arroz:"o arroz"};
-      const deOnde=(r)=>{const outros=Q.sel.filter(x=>x!==r.id).map(mqR);const m=r.b.filter(b=>b!=="arroz"&&outros.some(x=>x.b.includes(b))).map(b=>ART[b]||bn(b));return m.length?"Aproveita "+m.join(" e "):""};
-      const fx=Q.sel.filter(id=>Q.fixos.includes(id)),sug=Q.sel.filter(id=>!Q.fixos.includes(id)),fora=rs.filter(r=>!Q.sel.includes(r.id)).sort((a,b)=>a.b.filter(x=>!usadas.includes(x)).length-b.b.filter(x=>!usadas.includes(x)).length);
-      const card=(r,on,tag)=>{const d=dist.find(x=>x.id===r.id);const novos=on?[]:r.b.filter(b=>!usadas.includes(b));
-        return `<button type="button" class="mq-rec" data-rec="${r.id}" aria-pressed="${on}"><span class="mq-p">${tag?h(tag)+" · ":""}${h(r.p)}${on&&d?` · ${d.qt} ${d.qt===1?"marmita":"marmitas"}`:""}</span><b>${h(r.n)}</b>${on&&!Q.fixos.includes(r.id)&&deOnde(r)?`<span class="mq-n">${h(deOnde(r))}</span>`:""}<span class="mq-u">${r.b.map(b=>`<i class="${!on&&novos.includes(b)?"novo":""}">${h(bn(b))}</i>`).join("")}</span>${!on?`<span class="mq-n">${novos.length?"+"+novos.length+(novos.length===1?" preparo novo":" preparos novos"):"usa só o que já vai ser feito"}</span>`:""}</button>`};
-      return `<p class="mq-q">Cardápio da semana</p>
-      <div class="mq-otm"><b>${Q.sel.length} ${Q.sel.length===1?"prato":"pratos"} com ${nb} preparos</b><span>Cozinhando ${nb} coisas no dia de preparo, vocês montam as ${total()} marmitas.</span></div>
-      <div class="mq-recs">${fx.map(id=>card(mqR(id),true,"Escolhido por vocês")).join("")}${sug.map(id=>card(mqR(id),true,"Sugestão da Iara")).join("")}</div>
-      ${fora.length?`<div class="pl-dh" style="margin-top:6px">Outras opções</div><div class="mq-recs">${fora.map(r=>card(r,false)).join("")}</div>`:""}
-      <button type="button" class="icon linkbtn" data-mq="otm" style="justify-self:start">Refazer a sugestão a partir dos escolhidos</button>`},
-    ()=>{const dist=mqDistribui(total(),Q.sel);const pr=mqPreparo(dist);const tit={prot:"Proteínas",carb:"Acompanhamentos",veg:"Legumes e molhos"};
-      return `<p class="mq-q">Dia de preparo</p><p class="muted small" style="margin:0">Façam estes ${pr.length} preparos de uma vez e montem as marmitas combinando.</p>
-      ${["prot","carb","veg"].map(t=>pr.some(x=>x.t===t)?`<div class="mq-g"><div class="pl-dh">${tit[t]}</div>${pr.filter(x=>x.t===t).map(x=>`<div class="mq-prep"><b>${h(x.n)}</b><span class="mq-qt">${h(x.principal)} · para ${x.qt} ${x.qt===1?"marmita":"marmitas"}</span><span class="muted small">${h(x.como)}</span><span class="mq-vai">Vai em: ${x.pratos.map(h).join(" · ")}</span></div>`).join("")}</div>`:"").join("")}
+    ()=>{const grupos=Object.keys(MQ_GRUPO).map(t=>{const lista=Q.todos?Object.keys(MQ_BASE).filter(b=>MQ_BASE[b].t===t).map(b=>({b,tag:(sug[t].find(x=>x.b===b)||{}).tag||""})):[...sug[t],...Q.bases.filter(b=>MQ_BASE[b].t===t&&!sug[t].some(x=>x.b===b)).map(b=>({b,tag:""}))];
+        return `<div class="mq-g"><div class="pl-dh">${MQ_GRUPO[t]}${conta(t)?` · ${conta(t)}`:""}</div><div class="mq-bases">${lista.map(({b,tag})=>{const v=mqVira(b);return `<button type="button" class="mq-base" data-b="${b}" aria-pressed="${Q.bases.includes(b)}">${tag?`<span class="mq-tag ${tag==="novidade"?"nv":""}">${tag}</span>`:""}<b>${h(MQ_BASE[b].n)}</b><span>${v.length?"vira "+h(v.join(", ")):"combina com tudo"}</span></button>`}).join("")}</div></div>`}).join("");
+      return `<p class="mq-q">Preparos da semana</p><p class="muted small" style="margin:0">Escolham o que querem cozinhar. Sugestão: 2 proteínas, 1 ou 2 acompanhamentos e 1 ou 2 legumes ou molhos. Algumas opções repetem a semana passada e outras são novidade.</p>
+      ${grupos}<button type="button" class="icon linkbtn" data-mq="todos" style="justify-self:start">${Q.todos?"Ver só as sugestões da semana":"Ver todos os preparos"}</button>`},
+    ()=>{if(!Q.sel||!Q.sel.length)Q.sel=mqMonta(Q.bases,total());
+      const dist=Q.sel.length?mqDistribui(total(),Q.sel):[];const pos=mqPossiveis(Q.bases).filter(r=>!Q.sel.includes(r.id));
+      const card=(r,on)=>{const d=dist.find(x=>x.id===r.id);return `<button type="button" class="mq-rec" data-rec="${h(r.id)}" aria-pressed="${on}"><span class="mq-p">${on&&d?`${d.qt} ${d.qt===1?"marmita":"marmitas"}`:"Toque para incluir"}</span><b>${h(r.n)}</b>${r.ing.length?`<span class="mq-n">+ ${h(r.ing.filter(x=>x[2]).map(x=>x[0].toLowerCase()).join(", "))}</span>`:""}</button>`};
+      return `<p class="mq-q">Pratos da semana</p>
+      <div class="mq-otm"><b>${Q.sel.length} ${Q.sel.length===1?"prato":"pratos"} com os ${Q.bases.length} preparos</b><span>Montamos com o que vocês escolheram. Toquem para trocar.</span></div>
+      <div class="mq-recs">${Q.sel.map(id=>card(mqR(id),true)).join("")}</div>
+      ${pos.length?`<div class="pl-dh" style="margin-top:6px">Outras combinações com os mesmos preparos</div><div class="mq-recs">${pos.slice(0,10).map(r=>card(r,false)).join("")}</div>`:""}
+      <button type="button" class="icon linkbtn" data-mq="otm" style="justify-self:start">Montar de novo</button>`},
+    ()=>{const dist=mqDistribui(total(),Q.sel);const pr=mqPreparo(dist);
+      return `<p class="mq-q">Dia de preparo</p><p class="muted small" style="margin:0">Façam estes ${pr.length} preparos de uma vez e montem as marmitas combinando. Na geladeira, duram de 3 a 4 dias; o resto vai para o congelador.</p>
+      ${Object.keys(MQ_GRUPO).map(t=>pr.some(x=>x.t===t)?`<div class="mq-g"><div class="pl-dh">${MQ_GRUPO[t]}</div>${pr.filter(x=>x.t===t).map(x=>`<div class="mq-prep"><b>${h(x.n)}</b><span class="mq-qt">${h(x.principal)} · para ${x.qt} ${x.qt===1?"marmita":"marmitas"}</span><span class="muted small">${h(x.como)}</span><span class="mq-vai">Vai em: ${x.pratos.map(h).join(" · ")}</span></div>`).join("")}</div>`:"").join("")}
       <div class="mq-g"><div class="pl-dh">Montagem</div>${dist.map(d=>`<div class="mq-mont"><b>${d.qt}×</b><span>${h(mqR(d.id).n)}</span></div>`).join("")}</div>`},
     ()=>{const L=mqLista(mqDistribui(total(),Q.sel));Q.lista=L;L.forEach(x=>{const k=deacc(x.nm);if(!(k in Q.marc))Q.marc[k]=!!x.u});
-      const grupo=o=>L.filter(x=>x.onde===o&&x.u);const extra=L.filter(x=>!x.u);const meus=Q.sel.map(mqR).filter(r=>r.meu);
+      const grupo=o=>L.filter(x=>x.onde===o&&x.u);const extra=L.filter(x=>!x.u);
       return `<p class="mq-q">Lista de compras</p><p class="muted small" style="margin:0">${total()} marmitas para ${Q.pessoas} ${Q.pessoas===1?"pessoa":"pessoas"}. Desmarquem o que já têm em casa.</p>
       ${["Mercado","Feira"].map(o=>grupo(o).length?`<div class="mq-g"><div class="pl-dh">${o}</div>${grupo(o).map(x=>{const k=deacc(x.nm);return `<label class="mq-li"><input type="checkbox" data-mk="${h(k)}" ${Q.marc[k]?"checked":""}><span>${h(x.nm)}</span><b>${mqQtd(x.q,x.u)}</b></label>`}).join("")}</div>`:"").join("")}
-      ${meus.length?`<p class="muted small" style="margin:0">Para ${meus.map(r=>h(r.n)).join(" e ")}: acrescentem à mão os ingredientes que não são dos preparos.</p>`:""}
       <p class="muted small" style="margin:0">Ter em casa: ${h([...extra.map(x=>x.nm),MQ_CASA].join(", "))}.</p>`}];
-  const PREP=5;
   if(irPlano&&Q.sel&&Q.sel.length)Q.st=PREP;
   const draw=()=>{const last=Q.st===passos.length-1;const corpo=passos[Q.st]();const n=last?Object.values(Q.marc).filter(Boolean).length:0;
-    const pode=Q.st===1?Q.ref.length>0:Q.st===2?Q.prot.length>0:Q.st===4?Q.sel&&Q.sel.length>0:true;
+    const pode=Q.st===1?Q.ref.length>0:Q.st===2?conta("prot")>0&&(conta("carb")>0||Q.bases.some(b=>MQ_REC.some(r=>r.b.every(x=>Q.bases.includes(x))))):Q.st===3?Q.sel&&Q.sel.length>0:true;
     $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal mq" role="dialog" aria-modal="true" aria-labelledby="mqt">
      <div class="mq-top"><img src="img/sapo-cesta.webp" alt=""><div><span class="eyebrow">Marmitas da semana · ${Q.st+1} de ${passos.length}</span><h2 id="mqt">Quiz da Iara</h2></div></div>
      <div class="mq-bar"><i style="width:${(Q.st+1)/passos.length*100}%"></i></div>
      <div class="mq-body">${corpo}</div>
+     ${Q.st===2&&!pode?`<p class="muted small" style="margin:0">Escolham pelo menos uma proteína e um acompanhamento.</p>`:""}
      <div class="acts" style="justify-content:space-between"><button type="button" class="btn ghost" ${Q.st?'data-mq="back"':'data-close="1"'}>${Q.st?"← Voltar":"Cancelar"}</button>
-     ${last?`<button type="button" class="btn solid" data-mq="add" ${n?"":"disabled"}>Pôr ${n} ${n===1?"item":"itens"} na lista</button>`:`<button type="button" class="btn solid" data-mq="next" ${pode?"":"disabled"}>${Q.st===3?(Q.fixos.length?"Montar o cardápio →":"Deixar a Iara escolher →"):Q.st===PREP?"Ver lista de compras →":"Continuar →"}</button>`}</div></div></div>`;
-    const nm=$("mqNome");if(nm)nm.addEventListener("input",()=>{Q.nv.n=nm.value});
+     ${last?`<button type="button" class="btn solid" data-mq="add" ${n?"":"disabled"}>Pôr ${n} ${n===1?"item":"itens"} na lista</button>`:`<button type="button" class="btn solid" data-mq="next" ${pode?"":"disabled"}>${Q.st===2?"Montar os pratos →":Q.st===PREP?"Ver lista de compras →":"Continuar →"}</button>`}</div></div></div>`;
   };
-  const guarda=()=>mqSave({pessoas:Q.pessoas,ref:Q.ref,dias:Q.dias,prot:Q.prot,fixos:Q.fixos,sel:Q.sel});
+  const guarda=()=>{const w=mqSemana();const h2=[...hist.filter(x=>x.w!==w),{w,b:Q.bases}].slice(-8);mqSave({pessoas:Q.pessoas,ref:Q.ref,dias:Q.dias,bases:Q.bases,sel:Q.sel,w,hist:h2})};
   draw();
   $("modalRoot").onclick=async e=>{
     if(!document.querySelector(".modal.mq"))return;
     const keep=()=>{const bd=document.querySelector(".mq-body");return bd?bd.scrollTop:0},back=y=>{const bd=document.querySelector(".mq-body");if(bd)bd.scrollTop=y};
     const op=e.target.closest(".mq-op[data-k]");if(op){const k=op.dataset.k,v=isNaN(+op.dataset.v)?op.dataset.v:+op.dataset.v;
-      if(op.dataset.multi){Q[k]=Q[k].includes(v)?Q[k].filter(x=>x!==v):[...Q[k],v]}else Q[k]=v;Q.sel=null;Q.marc={};const y=keep();draw();back(y);return}
-    const fx=e.target.closest("[data-fix]");if(fx){const id=fx.dataset.fix;Q.fixos=Q.fixos.includes(id)?Q.fixos.filter(x=>x!==id):[...Q.fixos,id];Q.sel=null;Q.marc={};const y=keep();draw();back(y);return}
-    const nb=e.target.closest("[data-nb]");if(nb){const b=nb.dataset.nb;Q.nv.b=Q.nv.b.includes(b)?Q.nv.b.filter(x=>x!==b):[...Q.nv.b,b];const y=keep();draw();back(y);return}
+      if(op.dataset.multi){Q[k]=Q[k].includes(v)?Q[k].filter(x=>x!==v):[...Q[k],v]}else Q[k]=v;Q.marc={};const y=keep();draw();back(y);return}
+    const bb=e.target.closest("[data-b]");if(bb){const x=bb.dataset.b;Q.bases=Q.bases.includes(x)?Q.bases.filter(y=>y!==x):[...Q.bases,x];Q.sel=null;Q.marc={};const y=keep();draw();back(y);return}
     const rc=e.target.closest(".mq-rec");if(rc){const id=rc.dataset.rec;Q.sel=Q.sel.includes(id)?Q.sel.filter(x=>x!==id):[...Q.sel,id];Q.marc={};const y=keep();draw();back(y);return}
     const b=e.target.closest("[data-mq]");if(!b)return;
     if(b.dataset.mq==="back"){Q.st--;draw();return}
-    if(b.dataset.mq==="plano"){Q.st=PREP;draw();return}
-    if(b.dataset.mq==="otm"){Q.sel=mqOtimiza(Q.prot,total(),Q.fixos);Q.marc={};draw();return}
-    if(b.dataset.mq==="novo"){const nome=cap((Q.nv.n||"").trim())||"Prato da casa";const pb=Q.nv.b.find(x=>MQ_PPROT[x]);if(!pb)return;
-      const r={id:"meu-"+uid("m"),n:nome,p:MQ_PPROT[pb],b:[...Q.nv.b],ing:[],meu:true};
-      try{await saveConfig({marmitasPratos:[...mqMeus(),r]});Q.fixos=[...Q.fixos,r.id];if(!Q.prot.includes(r.p))Q.prot=[...Q.prot,r.p];Q.nv={n:"",b:[]};Q.sel=null;toast("Prato guardado");draw()}catch(err){toast(errMsg(err))}return}
-    if(b.dataset.mq==="next"){if(Q.st===3)Q.sel=null;Q.st++;if(Q.st===PREP)guarda();draw();return}
+    if(b.dataset.mq==="todos"){Q.todos=!Q.todos;const y=keep();draw();back(y);return}
+    if(b.dataset.mq==="plano"){Q.sel=(prev.sel||[]).filter(mqR);Q.bases=prev.bases||mqBases(Q.sel);Q.st=PREP;draw();return}
+    if(b.dataset.mq==="otm"){Q.sel=mqMonta(Q.bases,total());Q.marc={};draw();return}
+    if(b.dataset.mq==="next"){Q.st++;if(Q.st===PREP)guarda();draw();const bd=document.querySelector(".mq-body");if(bd)bd.scrollTop=0;return}
     if(b.dataset.mq==="add"){b.disabled=true;guarda();
       const ja=new Set(Object.values(S.compras).filter(c=>c.month===S.cur&&!c.done).map(c=>deacc(c.item).replace(/\s*\(.*\)$/,"")));
       const its=Q.lista.filter(x=>x.u&&Q.marc[deacc(x.nm)]&&!ja.has(deacc(x.nm)));
