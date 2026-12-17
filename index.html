@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171026";</script>
+<script>window.APP_VERSION="202612171027";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -387,22 +387,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 @media (max-width:640px){
  body{font-size:14px}
  .wrap{gap:18px;padding-block:14px 48px}
- .top{display:grid;gap:12px}
- .who{gap:12px}
- .duo img{width:38px!important;height:38px!important;border-width:2px}
- .duo img+img{margin-left:-12px}
- .brand{font-size:17px}.brand img{width:26px;height:23px}.brand .eyebrow{display:none}
- h1{font-size:26px;line-height:1.1}
- #mSub{font-size:13px}
- .top>div:last-child{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 10px}
- .months{flex-wrap:nowrap;overflow-x:auto;width:100%;justify-content:flex-start;scrollbar-width:none}
+ .top{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"duo brand act" "h1 h1 h1" "sub sub sub" "mo mo mo" "sy sy sy";align-items:center;gap:0 8px}
+ .top>.who,.top .t,.top>div:last-child{display:contents!important}
+ .duo{grid-area:duo}.duo img{width:30px!important;height:30px!important;border-width:2px;box-shadow:none!important}
+ .duo img+img{margin-left:-10px}
+ .brand{grid-area:brand;font-size:16px}.brand img{display:none}.brand .eyebrow{display:none}
+ .who-line{grid-area:act;gap:2px;justify-content:flex-end!important}
+ #mTitle{grid-area:h1;font-size:24px;line-height:1.15;margin-top:18px}
+ #mSub{grid-area:sub;font-size:13px;margin-top:2px}
+ .months{grid-area:mo;margin-top:14px;flex-wrap:nowrap;overflow-x:auto;width:100%;justify-content:flex-start;scrollbar-width:none}
  .months::-webkit-scrollbar{display:none}
  .months button{padding:4px 10px;font-size:12px;flex:none}
- .sync{font-size:12px}
- .who-line{gap:4px;margin-left:auto}
+ .sync{grid-area:sy;font-size:12px;margin-top:8px;justify-content:flex-start!important}
+ .sync[data-s="live"]{display:none}
  #whoami{display:none}
- .eyebtn{font-size:0;gap:0;padding:6px 8px;min-height:30px}.eyebtn svg{width:16px;height:16px}
- .who-line .icon{min-height:30px;padding:6px 8px;font-size:12.5px}
+ .eyebtn{font-size:0;gap:0;padding:6px;min-height:32px;border:0!important;background:transparent!important;box-shadow:none!important}.eyebtn svg{width:19px;height:19px}
+ .who-line .icon{min-height:32px;padding:6px 8px;font-size:13px;border:0;background:transparent}
  .tabs{flex-wrap:nowrap!important;overflow-x:auto!important;gap:2px!important;scrollbar-width:none;margin:0 -16px;padding:0 16px}
  .tabs::-webkit-scrollbar{display:none}
  .tabs a{padding:6px 12px!important;font-size:13.5px!important;flex:none}
