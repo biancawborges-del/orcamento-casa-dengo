@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171158";</script>
+<script>window.APP_VERSION="202612171204";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -146,6 +146,17 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 /* tables */
 .tbl{overflow-x:auto}
 .prov{list-style:none;margin:0;padding:0}
+.plano .pl-when{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.plano .pl-nota{margin:0;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.pl-sec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.pl-sec h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:baseline}
+.pl-tk,.pl-rs{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pl-tk li{display:flex;align-items:center;gap:10px;padding:6px 0}
+.pl-tk li span{flex:1;min-width:0}
+.pl-tk li.done span{color:var(--muted);text-decoration:line-through}
+.pl-rs li{display:grid;gap:2px;padding:10px 12px;background:var(--soft);border-radius:12px;cursor:pointer;margin-bottom:6px}
+.pl-add{display:flex;gap:8px}.pl-add input{flex:1;min-width:0}
+.pl-notas{width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;resize:vertical}
 .fonte{color:var(--mata);font-weight:600}
 .reserva{display:flex;gap:14px;align-items:flex-start;background:#FFF6D6;border-radius:18px;padding:14px 16px;margin:4px 0}
 .reserva.ok{background:var(--soft)}
@@ -510,8 +521,8 @@ button.row{width:100%;font:inherit;text-align:left;cursor:pointer;border:0}
  .eyebtn[aria-pressed="true"] svg{width:16px;height:16px}
  .eyebtn[aria-pressed="true"] .sh{display:inline}
  .who-line .icon{min-height:32px;padding:6px 8px;font-size:13px;border:0;background:transparent}
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid!important;grid-template-columns:repeat(4,1fr);gap:0!important;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);overflow:visible!important}
- .tabs a{display:grid!important;justify-items:center;gap:3px;padding:6px 2px!important;font-size:11px!important;font-weight:600!important;background:transparent!important;color:var(--muted)!important;border-radius:10px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid!important;grid-template-columns:repeat(5,1fr);gap:0!important;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);overflow:visible!important}
+ .tabs a{display:grid!important;justify-items:center;gap:3px;padding:6px 0!important;font-size:10.5px!important;letter-spacing:-.01em;font-weight:600!important;background:transparent!important;color:var(--muted)!important;border-radius:10px}
  .tabs a .ti{display:block;width:23px;height:23px}
  .tabs a[aria-current="page"]{color:var(--mata)!important}
  .tabs a[aria-current="page"] .ti{stroke-width:2.2}
@@ -589,7 +600,7 @@ window.__splHide=function(){want=true;if(ready)out()}})();
       <div class="who-line"><button type="button" class="eyebtn" id="eyeBtn" aria-pressed="false"></button><span id="whoami"></span><button type="button" class="icon" id="logout">Sair</button></div>
     </div>
   </header>
-  <nav class="tabs" aria-label="Seções"><a href="#orcamento" data-v="orcamento"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a><a href="#casa-dengo" data-v="casa-dengo"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M7 14.3V19M17 14.3V19"/></svg><span>Casa Dengo</span></a><a href="#compras" data-v="compras"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-2 10H6L4 9zM9 9l3-5 3 5"/></svg><span>Compras</span></a><a href="#ajustes" data-v="ajustes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Ajustes</span></a></nav>
+  <nav class="tabs" aria-label="Seções"><a href="#orcamento" data-v="orcamento"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a><a href="#casa-dengo" data-v="casa-dengo"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M7 14.3V19M17 14.3V19"/></svg><span>Casa Dengo</span></a><a href="#planos" data-v="planos"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>Planejamentos</span></a><a href="#compras" data-v="compras"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-2 10H6L4 9zM9 9l3-5 3 5"/></svg><span>Compras</span></a><a href="#ajustes" data-v="ajustes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Ajustes</span></a></nav>
   <main id="main" style="display:grid;grid-template-columns:minmax(0,1fr);gap:28px"><div class="panel"><p class="empty">Carregando os dados do orçamento…</p></div></main>
   <footer>Um passo de cada vez, juntas.</footer>
 </div>
@@ -657,7 +668,7 @@ function av(t,cls){const w=who(t);return w?`<img class="av ${cls||""}" src="${AV
 const CAIXA_TIPOS=["Aporte","Retirada","Rendimento","Saldo inicial","Transferência"];
 
 /* ---------- state ---------- */
-const S={months:{},bills:{},dist:{},caixa:{},casa:{},compras:{},config:null,ready:{},cur:null,catFilter:"Todas",casaEtapa:"Todas"};
+const S={months:{},bills:{},dist:{},caixa:{},casa:{},compras:{},planos:{},config:null,ready:{},cur:null,catFilter:"Todas",casaEtapa:"Todas"};
 let FILES=null,DB=null,canWrite=true,MCP=null,DL=null;
 
 /* ---------- helpers ---------- */
@@ -714,16 +725,16 @@ function caixaModel(){
 }
 
 /* ---------- render ---------- */
-function view(){return location.hash==="#reuniao"?"reuniao":location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":location.hash==="#compras"?"compras":"orcamento"}
+function view(){return location.hash==="#reuniao"?"reuniao":location.hash==="#casa-dengo"?"casa-dengo":location.hash==="#ajustes"?"ajustes":location.hash==="#compras"?"compras":location.hash==="#planos"?"planos":"orcamento"}
 function eyeUI(){HIDE=PRIV!=="real";const b=$("eyeBtn");if(!b)return;b.innerHTML=(PRIV==="oculto"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>':PRIV==="ficticio"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>')+"<span class=\"lg\">"+(PRIV==="oculto"?"Valores ocultos · mostrar":PRIV==="ficticio"?"Valores fictícios · mostrar reais":"Ocultar valores")+"</span><span class=\"sh\">"+(PRIV==="oculto"?"Mostrar":PRIV==="ficticio"?"Ver reais":"")+"</span>";b.setAttribute("aria-pressed",String(HIDE));document.documentElement.classList.toggle("hidevals",HIDE)}
 function setPriv(m){PRIV=m;if(m==="ficticio"){FAKE=Math.round((0.45+Math.random()*0.35)*100)/100;try{localStorage.setItem("orc-fator",String(FAKE))}catch(e){}}try{localStorage.setItem("orc-priv",m)}catch(e){}render();toast(m==="oculto"?"Valores ocultos":m==="ficticio"?"Mostrando valores fictícios":"Mostrando os valores reais")}
-/* ajuste único: viagem internacional (30/04 a 15/05/2027), dinheiro já guardado fora do app, sem meta */
+/* ajuste único: a viagem sai das caixinhas e vira um planejamento (30/04 a 15/05/2027) */
 function migrar(){
-  const c=S.config;if(S.migOk||!c||!canWrite||!DB||c.migViagem2)return;S.migOk=true;
-  let potes=[...(c.potes||[])];const i=potes.findIndex(p=>/viag/i.test(p.pote||""));
-  const v={meta:0,data:"2027-04-30",fim:"2027-05-15",nota:"R$ 14 mil já guardados fora do app"};
-  if(i>=0)potes[i]={...potes[i],...v};else potes.push({pote:"Viagem",...v});
-  saveConfig({potes,migViagem:true,migViagem2:true}).catch(()=>{S.migOk=false});
+  const c=S.config;if(c&&!S.migOk&&canWrite&&DB&&!c.migPlanos&&S.ready.planos&&S.ready.caixa){S.migOk=true;
+    const potes=(c.potes||[]).filter(p=>{if(!/viag/i.test(p.pote||""))return true;return Object.values(S.caixa).some(e=>e.pote===p.pote)});
+    const tem=Object.values(S.planos).some(p=>/viag/i.test(p.nome||"")||p.tipo==="Viagem");
+    (async()=>{try{if(!tem)await put("planos","pl-viagem-2027",{id:"pl-viagem-2027",nome:"Viagem internacional",tipo:"Viagem",inicio:"2027-04-30",fim:"2027-05-15",nota:"R$ 14 mil já guardados fora do app",tarefas:PL_CHECK_VIAGEM.map(t=>({t,ok:false})),reservas:[{t:"Passagens aéreas",info:"Compradas",link:""}],notas:""});
+      await saveConfig({potes,migPlanos:true,migViagem:true,migViagem2:true})}catch(e){S.migOk=false}})();return}
 }
 function render(){
   migrar();eyeUI();
@@ -732,9 +743,10 @@ function render(){
   const mids=Object.keys(S.months).sort();
   if(S.keepCur&&S.months[S.keepCur])S.keepCur=null;
   if(!S.cur||(!S.months[S.cur]&&S.keepCur!==S.cur)){const t=new Date();const want=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0");S.cur=S.months[want]?want:mids[mids.length-1]||null}
-  $("months").hidden=v==="casa-dengo";
+  $("months").hidden=v==="casa-dengo"||v==="planos";
   $("months").innerHTML=mids.map(m=>`<button type="button" data-m="${h(m)}" aria-pressed="${m===S.cur}">${h(midLabel(m))}</button>`).join("")+(canWrite&&mids.length?`<button type="button" data-act="novo-mes" title="Criar o próximo mês">+ ${h(midLabel(nextMid(mids[mids.length-1])))}</button>`:"");
   if(v==="casa-dengo"){if(S.ready.casa)hideSplash();renderCasa();return}
+  if(v==="planos"){if(S.ready.planos)hideSplash();renderPlanos();return}
   if(!S.ready.months){return}
   hideSplash();
   if(!mids.length){$("mTitle").textContent="Orçamento";$("mSub").textContent="";$("main").innerHTML=`<div class="panel"><h2>Nenhum mês cadastrado ainda</h2><p class="muted">Crie o primeiro mês para começar a lançar renda, despesas e a destinos do saldo.</p>${canWrite?`<div><button class="btn solid" type="button" data-act="primeiro-mes">Criar ${h(midLabel(isoToday().slice(0,7)))}</button></div>`:""}</div>`;return}
@@ -805,7 +817,7 @@ function secHome(m){checkPushState();
     <img src="img/sapo-meditando.webp?v=2" alt="">
    </section>
    <nav class="qa" aria-label="Atalhos">${qa.filter(q=>q[0]).map(([o,ic,l])=>`${o}<span class="qi">${qi(ic)}</span><span>${l}</span>${o.startsWith("<a")?"</a>":"</button>"}`).join("")}</nav>
-   ${metaNudge(c)}${eventNudges(c)}${pushNudge()}
+   ${metaNudge(c)}${planNudges()}${pushNudge()}
    ${reu?"":`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`}
    <div class="rows">
     ${row("#orcamento/contas","sapo-pago","Contas do mês",prox?`Próxima: ${h(prox.item)} · dia ${prox.dia}`:(nP===m.bills.length&&nP?"Tudo pago 🎉":"Sem vencimentos pela frente"),`${nP} de ${m.bills.length}`,bar(pagoV/(tot||1)))}
@@ -1294,6 +1306,58 @@ function secCasaOrc(rows){
    <div class="cats">${etapas.map(e=>{const pv=n((orc.find(o=>o.etapa===e)||{}).previsto),g=gasto[e]||0,over=pv&&g>pv;return `<div class="cat"><span>${h(e)}<span class="pct">${pv?P(g/pv)+" usado":"sem previsão"}</span></span><b>${R(g)}${pv?` <span class="muted" style="font-weight:600">/ ${R(pv)}</span>`:""}</b><div class="meter" style="--c:${over?"var(--bad)":"var(--futuro)"}"><i style="width:${clamp(pv?g/pv:(g?1:0))*100}%"></i></div>${over?`<span class="small" style="color:var(--bad);grid-column:1/-1">Passou ${R(g-pv)} do previsto</span>`:""}</div>`}).join("")}</div>
   </section>`;
 }
+/* ---------- planejamentos: viagens e projetos (planejar, não controlar gastos) ---------- */
+const PL_TIPOS=["Viagem","Projeto","Evento","Outro"];
+const PL_CHECK_VIAGEM=["Passaporte válido até 6 meses depois da volta","Visto ou autorização de entrada (se o destino pedir)","Seguro viagem","Hospedagem reservada","Transporte do aeroporto","Cartão internacional ou câmbio","Chip ou eSIM","Avisar o banco da viagem","Roteiro dos dias","Quem cuida da casa enquanto estiverem fora"];
+function plInfo(p){const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p.inicio||"");if(!dl)return null;const d=new Date(+dl[1],+dl[2]-1,+dl[3]);const dias=Math.round((d-today())/864e5);
+  const quando=fmtDate(p.inicio)+(p.fim?" a "+fmtDate(p.fim):"");return {dias,quando}}
+function plImg(p){return p.tipo==="Viagem"||/viag/i.test(p.nome||"")?"sapo-mala":/casam|festa/i.test(deacc(p.nome))?"sapo-veu":/casa|obra/i.test(deacc(p.nome))?"sapo-tijolo":"sapo-anotando"}
+function plOrdem(){return Object.values(S.planos).sort((a,b)=>String(a.inicio||"9").localeCompare(String(b.inicio||"9")))}
+function planNudges(){
+  return plOrdem().map(p=>{const i=plInfo(p);if(!i||i.dias<0||i.dias>400)return"";const tk=p.tarefas||[],ok=tk.filter(t=>t.ok).length;
+    return `<a class="row banner nudge" href="#planos"><img src="img/${plImg(p)}.webp" alt=""><span class="rt"><b>${h(p.nome)}: ${i.dias===0?"é hoje!":"faltam "+i.dias+(i.dias===1?" dia":" dias")}</b><span>${tk.length?`${ok} de ${tk.length} itens do checklist`:h(i.quando)}</span></span><span class="chev" aria-hidden="true">›</span></a>`}).join("");
+}
+function plCard(p){
+  const i=plInfo(p),tk=p.tarefas||[],rs=p.reservas||[],ok=tk.filter(t=>t.ok).length,W=canWrite;
+  return `<section class="panel plano" aria-label="${h(p.nome)}">
+   <div class="ph"><div class="hd"><img class="ill" src="img/${plImg(p)}.webp" alt=""><div class="eyebrow">${h(p.tipo||"Plano")}</div><h2>${h(p.nome)}</h2></div>${W?E("pl-edit",p.id,"Editar","btn ghost"):""}</div>
+   ${i?`<p class="pl-when"><b>${h(i.quando)}</b>${i.dias>0?` <span class="pill">faltam ${i.dias} dias</span>`:i.dias===0?' <span class="pill ok">é hoje</span>':' <span class="pill">já passou</span>'}</p>`:""}
+   ${p.nota?`<p class="pl-nota">${h(p.nota)}</p>`:""}
+   <div class="pl-sec"><h3>Checklist <span class="muted small">${ok} de ${tk.length}</span></h3>
+    ${tk.length?`<div class="meter" style="--c:var(--futuro)"><i style="width:${tk.length?ok/tk.length*100:0}%"></i></div>`:""}
+    <ul class="pl-tk">${tk.map((t,k)=>`<li class="${t.ok?"done":""}">${W?`<button type="button" class="chk sm" data-act="pl-tk" data-id="${h(p.id)}|${k}" aria-pressed="${!!t.ok}" aria-label="${t.ok?"Desmarcar":"Marcar"}: ${h(t.t)}">${CHECK}</button>`:""}<span>${h(t.t)}</span>${W?`<button type="button" class="cpx" data-act="pl-tk-del" data-id="${h(p.id)}|${k}" aria-label="Remover ${h(t.t)}">×</button>`:""}</li>`).join("")}</ul>
+    ${W?`<form class="pl-add" data-id="${h(p.id)}"><input name="t" placeholder="Adicionar item ao checklist" autocomplete="off" aria-label="Novo item do checklist"><button class="btn ghost" type="submit">+</button></form>`:""}</div>
+   <div class="pl-sec"><h3>Reservas e links</h3>
+    ${rs.length?`<ul class="pl-rs">${rs.map((r,k)=>`<li${W?` data-act="pl-rs" data-id="${h(p.id)}|${k}" role="button" tabindex="0"`:""}><b>${h(r.t)}</b>${r.info?`<span class="muted small">${h(r.info)}</span>`:""}${r.link?`<a href="${h(r.link)}" target="_blank" rel="noopener" class="small">Abrir link</a>`:""}</li>`).join("")}</ul>`:'<p class="muted small" style="margin:0">Voos, hospedagem, passeios, códigos de reserva…</p>'}
+    ${W?E("pl-rs",p.id+"|new","+ Reserva ou link","icon linkbtn"):""}</div>
+   <div class="pl-sec"><h3>Anotações</h3><textarea class="pl-notas" data-id="${h(p.id)}" rows="3" placeholder="Ideias, lugares, restaurantes, o que não pode faltar…" ${W?"":"disabled"}>${h(p.notas||"")}</textarea></div>
+  </section>`;
+}
+function renderPlanos(){
+  $("mTitle").textContent="Planejamentos";$("mSub").textContent="Viagens, projetos e sonhos de vocês";
+  const ps=plOrdem();const fut=ps.filter(p=>{const i=plInfo(p);return !i||i.dias>=0}),pas=ps.filter(p=>{const i=plInfo(p);return i&&i.dias<0});
+  $("main").innerHTML=`<div class="home">${canWrite?`<div><button type="button" class="btn solid" data-act="pl-new">+ Novo planejamento</button></div>`:""}
+   ${fut.map(plCard).join("")||`<div class="panel empty-state"><img src="img/sapo-anotando.webp" alt=""><p>Nenhum planejamento ainda. Viagens, a festa, a mudança… tudo começa aqui.</p></div>`}
+   ${pas.length?`<details class="cpbox"><summary>Já aconteceram (${pas.length})</summary>${pas.map(plCard).join("")}</details>`:""}</div>`;
+  document.querySelectorAll(".pl-add").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();const t=f.t.value.trim();if(!t)return;const p=S.planos[f.dataset.id];if(!p)return;f.t.value="";
+    await put("planos",p.id,{...p,tarefas:[...(p.tarefas||[]),{t:cap(t),ok:false}]})}));
+  document.querySelectorAll(".pl-notas").forEach(ta=>ta.addEventListener("change",async()=>{const p=S.planos[ta.dataset.id];if(p&&canWrite)await put("planos",p.id,{...p,notas:ta.value})}));
+}
+function planoForm(p){
+  const isNew=!p;p=p||{nome:"",tipo:"Viagem",inicio:"",fim:"",nota:""};
+  openForm({title:isNew?"Novo planejamento":"Editar planejamento",value:p,
+    fields:[{k:"nome",label:"Nome",req:true,full:true},{k:"tipo",label:"Tipo",type:"select",options:PL_TIPOS},{k:"inicio",label:"Começa em",type:"date"},{k:"fim",label:"Termina em",type:"date"},
+      {k:"nota",label:"Observação (ex.: dinheiro já guardado fora do app)",full:true}],
+    onSave:async v=>{const id=p.id||uid("pl");const tarefas=p.tarefas||(v.tipo==="Viagem"?PL_CHECK_VIAGEM.map(t=>({t,ok:false})):[]);await put("planos",id,{...p,...v,id,tarefas,reservas:p.reservas||[],notas:p.notas||""});toast(isNew?"Planejamento criado":"Planejamento salvo")},
+    onDelete:isNew?null:async()=>{await del("planos",p.id);toast("Planejamento excluído")}});
+}
+function reservaForm(p,k){
+  const isNew=k==="new";const rs=[...(p.reservas||[])];const r=isNew?{t:"",info:"",link:""}:rs[+k];
+  openForm({title:isNew?"Nova reserva ou link":"Editar reserva",value:r,
+    fields:[{k:"t",label:"O quê",req:true,full:true,hint:"Voo de ida, hotel em…, passeio…"},{k:"info",label:"Detalhes",full:true,hint:"Data, horário, código da reserva"},{k:"link",label:"Link",full:true}],
+    onSave:async v=>{if(isNew)rs.push(v);else rs[+k]=v;await put("planos",p.id,{...p,reservas:rs});toast("Salvo")},
+    onDelete:isNew?null:async()=>{rs.splice(+k,1);await put("planos",p.id,{...p,reservas:rs});toast("Removido")}});
+}
 function renderCasa(){
   $("mTitle").textContent="Casa Dengo";$("mSub").textContent="Gastos com a construção da nossa casa";
   if(!S.ready.casa)return;
@@ -1657,6 +1721,11 @@ document.addEventListener("click",async e=>{
     if(act==="mt-next"){marcarReuniao(S.cur);await createMonth(nextMid(S.cur),S.cur);S.mt=0;location.hash="#reuniao";render();return}
     if(act==="lock-on"){try{await lockEnable()}catch(err){toast("Não deu para ligar o Face ID neste aparelho.")}return}
     if(act==="lock-off"){lockDisable();return}
+    if(act==="pl-new")return planoForm(null);
+    if(act==="pl-edit")return planoForm(S.planos[id]);
+    if(act==="pl-rs"){const [pid,k]=id.split("|");const p=S.planos[pid];if(p)reservaForm(p,k);return}
+    if(act==="pl-tk"||act==="pl-tk-del"){const [pid,k]=id.split("|");const p=S.planos[pid];if(!p)return;const tk=[...(p.tarefas||[])];
+      if(act==="pl-tk")tk[+k]={...tk[+k],ok:!tk[+k].ok};else tk.splice(+k,1);await put("planos",p.id,{...p,tarefas:tk});return}
     if(act==="reserva-meta"){const v=+id;const np=(cfg().potes||[]).map(p=>/emerg|reserva/i.test(p.pote)?{...p,meta:v}:p);await saveConfig({potes:np});toast("Meta da reserva ajustada para "+R(v));return}
     if(act==="pushnudge-off"){try{localStorage.setItem("orc-pushnudge","off")}catch(e){}render();return}
     if(act==="push-on"){try{await pushOn()}catch(err){toast("Não deu para ativar: "+(err&&err.message||err))}return}
@@ -1688,7 +1757,7 @@ render();
   let pending=7;const timer=setTimeout(()=>{if(pending>0)setSync("loading","Os dados estão demorando para carregar. Verifique sua conexão.")},10000);
   const LOADED={};const done=k=>{if(!LOADED[k]){LOADED[k]=true;pending--;if(pending<=0){clearTimeout(timer);if(canWrite)setSync("live","Salvo e sincronizado")}}};
   const onErr=k=>e=>{done(k);console.error("Falha ao carregar",k,e);if(!navigator.onLine){setSync("snap","Sem internet · mostrando o que foi salvo por último");return}setSync("snap",e&&e.code==="revoked"?"Acesso aos dados encerrado.":"Não carregou: "+k+" ("+((e&&(e.message||e.code))||"erro desconhecido")+")")};
-  ["months","bills","dist","caixa","casa","compras"].forEach(col=>{
+  ["months","bills","dist","caixa","casa","compras","planos"].forEach(col=>{
     DB.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{const v=d.data();if(v)o[d.id]={...v,id:d.id}});S[col]=o;S.ready[col]=true;if(!snap.metadata.fromCache)done(col);render()},onErr(col));
   });
   DB.doc("config/main").onSnapshot(snap=>{S.config=snap.exists?snap.data():null;S.ready.config=true;if(!snap.metadata.fromCache)done("config");render()},onErr("config"));

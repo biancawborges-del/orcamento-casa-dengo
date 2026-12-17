@@ -152,6 +152,15 @@ def main(dest):
     for c in sorted(db.get("compras", {}).values(), key=lambda c: (c.get("month", ""), c.get("onde", ""), c.get("item", ""))):
         cp.append([label(c["month"]) if c.get("month") else "", c.get("item"), c.get("onde"), "Sim" if c.get("done") else "Não"])
 
+    pl = wb.create_sheet("Planejamentos")
+    pl.append(["Planejamento", "Tipo", "Começa", "Termina", "Observação", "Checklist", "Reservas", "Anotações"])
+    for p in sorted(db.get("planos", {}).values(), key=lambda p: p.get("inicio") or "9"):
+        tk = p.get("tarefas") or []
+        pl.append([p.get("nome"), p.get("tipo"), p.get("inicio"), p.get("fim"), p.get("nota"),
+                   "; ".join(("[x] " if t.get("ok") else "[ ] ") + str(t.get("t", "")) for t in tk),
+                   "; ".join(" · ".join(str(x) for x in (r.get("t"), r.get("info"), r.get("link")) if x) for r in (p.get("reservas") or [])),
+                   p.get("notas")])
+
     for ws in (cx, ca):
         for row in ws.iter_rows():
             for c in row:
