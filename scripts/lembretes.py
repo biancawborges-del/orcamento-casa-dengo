@@ -213,6 +213,8 @@ def main():
         msgs = [recado(db, today)] if pref.get("semanal", True) else []
     else:
         msgs = build(db, today)
+    if "--mensagem" in sys.argv:  # recado avulso, escrito na hora
+        msgs = [{"title": NOME, "body": sys.argv[sys.argv.index("--mensagem") + 1], "tag": "recado", "url": "./"}]
     if "--teste" in sys.argv:  # manda só uma notificação de teste para todos os aparelhos
         msgs = [{"title": NOME, "body": "Oi, meninas! Sou eu, a Iara, a sapinha do brejinho. Daqui pra frente eu aviso vocês das contas e do dia da reunião.", "tag": "teste", "url": "./"}]
     subs = list(db.get("push", {}).values())
