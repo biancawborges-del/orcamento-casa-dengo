@@ -3,7 +3,7 @@
    - com internet, sempre busca a versão nova primeiro (o app atualiza sozinho)
    - os dados em si ficam no cache local do db.js; chamadas ao Supabase nunca passam por aqui
    - recebe os lembretes (push) e abre o app ao tocar na notificação */
-const CACHE = "brejinho-v11";
+const CACHE = "brejinho-v12";
 const SHELL = [
   "./", "index.html", "db.js", "config.js", "manifest.webmanifest",
   "img/abertura.gif", "img/iara-moedas.webp", "img/iara-chega.webp", "img/sapo-acena.webp", "img/sapo-anotando.webp", "img/sapo-mala.webp", "img/sapo-pescando.webp", "img/sapo-tijolo.webp","img/sapo-dormindo.webp","img/sapo-veu.webp", "img/icon-192.png", "img/apple-touch-icon.png",

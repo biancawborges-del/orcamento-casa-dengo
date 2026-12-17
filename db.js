@@ -32,7 +32,7 @@
   const errOf = e => {
     const msg = ((e && e.code ? e.code + " " : "") + ((e && (e.message || e.details)) || "")).trim();
     if (e && (e.code === "42501" || /row-level security|permission/i.test(msg))) return { code: "invalid_argument", message: msg };
-    if (/fetch|network|Failed/i.test(msg)) return { code: "unavailable", message: msg };
+    if (/fetch|network|Failed|Load failed|offline|timeout/i.test(msg)) return { code: "unavailable", offline: true, message: msg };
     return { code: "unavailable", message: msg };
   };
   const snapDoc = (path, data) => ({ id: path.split("/").pop(), exists: !!data, data: () => data || undefined, metadata: { fromCache: false, hasPendingWrites: false } });
@@ -47,6 +47,60 @@
   function saveCache() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(CK, JSON.stringify(cache)); } catch (e) {} }, 400); }
   function clearCache() { try { localStorage.removeItem(CK); } catch (e) {} cache = {}; }
   window.__orcClearCache = clearCache;
+  // ---------- fila offline: grava no aparelho na hora e envia quando a internet voltar ----------
+  const OK = "orc-outbox-v1";
+  let outbox = []; try { outbox = JSON.parse(localStorage.getItem(OK) || "[]") || []; } catch (e) { outbox = []; }
+  const saveOutbox = () => { try { localStorage.setItem(OK, JSON.stringify(outbox)); } catch (e) {} window.dispatchEvent(new CustomEvent("orc-pending", { detail: outbox.length })); };
+  const isNet = e => !navigator.onLine || (e && e.offline) || /fetch|network|Failed|Load failed|offline|timeout/i.test(String((e && (e.message || e.details)) || e || ""));
+  // aplica uma operação numa lista de linhas {path,data}
+  function applyOp(rows, op) {
+    const i = rows.findIndex(r => r.path === op.path);
+    if (op.t === "delete") { if (i >= 0) rows.splice(i, 1); return rows; }
+    const base = i >= 0 ? rows[i].data : null;
+    const data = op.t === "set" ? op.data : Object.assign({}, base || {}, op.patch);
+    if (i >= 0) rows[i] = { path: op.path, data }; else rows.push({ path: op.path, data });
+    return rows;
+  }
+  const withPending = (col, rows) => outbox.filter(o => o.col === col).reduce((r, o) => applyOp(r, o), rows.map(r => ({ path: r.path, data: r.data })));
+  function applyLocal(op) {
+    const col = op.col;
+    cache[col] = applyOp((cache[col] || []).map(r => ({ path: r.path, data: r.data })), op); saveCache();
+    const set = colListeners[col]; if (set && set.size) emitRows(set, cache[col], true);
+    if (docListeners[op.path]) { const row = cache[col].find(r => r.path === op.path); const v = row ? row.data : null; cache["doc:" + op.path] = v;
+      docListeners[op.path].forEach(fn => fn.next({ id: op.path.split("/").pop(), exists: !!v, data: () => v || undefined, metadata: { fromCache: true, hasPendingWrites: true } })); }
+  }
+  async function sendOp(op) {
+    if (op.t === "set") { const { error } = await sb.from("docs").upsert({ path: op.path, col: op.col, data: op.data }); if (error) throw errOf(error); return; }
+    if (op.t === "delete") { const { error } = await sb.from("docs").delete().eq("path", op.path); if (error) throw errOf(error); return; }
+    // update: junta com o que está no banco agora (preserva o que a outra mudou em outros campos)
+    const { data, error } = await sb.from("docs").select("data").eq("path", op.path).maybeSingle(); if (error) throw errOf(error);
+    if (!data) return; // apagado por alguém nesse meio tempo
+    const r = await sb.from("docs").update({ data: Object.assign({}, data.data, op.patch) }).eq("path", op.path); if (r.error) throw errOf(r.error);
+  }
+  let flushing = null;
+  function flush() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      while (outbox.length) {
+        if (!navigator.onLine) break;
+        try { await sendOp(outbox[0]); const done = outbox.shift(); saveOutbox(); changed(done.path); }
+        catch (e) { if (isNet(e)) break; console.error("Descartada alteração que o banco recusou", outbox[0], e); outbox.shift(); saveOutbox(); }
+      }
+    })().finally(() => { flushing = null; });
+    return flushing;
+  }
+  window.__orcFlush = flush;
+  window.__orcPending = () => outbox.length;
+  window.addEventListener("online", () => flush());
+  setInterval(() => { if (outbox.length) flush(); }, 30000);
+  // grava: aplica no aparelho na hora; se estiver sem internet, guarda na fila
+  async function write(op) {
+    applyLocal(op);
+    if (outbox.length || !navigator.onLine) { outbox.push(op); saveOutbox(); flush(); return; }
+    try { await sendOp(op); changed(op.path); }
+    catch (e) { if (isNet(e)) { outbox.push(op); saveOutbox(); return; } changed(op.path); throw e; }
+  }
+
   // primeira carga: uma única consulta para tudo
   let allP = null;
   function fetchAll() {
@@ -73,7 +127,7 @@
   async function emitCol(col) {
     const set = colListeners[col]; if (!set || !set.size) return;
     try {
-      const rows = await fetchCol(col);
+      const rows = withPending(col, await fetchCol(col));
       cache[col] = rows; saveCache();
       emitRows(set, rows, false);
     } catch (e) { set.forEach(fn => fn.error && fn.error(e)); }
@@ -83,8 +137,9 @@
     try {
       const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle();
       if (error) throw errOf(error);
-      const s = snapDoc(path, data && data.data);
-      cache["doc:" + path] = data ? data.data : null; saveCache();
+      const col0 = path.split("/")[0]; const pr = withPending(col0, data ? [{ path, data: data.data }] : []).find(r => r.path === path);
+      const s = snapDoc(path, pr ? pr.data : null);
+      cache["doc:" + path] = pr ? pr.data : null; saveCache();
       set.forEach(fn => fn.next(s));
     } catch (e) { set.forEach(fn => fn.error && fn.error(e)); }
   }
@@ -121,14 +176,9 @@
       const col = path.split("/")[0];
       return {
         async get() { const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle(); if (error) throw errOf(error); return snapDoc(path, data && data.data); },
-        async set(data) { const { error } = await sb.from("docs").upsert({ path, col, data }); if (error) throw errOf(error); changed(path); },
-        async update(patch) {
-          const { data, error } = await sb.from("docs").select("data").eq("path", path).maybeSingle();
-          if (error) throw errOf(error); if (!data) throw { code: "invalid_argument", message: "documento não existe" };
-          const merged = Object.assign({}, data.data, patch);
-          const r = await sb.from("docs").update({ data: merged }).eq("path", path); if (r.error) throw errOf(r.error); changed(path);
-        },
-        async delete() { const { error } = await sb.from("docs").delete().eq("path", path); if (error) throw errOf(error); changed(path); },
+        async set(data) { await write({ t: "set", path, col, data }); },
+        async update(patch) { await write({ t: "update", path, col, patch }); },
+        async delete() { await write({ t: "delete", path, col }); },
         onSnapshot(next, error) {
           (docListeners[path] = docListeners[path] || new Set());
           const l = { next, error }; docListeners[path].add(l); startRealtime();
@@ -171,6 +221,7 @@
     hideLogin();
     const who = document.getElementById("whoami"); if (who) who.textContent = session.user.email;
     ready.resolve({ db, downloads, files });
+    flush();
     // confere se é membro em paralelo (as regras do banco já bloqueiam quem não é)
     const { data, error } = await sb.rpc("is_member");
     // sem internet: segue com os dados salvos no aparelho (não desloga)
