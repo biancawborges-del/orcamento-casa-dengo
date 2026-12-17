@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.APP_VERSION="202612171050";</script>
+<script>window.APP_VERSION="202612171052";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -370,7 +370,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .cpx{border:0;background:transparent;color:#AAB6AC;font-size:14px;height:36px;cursor:pointer}
 .cpnote{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF5CC;border-radius:14px;padding:10px 14px;font-size:13.5px}
 .cpempty{display:grid;justify-items:center;text-align:center;gap:4px;padding:28px 16px;color:var(--muted);font-size:13.5px}
-.cpempty img{width:64px;height:auto;margin-bottom:6px}.cpempty b{color:var(--ink);font-size:15.5px}
+.cpempty img{width:auto;height:96px;margin-bottom:6px}.cpempty b{color:var(--ink);font-size:15.5px}
 .cpmore{padding:0 4px}
 .cpmore>summary{list-style:none;color:var(--muted);font-size:13.5px;cursor:pointer;padding:6px 0}
 .cpmore>summary::-webkit-details-marker{display:none}
@@ -801,7 +801,7 @@ function renderCompras(){
     <div class="quick">${sugAll.join("")}</div></details>`:""}
   ${prevTodo.length&&W?`<div class="cpnote"><span>${prevTodo.length} ${prevTodo.length===1?"item ficou":"itens ficaram"} de ${h(midLabel(prevMid(mid)))}</span><button type="button" class="icon linkbtn" data-act="cp-carry">Trazer</button></div>`:""}
   ${groups.length?`<section class="cplist" aria-label="Para comprar">${groups.map(([o,list])=>`<div class="cpg" style="--sc:${SECOR[o]||"#8A968D"}"><div class="cph"><span class="sdot"></span>${h(o)}<span>${list.length}</span></div>${o==="Mercado"&&list.length>5?SUBORD.map(sn=>[sn,list.filter(c=>(c.sub||subMercado(c.item))===sn)]).filter(x=>x[1].length).map(([sn,l])=>`<div class="cpsub">${h(sn)}</div>${byName(l).map(row).join("")}`).join(""):byName(list).map(row).join("")}</div>`).join("")}</section>`
-   :`<div class="cpempty"><img src="img/sapo-pote.webp" alt=""><b>${done.length?"Tudo no carrinho!":"Lista vazia"}</b><span>${done.length?"Bom trabalho, meninas.":"Digite acima ou toque numa sugestão. Dá para colar a lista do WhatsApp inteira."}</span></div>`}
+   :`<div class="cpempty"><img src="img/sapo-cesta.webp" alt=""><b>${done.length?"Tudo no carrinho!":"Lista vazia"}</b><span>${done.length?"Bom trabalho, meninas.":"Digite acima ou toque numa sugestão. Dá para colar a lista do WhatsApp inteira."}</span></div>`}
   ${done.length?`<details class="cpbox cpdone"${S.showDone?" open":""}><summary><span>No carrinho</span><span class="cpbadge">${done.length}</span></summary>${byName(done).map(row).join("")}${W?`<button type="button" class="icon linkbtn" data-act="cp-clear">Limpar os comprados</button>`:""}</details>`:""}
   ${W?`<details class="cpmore"><summary>Mais opções</summary>
     <div class="cpopt"><div><b>Compras periódicas</b><span>${per.length?per.map(x=>h(cap(x.item))+" ("+h(String(x.freq||"").toLowerCase())+")").join(" · "):"Ração, filtro, remédio… aparecem nas sugestões quando chega a hora."}</span></div><button type="button" class="btn ghost" data-act="cp-per">${per.length?"Editar":"Cadastrar"}</button></div>
