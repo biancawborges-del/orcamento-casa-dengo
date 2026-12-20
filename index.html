@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612171534";</script>
+<script>window.APP_VERSION="202612201851";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -195,6 +195,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .mq-prep{display:grid;gap:3px;background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:6px}.mq-qt{font-size:13.5px;font-weight:700;color:var(--mata)}.mq-vai{font-size:13px}
 .mq-mont{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.mq-mont b{min-width:30px;color:var(--mata)}
 .mq-g{display:grid;gap:2px}
+.pl-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.pl-imp{cursor:pointer}
 .mq-nosso{position:relative;display:grid}.mq-nosso .mq-rec{padding-right:44px}.mq-nx{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;border-radius:999px}
 .mq-nx.sim{width:auto;padding:0 12px;background:#FCE3DF;color:#9B2C1F;font-weight:700;font-size:13px}
 .mq-meu{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px 14px}.mq-meu .mq-ops{gap:6px}.mq-meu .mq-op{background:var(--card)}.mq-meu .mq-op[aria-pressed="true"]{background:var(--mata)}
@@ -1844,11 +1845,14 @@ function planNudges(){
 const PL_MALA=["Passaporte e documentos","Carregadores e adaptador de tomada","Remédios","Roupas para os dias","Casaco","Pijama","Itens de higiene","Óculos de sol","Fone de ouvido","Garrafinha de água"];
 const PL_SECS={
  roteiro:{t:"Roteiro",novo:"+ Atividade",fields:[{k:"data",label:"Dia",type:"date"},{k:"hora",label:"Horário",hint:"ex.: 9h, manhã, noite"},{k:"t",label:"O quê",req:true,full:true},{k:"info",label:"Detalhes",full:true},{k:"link",label:"Link",full:true}]},
- hosp:{t:"Hospedagem",novo:"+ Hospedagem",fields:[{k:"t",label:"Nome",req:true,full:true,hint:"Hotel, Airbnb, pousada…"},{k:"cidade",label:"Cidade"},{k:"status",label:"Situação",type:"select",options:["Ideia","Favorita","Reservada","Descartada"]},{k:"entrada",label:"Entrada",type:"date"},{k:"saida",label:"Saída",type:"date"},{k:"preco",label:"Preço",hint:"total ou por noite"},{k:"link",label:"Link",full:true}]},
+ hosp:{t:"Hospedagem",novo:"+ Hospedagem",fields:[{k:"t",label:"Nome",req:true,full:true,hint:"Hotel, Airbnb, pousada…"},{k:"cidade",label:"Cidade"},{k:"status",label:"Situação",type:"select",options:["Ideia","Favorita","Reservada","Descartada"]},{k:"entrada",label:"Entrada",type:"date"},{k:"saida",label:"Saída",type:"date"},{k:"preco",label:"Preço",hint:"total ou por noite"},{k:"link",label:"Link",full:true},{k:"info",label:"Observações",full:true,hint:"Endereço, check-in, cancelamento…"}]},
  lugares:{t:"Lugares para conhecer",novo:"+ Lugar",fields:[{k:"t",label:"Lugar",req:true,full:true},{k:"tipo",label:"Tipo",type:"select",options:["Passeio","Restaurante","Café ou bar","Compras","Outro"]},{k:"cidade",label:"Cidade"},{k:"info",label:"Observação",full:true},{k:"link",label:"Link",full:true},{k:"ok",label:"Já fomos",type:"bool"}]},
  reservas:{t:"Reservas e documentos",novo:"+ Reserva",fields:[{k:"t",label:"O quê",req:true,full:true,hint:"Voo de ida, seguro, ingresso…"},{k:"info",label:"Detalhes",full:true,hint:"Data, horário, código da reserva"},{k:"link",label:"Link",full:true}]},
  gastos:{t:"Gastos da viagem",novo:"+ Gasto",fields:[{k:"t",label:"Item",req:true,full:true},{k:"valor",label:"Valor (R$)",type:"money"},{k:"pago",label:"Já pago",type:"bool"}]}
 };
+/* horário escrito de qualquer jeito (9h, 7h30, 15:39, manhã, noite) vira minutos para ordenar o dia */
+const plMin=t=>{t=deacc(String(t||""));const m=t.match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/);if(m)return +m[1]*60+(+m[2]||0);
+  return /madrug/.test(t)?180:/cedo|manha/.test(t)?480:/almoc/.test(t)?720:/tarde/.test(t)?840:/noite|jantar/.test(t)?1200:1440};
 const plDia=(p,iso)=>{const a=cdDate(p.inicio),d=cdDate(iso);return a&&d?Math.round((d-a)/864e5)+1:null};
 const plHost=u=>{try{const h0=new URL(u).hostname.replace(/^www\./,"");const m={"airbnb":"Airbnb","booking":"Booking","hoteis":"Hoteis.com","hotels":"Hotels.com","expedia":"Expedia","decolar":"Decolar","vrbo":"Vrbo","hostelworld":"Hostelworld","trivago":"Trivago"};const k=Object.keys(m).find(x=>h0.includes(x));return k?m[k]:h0}catch(e){return "Hospedagem"}};
 function plBox(p,sec,title,resumo,body){const k="pl:"+p.id+":"+sec,op=S.cdOpen&&S.cdOpen[k];
@@ -1859,7 +1863,7 @@ function plList(p,sec){
   const lk=r=>r.link?`<a href="${h(r.link)}" target="_blank" rel="noopener" class="pl-lk">Abrir link ↗</a>`:"";
   const tap=k=>W?` data-act="pl-it" data-id="${id(k)}" role="button" tabindex="0"`:"";
   if(sec==="roteiro"){
-    const its=L.map((r,k)=>({...r,k})).sort((a,b)=>String(a.data||"9").localeCompare(String(b.data||"9"))||String(a.hora||"").localeCompare(String(b.hora||"")));
+    const its=L.map((r,k)=>({...r,k})).sort((a,b)=>String(a.data||"9").localeCompare(String(b.data||"9"))||plMin(a.hora)-plMin(b.hora));
     const dias=[...new Set(its.map(r=>r.data||""))];
     const body=dias.map(d=>`<div class="pl-dia"><div class="pl-dh">${d?`Dia ${plDia(p,d)||"?"} · ${cdDia(d)} · ${DSEM[cdDate(d).getDay()]}`:"Sem dia definido"}</div>${its.filter(r=>(r.data||"")===d).map(r=>`<div class="pl-it"${tap(r.k)}>${r.hora?`<span class="pl-h">${h(r.hora)}</span>`:""}<div><b>${h(r.t)}</b>${r.info?`<span class="muted small">${h(r.info)}</span>`:""}${lk(r)}</div></div>`).join("")}</div>`).join("");
     return {res:L.length?`${L.length} ${L.length===1?"atividade":"atividades"} em ${dias.filter(Boolean).length} ${dias.filter(Boolean).length===1?"dia":"dias"}`:"Monte o dia a dia",body:(body||'<p class="muted small" style="margin:0">Passeios, museus, jantares… organizados por dia.</p>')+add}}
@@ -1868,8 +1872,9 @@ function plList(p,sec){
     const its=L.map((r,k)=>({...r,k})).sort((a,b)=>(ord[a.status||"Ideia"]??2)-(ord[b.status||"Ideia"]??2));
     const res=L.find(r=>r.status==="Reservada");
     const form=W?`<form class="pl-link" data-id="${h(p.id)}"><input name="u" type="url" inputmode="url" placeholder="Colar link da hospedagem" autocomplete="off" aria-label="Link da hospedagem"><button class="btn ghost" type="submit">+</button></form>`:"";
-    return {res:res?"Reservada: "+h(res.t):L.length?`${L.length} ${L.length===1?"opção salva":"opções salvas"}`:"Guardem os links das opções",
-      body:form+its.map(r=>`<div class="pl-it${r.status==="Descartada"?" off":""}"${tap(r.k)}><div><b>${h(r.t)}</b><span class="muted small">${[r.cidade,r.entrada?cdDia(r.entrada)+(r.saida?" a "+cdDia(r.saida):""):"",r.preco].filter(Boolean).map(h).join(" · ")}</span>${lk(r)}</div><span class="pill ${r.status==="Reservada"?"ok":r.status==="Favorita"?"warn":""}">${h(r.status||"Ideia")}</span></div>`).join("")+(L.length?add.replace(cf.novo,"+ Preencher à mão"):add.replace(cf.novo,"+ Preencher à mão"))}}
+    const nRes=L.filter(r=>r.status==="Reservada");
+    return {res:nRes.length>1?`${nRes.length} reservadas · ${h([...new Set(nRes.map(r=>r.cidade).filter(Boolean))].join(", "))}`:res?"Reservada: "+h(res.t):L.length?`${L.length} ${L.length===1?"opção salva":"opções salvas"}`:"Guardem os links das opções",
+      body:form+its.map(r=>`<div class="pl-it${r.status==="Descartada"?" off":""}"${tap(r.k)}><div><b>${h(r.t)}</b><span class="muted small">${[r.cidade,r.entrada?cdDia(r.entrada)+(r.saida?" a "+cdDia(r.saida):""):"",r.preco].filter(Boolean).map(h).join(" · ")}</span>${r.info?`<span class="muted small">${h(r.info)}</span>`:""}${lk(r)}</div><span class="pill ${r.status==="Reservada"?"ok":r.status==="Favorita"?"warn":""}">${h(r.status||"Ideia")}</span></div>`).join("")+(L.length?add.replace(cf.novo,"+ Preencher à mão"):add.replace(cf.novo,"+ Preencher à mão"))}}
   if(sec==="lugares"){
     const feito=L.filter(r=>r.ok).length;
     return {res:L.length?`${L.length} ${L.length===1?"lugar":"lugares"}${feito?` · ${feito} visitados`:""}`:"Restaurantes, passeios, cafés…",
@@ -1909,10 +1914,20 @@ function plItemForm(p,sec,k){
     onSave:async v=>{const o={...r,...v};if(isNew)L.push(o);else L[+k]=o;await put("planos",p.id,{...p,[sec]:L});toast("Salvo")},
     onDelete:isNew?null:async()=>{L.splice(+k,1);await put("planos",p.id,{...p,[sec]:L});toast("Removido")}});
 }
+/* importar um planejamento de arquivo (.json gerado fora do app, ex.: a partir de uma planilha) */
+async function plImportar(f){
+  let o;try{o=JSON.parse(await f.text())}catch(e){toast("Esse arquivo não é um planejamento");return}
+  const p=o&&o.tipo==="brejinho-plano"?o.plano:null;if(!p||!p.id||!p.nome){toast("Esse arquivo não é um planejamento");return}
+  const ja=S.planos&&S.planos[p.id];modalClose=document.activeElement;
+  const nItens=["roteiro","hosp","lugares","reservas","gastos","tarefas"].map(k=>(p[k]||[]).length).reduce((a,b)=>a+b,0);
+  $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pit"><h2 id="pit">Importar “${h(p.nome)}”?</h2><p class="muted" style="margin:0">${nItens} itens entre roteiro, hospedagens, reservas, lugares, gastos e tarefas.${ja?` Substitui o que está hoje em “${h(ja.nome||p.nome)}”.`:""}</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close="1">Cancelar</button><button type="button" class="btn solid" id="piGo">Importar</button></div></div></div>`;
+  $("piGo").addEventListener("click",async ev=>{ev.currentTarget.disabled=true;try{await put("planos",p.id,p);closeModal();(S.cdOpen=S.cdOpen||{});aviso("atualizou o planejamento "+p.nome);toast("Planejamento importado ✈️")}catch(err){ev.currentTarget.disabled=false;toast(errMsg(err))}});
+}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="plImp"&&e.target.files&&e.target.files[0]){const f=e.target.files[0];e.target.value="";plImportar(f)}});
 function renderPlanos(){
   $("mTitle").textContent="Planejamentos";$("mSub").textContent="Viagens, projetos e sonhos de vocês";
   const ps=plOrdem();const fut=ps.filter(p=>{const i=plInfo(p);return !i||i.dias>=0}),pas=ps.filter(p=>{const i=plInfo(p);return i&&i.dias<0});
-  $("main").innerHTML=`<div class="home">${canWrite?`<div><button type="button" class="btn solid" data-act="pl-new">+ Novo planejamento</button></div>`:""}
+  $("main").innerHTML=`<div class="home">${canWrite?`<div class="pl-topo"><button type="button" class="btn solid" data-act="pl-new">+ Novo planejamento</button><label class="icon linkbtn pl-imp">Importar arquivo<input type="file" id="plImp" accept=".json,application/json" hidden></label></div>`:""}
    ${fut.map(plCard).join("")||`<div class="panel empty-state"><img src="img/sapo-anotando.webp" alt=""><p>Nenhum planejamento ainda. Viagens, a festa, a mudança… tudo começa aqui.</p></div>`}
    ${pas.length?`<details class="cpbox"><summary>Já aconteceram (${pas.length})</summary>${pas.map(plCard).join("")}</details>`:""}</div>`;
   document.querySelectorAll(".pl-add").forEach(f=>f.addEventListener("submit",async e=>{e.preventDefault();const t=f.t.value.trim();if(!t)return;const p=S.planos[f.dataset.id];if(!p)return;f.t.value="";
