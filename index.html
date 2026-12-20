@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612201909";</script>
+<script>window.APP_VERSION="202612201913";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -660,6 +660,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 .row.banner{background:#FFF5CC;border:0;border-radius:18px;padding:12px 16px;grid-template-columns:40px minmax(0,1fr) auto 10px}
 .row.banner .rv{color:var(--mata);font-weight:700;text-decoration:none}
 button.row{width:100%;font:inherit;text-align:left;cursor:pointer;border:0}
+.row.banner.trip-bn{background:linear-gradient(160deg,#DCEBF5 0%,#E7F1E3 60%,#F4F0DC 100%);grid-template-columns:40px minmax(0,1fr) 10px}.trip-bn .rt b{display:flex;align-items:baseline;gap:6px}.trip-bn .rt .hc-n{font-weight:800;font-family:var(--f-display);font-size:24px;line-height:1;color:var(--mata)}
 .row.banner.soft{background:#fff;box-shadow:0 1px 0 #D3DFCF}
 .row .chev.x{border:0;background:transparent;font-size:14px;color:#9AAA9C;cursor:pointer;padding:0}
 .back{position:sticky;top:0;z-index:5;justify-self:stretch;color:var(--mata);font-weight:700;text-decoration:none;font-size:16px;padding:12px 0;background:var(--paper)}
@@ -1000,7 +1001,7 @@ function secHome(m){checkPushState();
    <nav class="qa" aria-label="Atalhos">${qa.filter(q=>q[0]).map(([o,ic,l])=>`${o}<span class="qi">${qi(ic)}</span><span>${l}</span>${o.startsWith("<a")?"</a>":"</button>"}`).join("")}</nav>
    
    ${reu?"":(()=>{const sv=mtSaved(m.mid);return sv?`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Continuar reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Vocês pararam no passo ${sv.st+1} de ${MT.length}: ${h(MT[sv.st])}</span></span><span class="rv">Continuar</span><span class="chev" aria-hidden="true">›</span></a>`:`<a class="row banner" href="#reuniao" data-act="mt-start"><img src="img/sapo-anotando.webp" alt=""><span class="rt"><b>Reunião de ${h(MES_LONGO[+m.mid.slice(5)-1].toLowerCase())}</b><span>Ainda não foi feita</span></span><span class="rv">Começar</span><span class="chev" aria-hidden="true">›</span></a>`})()}
-   ${homeTrip()}
+   ${homeCount()}
    <div class="rows">
     ${row("#orcamento/contas","sapo-pago","Contas do mês",prox?`Próxima: ${h(prox.item)} · dia ${prox.dia}`:(nP===m.bills.length&&nP?"Tudo pago 🎉":"Sem vencimentos pela frente"),`${nP} de ${m.bills.length}`,bar(pagoV/(tot||1)))}
     ${row("#orcamento/destinos","sapo-moeda","Destinos do saldo",k.livre>0.5?`${R(k.livre)} ainda sem destino`:`${R(real)} transferidos`,`${P(real/(plan||1))}`,bar(real/(plan||1),"var(--accent)"))}
@@ -1870,18 +1871,12 @@ function plInfo(p){const dl=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p.inicio||"");if(!d
 function plImg(p){return p.tipo==="Viagem"||/viag/i.test(p.nome||"")?"sapo-mala":/casam|festa/i.test(deacc(p.nome))?"sapo-veu":/casa|obra/i.test(deacc(p.nome))?"sapo-tijolo":"sapo-anotando"}
 function plOrdem(){return Object.values(S.planos).sort((a,b)=>String(a.inicio||"9").localeCompare(String(b.inicio||"9")))}
 /* cartão da próxima viagem na página inicial (mesmo visual da capa em Planejamentos) */
-function homeTrip(){
+/* faixa fina no Início: só a contagem regressiva da próxima viagem */
+function homeCount(){
   const p=plOrdem().find(p=>{if(!(p.tipo==="Viagem"||/viag/i.test(p.nome||"")))return false;const i=plInfo(p);if(!i)return false;const f=cdDate(p.fim||p.inicio);return f&&f>=today()&&i.dias<=400});
-  if(!p)return "";const i=plInfo(p),ini=cdDate(p.inicio),fim=cdDate(p.fim),nd=ini&&fim?Math.round((fim-ini)/864e5)+1:0,dHoje=Math.round((today()-ini)/864e5)+1;
-  const rota=plCidades(p).map(r=>r.cidade).filter((c,k,a)=>c&&c!==a[k-1]);
-  const tk=(p.tarefas||[]),pend=tk.filter(t=>!t.ok),prox=pend[0];
-  const cd=i.dias>0?`<div class="pl-cd"><b>${i.dias}</b><span>${i.dias===1?"dia":"dias"} para embarcar</span></div>`:i.dias===0?`<div class="pl-cd"><b>Hoje</b><span>é o embarque!</span></div>`:`<div class="pl-cd"><b>Dia ${dHoje}</b><span>de ${nd} · boa viagem!</span></div>`;
-  return `<section class="pl-trip home-trip" aria-label="Próxima viagem: ${h(p.nome)}"><img class="pl-trip-sapo" src="img/${plImg(p)}.webp" alt="">
-    <span class="eyebrow">✈️ Próxima viagem</span><a class="ht-tit" href="#planos"><h2>${h(p.nome)}</h2></a>
-    ${rota.length?`<div class="pl-rota">${rota.map(c=>`<span>${h(c)}</span>`).join('<i aria-hidden="true">→</i>')}</div>`:""}
-    <div class="pl-tl">${cd}<p class="pl-q">${h(cdDia(p.inicio))}${p.fim?" a "+h(fmtDate(p.fim)):""}${nd>1?` · ${nd} dias · ${nd-1} noites`:""}</p></div>
-    <div class="pl-bts"><a class="btn solid" href="#planos">Ver a viagem</a><button type="button" class="btn ghost" data-act="pl-cal" data-id="${h(p.id)}">📅 Calendário</button></div>
-  </section>`;
+  if(!p)return "";const i=plInfo(p),ini=cdDate(p.inicio),fim=cdDate(p.fim)||ini,nd=Math.round((fim-ini)/864e5)+1,dh=Math.round((today()-ini)/864e5)+1;
+  const txt=i.dias>0?`<span class="hc-n">${i.dias}</span> ${i.dias===1?"dia":"dias"} para embarcar`:i.dias===0?"Hoje é o embarque!":`Dia ${dh} de ${nd} · boa viagem!`;
+  return `<a class="row banner trip-bn" href="#planos"><img src="img/${plImg(p)}.webp" alt=""><span class="rt"><b>${txt}</b><span>✈️ ${h(p.nome)}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
 }
 function planNudges(){
   return plOrdem().map(p=>{const i=plInfo(p);if(!i||i.dias<0||i.dias>400)return"";const tk=p.tarefas||[],ok=tk.filter(t=>t.ok).length;
