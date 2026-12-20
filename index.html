@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612201915";</script>
+<script>window.APP_VERSION="202612201923";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -739,18 +739,25 @@ button.row{width:100%;font:inherit;text-align:left;cursor:pointer;border:0}
 .who-line{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:12.5px;color:var(--muted)}
 
 
-/* profundidade: sombras suaves e brilho para tirar o ar chapado */
-:root{--elev:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(20,34,26,.06),0 10px 24px -12px rgba(20,34,26,.28);--elev-sm:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(20,34,26,.06),0 6px 14px -8px rgba(20,34,26,.22)}
-.hero,.pl-trip{box-shadow:var(--elev);border:1px solid rgba(255,255,255,.7)}
-.hero{background:radial-gradient(120px 120px at 88% 18%,rgba(255,255,255,.75),transparent 70%),radial-gradient(180px 140px at 8% 105%,rgba(46,107,63,.14),transparent 70%),linear-gradient(160deg,#E7F1E3 0%,#DCEBF5 55%,#F4F0DC 100%)}
-.pl-trip{background:radial-gradient(120px 120px at 88% 14%,rgba(255,255,255,.75),transparent 70%),radial-gradient(180px 140px at 6% 105%,rgba(63,124,172,.14),transparent 70%),linear-gradient(160deg,#DCEBF5 0%,#E7F1E3 60%,#F4F0DC 100%)}
-.hero .hv,.pl-cd b{text-shadow:0 1px 0 rgba(255,255,255,.8)}
-.hchips span,.pl-rota span{box-shadow:0 1px 2px rgba(20,34,26,.08)}
-.row.banner{box-shadow:var(--elev-sm)}
-.rows{box-shadow:var(--elev)}
-.qa .qi{box-shadow:var(--elev-sm)}
+/* profundidade: camadas, luz e sombra para os cards saltarem do fundo */
+:root{--elev:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(20,34,26,.05),0 2px 4px rgba(20,34,26,.06),0 22px 44px -20px rgba(20,34,26,.45);--elev-sm:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(20,34,26,.06),0 2px 3px rgba(20,34,26,.07),0 12px 24px -12px rgba(20,34,26,.38)}
+body{background:radial-gradient(900px 500px at 100% -10%,#DDEBF3 0%,transparent 60%),radial-gradient(700px 500px at -10% 40%,#E3EEDC 0%,transparent 60%),var(--paper);background-attachment:fixed}
+.hero,.pl-trip{box-shadow:var(--elev);border:1px solid rgba(255,255,255,.8);isolation:isolate}
+.hero::before,.pl-trip::before{content:"";position:absolute;inset:0 0 55% 0;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;z-index:-1;border-radius:inherit}
+.hero{background:radial-gradient(160px 160px at 90% 15%,rgba(255,255,255,.9),transparent 70%),radial-gradient(260px 200px at 0% 110%,rgba(46,107,63,.28),transparent 70%),radial-gradient(220px 180px at 100% 100%,rgba(255,210,63,.35),transparent 70%),linear-gradient(155deg,#D6EBD8 0%,#CFE3F2 55%,#F6EAC3 100%)}
+.pl-trip{background:radial-gradient(160px 160px at 88% 12%,rgba(255,255,255,.9),transparent 70%),radial-gradient(260px 200px at 0% 110%,rgba(63,124,172,.28),transparent 70%),radial-gradient(220px 180px at 100% 100%,rgba(255,210,63,.32),transparent 70%),linear-gradient(155deg,#CFE3F2 0%,#D6EBD8 60%,#F6EAC3 100%)}
+.hero .hv,.pl-cd b{text-shadow:0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(46,107,63,.25)}
+.hchips span,.pl-rota span{background:linear-gradient(180deg,#fff,#F4F7F2);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,34,26,.1),0 4px 10px -6px rgba(20,34,26,.3)}
+.hbar i{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(20,34,26,.15)}
+.row.banner{box-shadow:var(--elev-sm);border:1px solid rgba(255,255,255,.8)}
+.row.banner:not(.trip-bn):not(.soft){background:linear-gradient(160deg,#FFF8DA 0%,#FFEDA8 100%)}
+.row.banner.trip-bn{background:radial-gradient(120px 80px at 95% 0%,rgba(255,255,255,.85),transparent 70%),linear-gradient(155deg,#CFE3F2 0%,#D6EBD8 60%,#F6EAC3 100%)}
+.rows{box-shadow:var(--elev);border:1px solid rgba(255,255,255,.9)}
+.qa .qi{background:linear-gradient(180deg,#fff 0%,#EEF4EC 100%);box-shadow:var(--elev-sm);border:1px solid rgba(255,255,255,.9)}
 .panel{box-shadow:var(--elev)}
-.pl-box{box-shadow:0 1px 2px rgba(20,34,26,.05)}
+.pl-box{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 14px -10px rgba(20,34,26,.35)}
+.btn.solid{background:linear-gradient(180deg,#FFE070 0%,var(--accent) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 #E0B21F,0 8px 16px -8px rgba(160,120,0,.55)}
+.btn.ghost{box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,34,26,.08),0 6px 12px -8px rgba(20,34,26,.3)}
 </style>
 </head>
 <body>
