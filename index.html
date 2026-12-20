@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <script>(function(){try{var q=new URLSearchParams(location.search);if(q.has("via")){history.replaceState(null,"",location.pathname+location.hash)}else if(location.hash&&location.hash!=="#orcamento"){history.replaceState(null,"",location.pathname+"#orcamento")}}catch(e){}})();</script>
-<script>window.APP_VERSION="202612201854";</script>
+<script>window.APP_VERSION="202612201901";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=4">
@@ -269,6 +269,26 @@ button:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visib
 .cd-ok{color:var(--mata);font-weight:600}.cd-pend{color:#B5452F;font-weight:600}
 .prov{list-style:none;margin:0;padding:0}
 .plano .pl-when{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pl-viagem{gap:14px}
+.pl-trip{position:relative;display:grid;gap:8px;margin:-4px -4px 0;padding:18px 18px 16px;border-radius:20px;background:linear-gradient(160deg,#DCEBF5 0%,#E7F1E3 60%,#F4F0DC 100%);overflow:hidden}
+.pl-trip-sapo{position:absolute;right:8px;top:12px;width:74px;height:auto;opacity:.95;pointer-events:none}
+.pl-tit{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;justify-self:start;max-width:calc(100% - 80px)}
+.pl-tit h2{margin:0;font-size:clamp(26px,7vw,34px);line-height:1.05}.pl-pen{flex:none;font-size:15px;color:var(--mata);background:rgba(255,255,255,.7);border-radius:999px;width:28px;height:28px;display:grid;place-items:center}
+.ph .pl-tit h2{font-size:inherit}
+.pl-rota{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;max-width:calc(100% - 80px)}.pl-rota span{background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13.5px}.pl-rota i{font-style:normal;color:var(--mata);font-weight:700}
+.pl-tl{display:grid;gap:2px}.pl-cd{display:flex;align-items:baseline;gap:8px}.pl-cd b{font-family:var(--f-display);font-size:44px;line-height:1;color:var(--mata)}.pl-cd span{font-weight:600}
+.pl-q{margin:0;font-size:14px;color:var(--muted)}
+.pl-bts{display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 80px)}
+.pl-hs{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.pl-x{border:0;background:none;color:var(--muted);font:inherit;font-size:14px;min-width:32px;min-height:32px;border-radius:999px;cursor:pointer}.pl-x.sim,.pl-desc.sim{background:#FCE3DF;color:#9B2C1F;font-weight:700;padding:0 10px}.pl-desc.sim{border-radius:999px;padding:6px 12px}
+.modal.plc{width:min(520px,100%);gap:12px}.plc-body{display:grid;gap:14px;max-height:62vh;overflow:auto}
+.plc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.plc-w{font-size:11px;font-weight:800;color:var(--muted)}
+.plc-f{padding:8px 0;color:#B4BDB6;font-size:13px}
+.plc-d{position:relative;display:grid;gap:0;justify-items:center;padding:5px 0 6px;border:0;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--ink);font:inherit;cursor:pointer}
+.plc-d b{font-size:14px;white-space:nowrap}.plc-f{font-size:12px!important}.plc-d i{font-style:normal;font-size:10px;font-weight:700;color:var(--c);text-transform:uppercase}.plc-d u{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--c)}
+.plc-d.on{background:var(--c);color:#fff}.plc-d.on i{color:#fff}.plc-d.on u{background:#fff}
+.plc-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:600}.plc-leg span{display:flex;align-items:center;gap:5px}.plc-leg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.plc-dia{display:grid;gap:6px;background:var(--soft);border-radius:14px;padding:12px}.plc-dia>b{font-size:16px}.plc-dia>b::first-letter{text-transform:uppercase}.plc-cid{font-weight:700;color:var(--c);font-size:14px}
 .plano .pl-nota{margin:0;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pl-sec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .pl-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
@@ -1879,7 +1899,8 @@ function plList(p,sec){
     const form=W?`<form class="pl-link" data-id="${h(p.id)}"><input name="u" type="url" inputmode="url" placeholder="Colar link da hospedagem" autocomplete="off" aria-label="Link da hospedagem"><button class="btn ghost" type="submit">+</button></form>`:"";
     const nRes=L.filter(r=>r.status==="Reservada");
     return {res:nRes.length>1?`${nRes.length} reservadas · ${h([...new Set(nRes.map(r=>r.cidade).filter(Boolean))].join(", "))}`:res?"Reservada: "+h(res.t):L.length?`${L.length} ${L.length===1?"opção salva":"opções salvas"}`:"Guardem os links das opções",
-      body:form+its.map(r=>`<div class="pl-it${r.status==="Descartada"?" off":""}"${tap(r.k)}><div><b>${h(r.t)}</b><span class="muted small">${[r.cidade,r.entrada?cdDia(r.entrada)+(r.saida?" a "+cdDia(r.saida):""):"",r.preco].filter(Boolean).map(h).join(" · ")}</span>${r.info?`<span class="muted small">${h(r.info)}</span>`:""}${lk(r)}</div><span class="pill ${r.status==="Reservada"?"ok":r.status==="Favorita"?"warn":""}">${h(r.status||"Ideia")}</span></div>`).join("")+(L.length?add.replace(cf.novo,"+ Preencher à mão"):add.replace(cf.novo,"+ Preencher à mão"))}}
+      body:form+its.map(r=>`<div class="pl-it${r.status==="Descartada"?" off":""}"${tap(r.k)}><div><b>${h(r.t)}</b><span class="muted small">${[r.cidade,r.entrada?cdDia(r.entrada)+(r.saida?" a "+cdDia(r.saida):""):"",r.preco].filter(Boolean).map(h).join(" · ")}</span>${r.info?`<span class="muted small">${h(r.info)}</span>`:""}${lk(r)}</div><span class="pl-hs"><span class="pill ${r.status==="Reservada"?"ok":r.status==="Favorita"?"warn":""}">${h(r.status||"Ideia")}</span>${W?plDelBtn(id(r.k),r.t):""}</span></div>`).join("")
+        +(W&&L.filter(r=>r.status==="Descartada").length>1?`<button type="button" class="icon linkbtn pl-desc${S.plDel===p.id+"|desc"?" sim":""}" data-act="pl-del-desc" data-id="${h(p.id)}">${S.plDel===p.id+"|desc"?"Toque de novo para excluir as "+L.filter(r=>r.status==="Descartada").length+" descartadas":"Excluir as "+L.filter(r=>r.status==="Descartada").length+" descartadas"}</button>`:"")+add.replace(cf.novo,"+ Preencher à mão")}}
   if(sec==="lugares"){
     const feito=L.filter(r=>r.ok).length;
     return {res:L.length?`${L.length} ${L.length===1?"lugar":"lugares"}${feito?` · ${feito} visitados`:""}`:"Restaurantes, passeios, cafés…",
@@ -1896,19 +1917,77 @@ function plCheck(p,col,title,ph,def){
   return plBox(p,col,title,tk.length?`${ok} de ${tk.length}`:"Nada ainda",`${tk.length?`<div class="meter" style="--c:var(--futuro)"><i style="width:${ok/tk.length*100}%"></i></div>`:""}
     <ul class="pl-tk">${tk.map((t,k)=>`<li class="${t.ok?"done":""}">${W?`<button type="button" class="chk sm" data-act="pl-tk" data-id="${h(p.id)}|${k}|${col}" aria-pressed="${!!t.ok}" aria-label="${t.ok?"Desmarcar":"Marcar"}: ${h(t.t)}">${CHECK}</button>`:""}<span>${h(t.t)}</span>${W?`<button type="button" class="cpx" data-act="pl-tk-del" data-id="${h(p.id)}|${k}|${col}" aria-label="Remover ${h(t.t)}">×</button>`:""}</li>`).join("")}</ul>
     ${W?`<form class="pl-add" data-id="${h(p.id)}" data-col="${col}"><input name="t" placeholder="${h(ph)}" autocomplete="off" aria-label="${h(ph)}"><button class="btn ghost" type="submit">+</button></form>`:""}`)}
+function plDelBtn(id,t){const on=S.plDel===id;return `<button type="button" class="pl-x${on?" sim":""}" data-act="pl-del" data-id="${h(id)}" aria-label="${on?"Confirmar: excluir":"Excluir"} ${h(t)}">${on?"Excluir?":"✕"}</button>`}
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function plCidades(p){return (p.hosp||[]).filter(r=>r.status==="Reservada"&&r.entrada).sort((a,b)=>a.entrada.localeCompare(b.entrada))}
+const PL_COR=["#2E6B3F","#3F7CAC","#C0663A","#8A5BB0","#A07A1F","#2E8A86"];
+/* calendário da viagem: cada dia com a cidade e o que está no roteiro */
+function plCal(p,sel){
+  const ini=cdDate(p.inicio),fim=cdDate(p.fim)||ini;if(!ini)return;const cs=plCidades(p),cids=[...new Set(cs.map(r=>r.cidade).filter(Boolean))];
+  const cor=c=>PL_COR[cids.indexOf(c)%PL_COR.length];
+  const ondeDia=iso=>{const r=cs.find(x=>x.entrada<=iso&&(!x.saida||iso<x.saida));return r||null};
+  const ativ=iso=>(p.roteiro||[]).filter(r=>r.data===iso).sort((a,b)=>plMin(a.hora)-plMin(b.hora));
+  const tIni=isoD(ini),tFim=isoD(fim);sel=sel||(isoD(today())>=tIni&&isoD(today())<=tFim?isoD(today()):tIni);
+  /* só as semanas da viagem, numa grade contínua */
+  const g0=new Date(ini);g0.setDate(g0.getDate()-g0.getDay());const g1=new Date(fim);g1.setDate(g1.getDate()+6-g1.getDay());const MC=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  let cel="";for(let d=new Date(g0);d<=g1;d.setDate(d.getDate()+1)){const iso=isoD(d),na=iso>=tIni&&iso<=tFim,o=ondeDia(iso),a=ativ(iso).length,num=d.getDate()+(d.getDate()===1?" "+MC[d.getMonth()]:"");
+    cel+=na?`<button type="button" class="plc-d${iso===sel?" on":""}" data-d="${iso}" style="--c:${o?cor(o.cidade):"#47534B"}" aria-label="${h(cdDia(iso))}${o?" · "+h(o.cidade):""}${a?" · "+a+" atividades":""}"><b>${num}</b><i>${o?h(o.cidade.slice(0,3)):"✈"}</i>${a?"<u></u>":""}</button>`:`<span class="plc-f">${num}</span>`}
+  const meses=`<div class="plc-m"><div class="pl-dh">${MES_LONGO[ini.getMonth()]}${fim.getMonth()!==ini.getMonth()?" e "+MES_LONGO[fim.getMonth()].toLowerCase():""} ${fim.getFullYear()}</div><div class="plc-g">${DSEM.map(x=>`<span class="plc-w">${x[0].toUpperCase()}</span>`).join("")}${cel}</div></div>`;
+  const sai=cs.find(x=>x.saida===sel),o=ondeDia(sel),A=ativ(sel),dn=Math.round((cdDate(sel)-ini)/864e5)+1;
+  const dia=`<div class="plc-dia"><b>${DSEM[cdDate(sel).getDay()]}, ${h(cdDia(sel))} · Dia ${dn}</b>${o?`<span class="plc-cid" style="--c:${cor(o.cidade)}">${sai&&sai.cidade!==o.cidade?h(sai.cidade)+" → ":""}${h(o.cidade)} · ${h(o.t)}</span>`:`<span class="muted small">Dia de deslocamento</span>`}
+    ${A.length?A.map(r=>`<div class="pl-it">${r.hora?`<span class="pl-h">${h(r.hora)}</span>`:""}<div><b>${h(r.t)}</b>${r.info?`<span class="muted small">${h(r.info)}</span>`:""}</div></div>`).join(""):`<span class="muted small">Nada no roteiro ainda. Dia livre!</span>`}</div>`;
+  modalClose=modalClose||document.activeElement;
+  $("modalRoot").innerHTML=`<div class="modal-bg" data-close="1"><div class="modal plc" role="dialog" aria-modal="true" aria-labelledby="plct"><div class="mq-top"><img src="img/${plImg(p)}.webp" alt=""><div><span class="eyebrow">Calendário da viagem</span><h2 id="plct">${h(p.nome)}</h2></div></div>
+   <div class="plc-body">${meses}${cids.length?`<div class="plc-leg">${cids.map(c=>`<span style="--c:${cor(c)}"><i></i>${h(c)}</span>`).join("")}</div>`:""}${dia}</div>
+   <div class="acts" style="justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn ghost" data-close="1">Fechar</button><button type="button" class="btn solid" id="plcIcs">Pôr no calendário do celular</button></div></div></div>`;
+  $("modalRoot").onclick=e=>{const b=e.target.closest(".plc-d");if(b&&document.querySelector(".modal.plc")){const y=document.querySelector(".plc-body").scrollTop;plCal(p,b.dataset.d);const bd=document.querySelector(".plc-body");if(bd)bd.scrollTop=y}};
+  $("plcIcs").addEventListener("click",()=>plIcs(p));
+}
+function plIcs(p){
+  const d8=iso=>iso.replace(/-/g,""),mais1=iso=>{const d=cdDate(iso);d.setDate(d.getDate()+1);return d8(isoD(d))};
+  const esc=x=>String(x||"").replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",slug=t=>deacc(t).replace(/[^a-z0-9]+/gi,"-").slice(0,40);
+  const ev=[];const add=(uid0,ini,fim,tit,desc,alarme)=>ev.push(["BEGIN:VEVENT","UID:"+uid0+"@brejinho","DTSTAMP:"+st,...ini,...fim,"SUMMARY:"+esc(tit),...(desc?["DESCRIPTION:"+esc(desc)]:[]),...(alarme?["BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(tit),"TRIGGER:-PT3H","END:VALARM"]:[]),"END:VEVENT"].join("\r\n"));
+  if(p.inicio)add("pl-"+p.id,["DTSTART;VALUE=DATE:"+d8(p.inicio)],["DTEND;VALUE=DATE:"+mais1(p.fim||p.inicio)],"✈️ "+p.nome,"");
+  plCidades(p).forEach(r=>add("pl-"+p.id+"-h-"+slug(r.t),["DTSTART;VALUE=DATE:"+d8(r.entrada)],["DTEND;VALUE=DATE:"+d8(r.saida||mais1(r.entrada))],"🏨 "+(r.cidade?r.cidade+" · ":"")+r.t,r.info||""));
+  (p.roteiro||[]).filter(r=>r.data).forEach((r,k)=>{const m=String(r.hora||"").match(/(\d{1,2})\s*(?:h|:)\s*(\d{2})?/);const uid0="pl-"+p.id+"-r-"+k+"-"+slug(r.t);
+    if(m){const t=d8(r.data)+"T"+String(+m[1]).padStart(2,"0")+String(+m[2]||0).padStart(2,"0")+"00";const e=new Date(cdDate(r.data).getTime()+((+m[1])*60+(+m[2]||0)+60)*6e4);
+      add(uid0,["DTSTART:"+t],["DTEND:"+d8(isoD(e))+"T"+String(e.getHours()).padStart(2,"0")+String(e.getMinutes()).padStart(2,"0")+"00"],r.t,[r.info,"Horário local"].filter(Boolean).join(" · "),/voo|trem/i.test(r.t))}
+    else add(uid0,["DTSTART;VALUE=DATE:"+d8(r.data)],["DTEND;VALUE=DATE:"+mais1(r.data)],(r.hora?r.hora+" · ":"")+r.t,r.info||"")});
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//brejinho//Planejamentos//PT","CALSCALE:GREGORIAN","X-WR-CALNAME:"+esc(p.nome),...ev,"END:VCALENDAR"].join("\r\n")+"\r\n";
+  const nome=slug(p.nome||"viagem")+".ics",f=new File([ics],nome,{type:"text/calendar"});
+  const url=URL.createObjectURL(f);const a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast("Abra o arquivo e toque em “Adicionar tudo”");
+}
 function plCard(p){
   const i=plInfo(p),W=canWrite,viag=p.tipo==="Viagem"||/viag/i.test(p.nome||"");
-  const box=sec=>{const r=plList(p,sec);return plBox(p,sec,PL_SECS[sec].t,r.res,r.body)};
-  return `<section class="panel plano" aria-label="${h(p.nome)}">
-   <div class="ph"><div class="hd"><img class="ill" src="img/${plImg(p)}.webp" alt=""><div class="eyebrow">${h(p.tipo||"Plano")}</div><h2>${h(p.nome)}</h2></div>${W?E("pl-edit",p.id,"Editar","btn ghost"):""}</div>
-   ${i?`<p class="pl-when"><b>${h(i.quando)}</b>${i.dias>0?` <span class="pill">faltam ${i.dias} dias</span>`:i.dias===0?' <span class="pill ok">é hoje</span>':' <span class="pill">já passou</span>'}</p>`:""}
-   ${p.nota?`<p class="pl-nota">${h(p.nota)}</p>`:""}
+  const box=(sec,ic)=>{const r=plList(p,sec);return plBox(p,sec,(ic||"")+(viag&&sec==="gastos"?"Custos da viagem":PL_SECS[sec].t),r.res,r.body)};
+  const notas=plBox(p,"notas",(viag?"📝 ":"")+"Anotações",p.notas?h(p.notas.slice(0,40))+(p.notas.length>40?"…":""):"Ideias soltas",`<textarea class="pl-notas" data-id="${h(p.id)}" rows="4" placeholder="Ideias, lugares, o que não pode faltar…" ${W?"":"disabled"}>${h(p.notas||"")}</textarea><span class="pl-salvo" aria-live="polite"></span>`);
+  const tit=W?`<button type="button" class="pl-tit" data-act="pl-edit" data-id="${h(p.id)}" aria-label="Editar ${h(p.nome)}"><h2>${h(p.nome)}</h2><span class="pl-pen" aria-hidden="true">✎</span></button>`:`<h2>${h(p.nome)}</h2>`;
+  if(viag){
+    const cs=plCidades(p),rota=cs.map(r=>r.cidade).filter((c,k,a)=>c&&c!==a[k-1]);
+    const ini=cdDate(p.inicio),fim=cdDate(p.fim),nd=ini&&fim?Math.round((fim-ini)/864e5)+1:0,dHoje=ini?Math.round((today()-ini)/864e5)+1:0;
+    const cd=!i?"":i.dias>0?`<div class="pl-cd"><b>${i.dias}</b><span>${i.dias===1?"dia":"dias"} para embarcar</span></div>`:dHoje>=1&&dHoje<=nd?`<div class="pl-cd"><b>Dia ${dHoje}</b><span>de ${nd} · boa viagem!</span></div>`:i.dias===0?`<div class="pl-cd"><b>Hoje</b><span>é o embarque!</span></div>`:`<div class="pl-cd"><b>✓</b><span>viagem feita</span></div>`;
+    return `<section class="panel plano pl-viagem" aria-label="${h(p.nome)}">
+   <div class="pl-trip"><img class="pl-trip-sapo" src="img/${plImg(p)}.webp" alt="">
+    <span class="eyebrow">✈️ Viagem</span>${tit}
+    ${rota.length?`<div class="pl-rota">${rota.map(c=>`<span>${h(c)}</span>`).join('<i aria-hidden="true">→</i>')}</div>`:""}
+    <div class="pl-tl">${cd}${i?`<p class="pl-q">${h(cdDia(p.inicio))}${p.fim?" a "+h(fmtDate(p.fim)):""}${nd>1?` · ${nd} dias · ${nd-1} noites`:""}</p>`:""}</div>
+    <div class="pl-bts">${p.inicio?`<button type="button" class="btn solid" data-act="pl-cal" data-id="${h(p.id)}">📅 Calendário</button>`:""}${W?`<button type="button" class="btn ghost" data-act="pl-edit" data-id="${h(p.id)}">Editar</button>`:""}</div>
+   </div>
    <div class="pl-boxes">
-    ${viag?box("roteiro")+box("hosp")+box("lugares"):""}
+    ${box("roteiro","🗺️ ")+box("hosp","🏨 ")+box("lugares","📍 ")+box("reservas","🎟️ ")}
+    ${plCheck(p,"tarefas","✅ Checklist","Adicionar item ao checklist")}
+    ${plCheck(p,"mala","🧳 Mala","Adicionar à mala",PL_MALA)}
+    ${notas}${box("gastos","💶 ")}
+   </div>
+  </section>`}
+  return `<section class="panel plano" aria-label="${h(p.nome)}">
+   <div class="ph"><div class="hd"><img class="ill" src="img/${plImg(p)}.webp" alt=""><div class="eyebrow">${h(p.tipo||"Plano")}</div>${tit}</div>${W?E("pl-edit",p.id,"Editar","btn ghost"):""}</div>
+   ${i?`<p class="pl-when"><b>${h(i.quando)}</b>${i.dias>0?` <span class="pill">faltam ${i.dias} dias</span>`:i.dias===0?' <span class="pill ok">é hoje</span>':' <span class="pill">já passou</span>'}</p>`:""}
+   <div class="pl-boxes">
     ${plCheck(p,"tarefas","Checklist","Adicionar item ao checklist")}
-    ${viag?plCheck(p,"mala","Mala","Adicionar à mala",PL_MALA):""}
-    ${box("reservas")}${box("gastos")}
-    ${plBox(p,"notas","Anotações",p.notas?h(p.notas.slice(0,40))+(p.notas.length>40?"…":""):"Ideias soltas",`<textarea class="pl-notas" data-id="${h(p.id)}" rows="4" placeholder="Ideias, lugares, o que não pode faltar…" ${W?"":"disabled"}>${h(p.notas||"")}</textarea><span class="pl-salvo" aria-live="polite"></span>`)}
+    ${box("reservas")}${box("gastos")}${notas}
    </div>
   </section>`;
 }
@@ -1945,9 +2024,9 @@ function renderPlanos(){
 function planoForm(p){
   const isNew=!p;p=p||{nome:"",tipo:"Viagem",inicio:"",fim:"",nota:""};
   openForm({title:isNew?"Novo planejamento":"Editar planejamento",value:p,
-    fields:[{k:"nome",label:"Nome",req:true,full:true},{k:"tipo",label:"Tipo",type:"select",options:PL_TIPOS},{k:"inicio",label:"Começa em",type:"date"},{k:"fim",label:"Termina em",type:"date"},
-      {k:"nota",label:"Observação (ex.: dinheiro já guardado fora do app)",full:true}],
-    onSave:async v=>{const id=p.id||uid("pl");const tarefas=p.tarefas||(v.tipo==="Viagem"?PL_CHECK_VIAGEM.map(t=>({t,ok:false})):[]);await put("planos",id,{...p,...v,id,tarefas,reservas:p.reservas||[],notas:p.notas||""});toast(isNew?"Planejamento criado":"Planejamento salvo")},
+    fields:[{k:"nome",label:"Título",req:true,full:true},{k:"tipo",label:"Tipo",type:"select",options:PL_TIPOS},{k:"inicio",label:"Começa em",type:"date"},{k:"fim",label:"Termina em",type:"date"},
+      ],
+    onSave:async v=>{v.nota="";const id=p.id||uid("pl");const tarefas=p.tarefas||(v.tipo==="Viagem"?PL_CHECK_VIAGEM.map(t=>({t,ok:false})):[]);await put("planos",id,{...p,...v,id,tarefas,reservas:p.reservas||[],notas:p.notas||""});toast(isNew?"Planejamento criado":"Planejamento salvo")},
     onDelete:isNew?null:async()=>{await del("planos",p.id);toast("Planejamento excluído")}});
 }
 /* ---------- Casa Dengo: identidade do projeto (Estúdio Masca) ---------- */
@@ -2390,6 +2469,11 @@ document.addEventListener("click",async e=>{
     if(act==="lock-off"){lockDisable();return}
     if(act==="pl-new")return planoForm(null);
     if(act==="pl-edit")return planoForm(S.planos[id]);
+    if(act==="pl-cal"){const p=S.planos[id];if(p){modalClose=document.activeElement;plCal(p)}return}
+    if(act==="pl-del"){if(S.plDel!==id){S.plDel=id;render();setTimeout(()=>{if(S.plDel===id){S.plDel=null;render()}},5000);return}S.plDel=null;
+      const [pid,sec,k]=id.split("|");const p=S.planos[pid];if(!p)return;const L=[...(p[sec]||[])];const it=L[+k];if(!it)return;L.splice(+k,1);await put("planos",p.id,{...p,[sec]:L});toast((it.t||"Item")+" excluída");return}
+    if(act==="pl-del-desc"){const key=id+"|desc";if(S.plDel!==key){S.plDel=key;render();setTimeout(()=>{if(S.plDel===key){S.plDel=null;render()}},5000);return}S.plDel=null;
+      const p=S.planos[id];if(!p)return;const L=(p.hosp||[]).filter(r=>r.status!=="Descartada");const nn=(p.hosp||[]).length-L.length;await put("planos",p.id,{...p,hosp:L});toast(nn+" hospedagens excluídas");return}
     if(act==="pl-rs"){const [pid,k]=id.split("|");const p=S.planos[pid];if(p)plItemForm(p,"reservas",k);return}
     if(act==="pl-it"){const [pid,sec,k]=id.split("|");const p=S.planos[pid];if(p)plItemForm(p,sec,k);return}
     if(act==="pl-ok"){const [pid,sec,k]=id.split("|");const p=S.planos[pid];if(!p)return;const L=[...(p[sec]||[])];if(!L[+k])return;L[+k]={...L[+k],ok:!L[+k].ok};await put("planos",p.id,{...p,[sec]:L});return}
